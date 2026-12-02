@@ -6,7 +6,11 @@
 // buildPublicOffer) or null. `admin: true` adds the product's own discount
 // settings, which only the admin screens need (a scheduled discount must
 // not leak to the storefront before it starts).
-function serializeProduct(row, { category, subcategory, media, variants, offer, admin } = {}) {
+//
+// Exclusive Collection (lib/exclusive.js): only members ever receive an
+// exclusive row, and only then does the product carry `memberBadge` (the
+// card/page badge text). Regular visitors' JSON has no such key at all.
+function serializeProduct(row, { category, subcategory, media, variants, offer, admin, memberBadge } = {}) {
   const out = {
     id: row.id,
     sku: row.sku,
@@ -46,7 +50,9 @@ function serializeProduct(row, { category, subcategory, media, variants, offer, 
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
+  if (row.exclusive === true && memberBadge) out.memberBadge = memberBadge;
   if (admin) {
+    out.exclusive = row.exclusive === true;
     out.discountType = row.discount_type || '';
     out.discountValue = row.discount_value === null || row.discount_value === undefined ? null : Number(row.discount_value);
     out.discountLabel = row.discount_label || '';

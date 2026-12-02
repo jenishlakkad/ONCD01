@@ -61,6 +61,15 @@ a:hover{color:var(--color-accent-700)}
 .ud-card{border:1px solid var(--color-divider);border-radius:var(--radius-md);padding:4px 14px;margin-top:10px;background:var(--color-surface);}
 .ud-inquiry-card{border:1px solid var(--color-divider);border-radius:var(--radius-md);padding:12px 14px;background:var(--color-surface);}
 .ud-summary{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+.mb-tag{display:inline-block;margin-left:7px;vertical-align:1px;background:#1d1a16;color:#d9b876;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.06em;padding:2px 8px;white-space:nowrap;}
+.ud-mb{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;margin-top:16px;padding:12px 16px;border-radius:var(--radius-md);border:1px solid var(--color-divider);background:var(--color-surface);}
+.ud-mb.on{background:#1d1a16;border-color:#1d1a16;color:#efe7da;}
+.ud-mb-title{font-size:13px;font-weight:700;letter-spacing:.02em;}
+.ud-mb.on .ud-mb-title{color:#d9b876;}
+.ud-mb-text{font-size:12.5px;opacity:.75;margin-top:2px;}
+.ud-mb-notify{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;cursor:pointer;}
+.ud-mb-notify input{margin:0;accent-color:var(--color-accent);}
+.ud-mb.on .btn-secondary{background:transparent;color:#efe7da;border-color:rgba(239,231,218,.4);}
 .ud-chip{font-size:12px;padding:5px 11px;border-radius:999px;background:var(--color-surface);border:1px solid var(--color-divider);}
 .ud-chip strong{font-weight:700;}
 .ud-item{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--color-divider);font-size:13px;}
@@ -127,6 +136,7 @@ a:hover{color:var(--color-accent-700)}
     </a>
     <a href="AdminProducts.dc.html" class="side-item">Products</a>
     <a href="AdminSales.dc.html" class="side-item">Sales &amp; Discounts</a>
+    <a href="AdminExclusive.dc.html" class="side-item">Exclusive Collection</a>
     <a href="AdminCategories.dc.html" class="side-item">Categories</a>
     <a href="AdminAttributes.dc.html" class="side-item">Attributes</a>
     <a href="AdminProductTypes.dc.html" class="side-item">Product Types</a>
@@ -189,6 +199,15 @@ a:hover{color:var(--color-accent-700)}
           <sc-for list="{{ countryOptions }}" as="co" hint-placeholder-count="3"><option value="{{ co.value }}">{{ co.label }}</option></sc-for>
         </select>
       </label>
+      <sc-if value="{{ exclusiveReady }}" hint-placeholder-val="{{ false }}">
+      <label class="ua-filter"><span>Exclusive</span>
+        <select class="input" value="{{ accessFilter }}" onChange="{{ setAccessFilter }}">
+          <option value="all">Everyone</option>
+          <option value="members">◆ Members</option>
+          <option value="non">Not members</option>
+        </select>
+      </label>
+      </sc-if>
       <label class="ua-filter"><span>Sort</span>
         <select class="input" value="{{ sortBy }}" onChange="{{ setSortBy }}">
           <option value="newest">Newest first</option>
@@ -220,7 +239,7 @@ a:hover{color:var(--color-accent-700)}
         <sc-for list="{{ pageUsers }}" as="u" hint-placeholder-count="6">
           <tr>
             <td class="adm-td"><span class="ua-id">{{ u.code }}</span></td>
-            <td class="adm-td">{{ u.name }}<div style="font-size:11px;opacity:.55;">{{ u.email }}</div></td>
+            <td class="adm-td">{{ u.name }}<sc-if value="{{ u.member }}" hint-placeholder-val="{{ false }}"><span class="mb-tag" title="Can see the Exclusive Collection">◆ Exclusive</span></sc-if><div style="font-size:11px;opacity:.55;">{{ u.email }}</div></td>
             <td class="adm-td" data-pri="2">{{ u.company }}</td>
             <td class="adm-td" data-pri="2">{{ u.country }}</td>
             <td class="adm-td" data-pri="2" style="white-space:nowrap;">{{ u.joined }}</td>
@@ -283,6 +302,19 @@ a:hover{color:var(--color-accent-700)}
               </div>
             </div>
           </div>
+
+          <sc-if value="{{ exclusiveReady }}" hint-placeholder-val="{{ false }}">
+            <div class="ud-mb {{ mbClass }}">
+              <div style="min-width:0;flex:1 1 220px;">
+                <div class="ud-mb-title">◆ Exclusive Collection</div>
+                <div class="ud-mb-text">{{ mbText }}</div>
+              </div>
+              <sc-if value="{{ mbCanNotify }}" hint-placeholder-val="{{ false }}">
+                <label class="ud-mb-notify"><input type="checkbox" checked="{{ mbNotify }}" onChange="{{ toggleMbNotify }}"/>Email an invitation</label>
+              </sc-if>
+              <button type="button" class="btn {{ mbBtnClass }}" style="font-size:12.5px;padding:7px 14px;" onClick="{{ mbToggle }}" disabled="{{ mbBusy }}">{{ mbBtnLabel }}</button>
+            </div>
+          </sc-if>
 
           <div class="ud-summary">
             <span class="ud-chip"><strong>{{ inquiryCount }}</strong> {{ inquiryWord }}</span>
@@ -440,6 +472,7 @@ a:hover{color:var(--color-accent-700)}
 class Component extends DCLogic {
   state = {
     admin: null, users: [], errorMessage: '', statusNotice: '', newContactCount: 0,
+    mbBusy: false, mbNotify: true,
     detailOpen: false, detailCustomer: null, cart: [], inquiries: [], savedItems: [], detailProducts: {}, contactMessages: [], detailLoading: false, detailError: '', inqSaving: {},
     currentPage: 1, copyLabel: 'Copy',
     // Filters live in the address bar too (?status=pending&q=…), so a
@@ -452,6 +485,7 @@ class Component extends DCLogic {
         statusFilter: pick(q.get('status'), ['all', 'pending', 'approved', 'suspended', 'rejected'], 'all'),
         verifiedFilter: pick(q.get('email'), ['all', 'verified', 'unverified'], 'all'),
         countryFilter: q.get('country') || 'all',
+        accessFilter: pick(q.get('access'), ['all', 'members', 'non'], 'all'),
         sortBy: pick(q.get('sort'), ['newest', 'oldest', 'name', 'id'], 'newest'),
       };
     })(),
@@ -466,6 +500,7 @@ class Component extends DCLogic {
     if (s.searchTerm.trim()) q.set('q', s.searchTerm.trim());
     if (s.verifiedFilter !== 'all') q.set('email', s.verifiedFilter);
     if (s.countryFilter !== 'all') q.set('country', s.countryFilter);
+    if (s.accessFilter !== 'all') q.set('access', s.accessFilter);
     if (s.sortBy !== 'newest') q.set('sort', s.sortBy);
     const url = window.location.pathname + (q.toString() ? `?${q}` : '');
     try { window.history.replaceState(null, '', url); } catch {}
@@ -556,6 +591,34 @@ class Component extends DCLogic {
 
   closeDetails() { this.setState({ detailOpen: false }); }
 
+  // Exclusive Collection access (Admin > Exclusive Collection has the full
+  // list). The list row carries the raw flag.
+  async setExclusive(customer, access) {
+    if (!access && !window.confirm(`Remove ${customer.full_name}'s access to the Exclusive Collection?\n\nThe pieces disappear for them on their next click. Nothing is sent to them.`)) return;
+    this.setState({ mbBusy: true, detailError: '' });
+    try {
+      const res = await fetch('/api/admin/exclusive/members', {
+        method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ customerIds: [customer.id], access, notify: access && this.state.mbNotify }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || 'Could not change the access.');
+      const since = new Date().toISOString();
+      this.setState((s) => ({
+        mbBusy: false,
+        users: s.users.map((u) => (u.id === customer.id ? { ...u, exclusive_access: access, exclusive_since: access ? (u.exclusive_since || since) : null } : u)),
+        statusNotice: access
+          ? `${customer.full_name} can now see the Exclusive Collection.${json.data.invited ? ' Invitation emailed.' : ''}${json.data.notApproved.length ? ' Access starts once the account is approved.' : ''}`
+          : `${customer.full_name} no longer sees the Exclusive Collection.`,
+      }));
+      clearTimeout(this._noticeTimer);
+      this._noticeTimer = setTimeout(() => this.setState({ statusNotice: '' }), 8000);
+      this.loadDetails(customer.id);
+    } catch (err) {
+      this.setState({ mbBusy: false, detailError: err.message });
+    }
+  }
+
   setSearchTerm(e) { this.setFilter({ searchTerm: e.target.value }); }
   clearSearch() { this.setFilter({ searchTerm: '' }); }
   goToPage(p) { this.setState({ currentPage: p }); }
@@ -600,6 +663,31 @@ class Component extends DCLogic {
     }
   }
 
+  // The Exclusive Collection block in the Details dialog. Shown once the
+  // feature's SQL has run (the customer rows then carry exclusive_access).
+  memberVals() {
+    const st = this.state;
+    const ready = st.users.some((u) => u.exclusive_access !== undefined);
+    const dc = st.detailCustomer;
+    const row = dc ? st.users.find((u) => u.id === dc.id) : null;
+    const member = !!(row && row.exclusive_access === true);
+    const approved = !!(row && row.status === 'approved');
+    const since = row && row.exclusive_since ? new Date(row.exclusive_since).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+    return {
+      exclusiveReady: ready,
+      mbClass: member ? 'on' : '',
+      mbText: member
+        ? (approved ? `Member${since ? ' since ' + since : ''} — sees the members-only pieces.` : `Access recorded${since ? ' ' + since : ''} — starts once the account is approved.`)
+        : 'Not a member — the members-only pieces are invisible to this customer.',
+      mbCanNotify: !member && approved,
+      mbNotify: st.mbNotify, toggleMbNotify: () => this.setState({ mbNotify: !st.mbNotify }),
+      mbBtnLabel: st.mbBusy ? 'Saving…' : member ? 'Remove access' : 'Give access',
+      mbBtnClass: member ? 'btn-secondary' : 'btn-primary',
+      mbBusy: st.mbBusy || !row,
+      mbToggle: () => row && this.setExclusive(row, !member),
+    };
+  }
+
   renderVals() {
     const statusLabel = s => s.charAt(0).toUpperCase() + s.slice(1);
     const tagClassFor = (s) => s === 'approved' ? 'tag-accent' : s === 'suspended' ? 'tag-outline' : 'tag-neutral';
@@ -626,6 +714,7 @@ class Component extends DCLogic {
       suspend: () => this.setStatus(u.id, 'suspend'),
       reactivate: () => this.setStatus(u.id, 'reactivate'),
       details: () => this.openDetails(u),
+      member: u.exclusive_access === true,
     });
 
     // Client-side search + pagination: the full customer list is already
@@ -652,6 +741,7 @@ class Component extends DCLogic {
     const matchesOther = (u) =>
       (st.verifiedFilter === 'all' || (st.verifiedFilter === 'verified') === !!u.email_verified_at)
       && (st.countryFilter === 'all' || (u.country || '').trim().toLowerCase() === st.countryFilter.toLowerCase())
+      && (st.accessFilter === 'all' || (st.accessFilter === 'members') === (u.exclusive_access === true))
       && matchesSearch(u);
     // Tab counts follow the other filters (search, email, country), so they
     // always match what clicking the tab will show.
@@ -678,7 +768,7 @@ class Component extends DCLogic {
     const countryMap = new Map();
     for (const u of all) { const c = (u.country || '').trim(); if (c && !countryMap.has(c.toLowerCase())) countryMap.set(c.toLowerCase(), c); }
     const countryOptions = [...countryMap.values()].sort((a, b) => a.localeCompare(b)).map((c) => ({ value: c, label: c }));
-    const hasActiveFilters = st.statusFilter !== 'all' || st.verifiedFilter !== 'all' || st.countryFilter !== 'all' || !!term || st.sortBy !== 'newest';
+    const hasActiveFilters = st.statusFilter !== 'all' || st.verifiedFilter !== 'all' || st.countryFilter !== 'all' || st.accessFilter !== 'all' || !!term || st.sortBy !== 'newest';
     const totalItems = filteredUsers.length;
     const totalPages = Math.max(1, Math.ceil(totalItems / this.pageSize));
     const currentPage = Math.min(this.state.currentPage, totalPages);
@@ -744,7 +834,9 @@ class Component extends DCLogic {
       setVerifiedFilter: (e) => this.setFilter({ verifiedFilter: e.target.value }),
       setCountryFilter: (e) => this.setFilter({ countryFilter: e.target.value }),
       setSortBy: (e) => this.setFilter({ sortBy: e.target.value }),
-      clearFilters: () => this.setFilter({ statusFilter: 'all', verifiedFilter: 'all', countryFilter: 'all', searchTerm: '', sortBy: 'newest' }),
+      clearFilters: () => this.setFilter({ statusFilter: 'all', verifiedFilter: 'all', countryFilter: 'all', accessFilter: 'all', searchTerm: '', sortBy: 'newest' }),
+      accessFilter: st.accessFilter, setAccessFilter: (e) => this.setFilter({ accessFilter: e.target.value }),
+      ...this.memberVals(),
       copyLabel: st.copyLabel,
       copyCode: (e) => { if (e) e.stopPropagation(); if (dc && dc.customer_code) this.copyCode(dc.customer_code); },
       resultsLabel,

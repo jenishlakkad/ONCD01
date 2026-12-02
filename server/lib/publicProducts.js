@@ -3,6 +3,7 @@ const { applyPriceVisibility } = require('./priceVisibility');
 const { serializeProduct } = require('./serializeProduct');
 const { toPublicMediaUrl, toPublicPreviewUrl } = require('./mediaUrl');
 const { loadLivePromotions, resolveOffer, buildPublicOffer } = require('./offers');
+const { visibleSql, collectionLabels } = require('./exclusive');
 
 // Shared building blocks for every PUBLIC (storefront-facing) product
 // response — the catalog routes (routes/productsPostgres.js) and the
@@ -14,6 +15,20 @@ const { loadLivePromotions, resolveOffer, buildPublicOffer } = require('./offers
 // joins product_types as `pt` against products as `p`.
 const PUBLIC_FROM = 'FROM products p JOIN product_types pt ON pt.key = p.type';
 const PUBLIC_WHERE = "p.status = 'active' AND p.visibility = 'visible' AND pt.enabled = TRUE";
+
+// PUBLIC_WHERE for THIS visitor: adds the Exclusive Collection rule
+// (lib/exclusive.js) — members-only pieces exist only for members. Every
+// storefront query must use this rather than PUBLIC_WHERE on its own.
+async function publicWhere(req) {
+  return PUBLIC_WHERE + (await visibleSql(req));
+}
+
+// The badge text for members' pieces, loaded only when a response actually
+// contains one (only members ever get such rows).
+async function memberBadgeFor(rows) {
+  if (!rows.some((r) => r && r.exclusive === true)) return null;
+  return (await collectionLabels()).badge;
+}
 
 async function getViewer(req) {
   const customerId = req.session && req.session.customerId;
@@ -124,18 +139,21 @@ function publicOfferFor(row, masked, ctx) {
 // it for this request (avoids re-querying it per list on the homepage feed).
 async function serializePublicRows(req, rows, priceContext) {
   if (!rows.length) return [];
-  const ctx = priceContext || (await loadPriceContext(req));
-  const lookupFor = await buildEnrichmentLookup(rows);
+  const [ctx, lookupFor, memberBadge] = await Promise.all([
+    priceContext || loadPriceContext(req), buildEnrichmentLookup(rows), memberBadgeFor(rows),
+  ]);
   return rows.map((row) => {
     const masked = applyPriceVisibility(row, ctx.mode, ctx.viewer, ctx.pricesEnabled);
     const { category, subcategory, media } = lookupFor(row);
-    return serializeProduct({ ...masked, id: Number(row.id) }, { category, subcategory, media, offer: publicOfferFor(row, masked, ctx) });
+    return serializeProduct({ ...masked, id: Number(row.id) }, { category, subcategory, media, offer: publicOfferFor(row, masked, ctx), memberBadge });
   });
 }
 
 module.exports = {
   PUBLIC_FROM,
   PUBLIC_WHERE,
+  publicWhere,
+  memberBadgeFor,
   getViewer,
   getPriceMode,
   getPricesEnabled,

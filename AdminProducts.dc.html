@@ -24,6 +24,13 @@
 .metal-dots{display:flex;align-items:center;gap:4px;margin-top:5px;padding-left:22px;}
 .metal-dot{flex:none;width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(30,24,18,.18),0 1px 2px rgba(30,24,18,.12);}
 .metal-dots-note{margin-left:4px;font-size:11px;opacity:.6;white-space:nowrap;}
+.mb-tag{display:inline-block;margin-left:7px;vertical-align:1px;background:#1d1a16;color:#d9b876;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.06em;padding:2px 8px;white-space:nowrap;}
+.mb-box{margin-top:14px;border:1px solid var(--color-divider);border-radius:10px;padding:12px 16px;background:var(--color-surface);transition:background .2s,border-color .2s;}
+.mb-box.on{background:#1d1a16;border-color:#1d1a16;color:#efe7da;}
+.mb-box.on a{color:#d9b876;}
+.mb-toggle{display:flex;gap:12px;align-items:flex-start;cursor:pointer;font-size:13.5px;}
+.mb-toggle input{margin:3px 0 0;width:17px;height:17px;accent-color:#b8913f;flex:none;}
+.mb-help{display:block;font-size:12px;opacity:.72;margin-top:3px;line-height:1.5;}
 .offer-box{margin-top:18px;border:1px solid var(--color-divider);border-radius:10px;padding:14px 16px;background:var(--color-surface);}
 .offer-box-link{font-size:12px;}
 .offer-box-warn{font-size:12.5px;margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#fff7e6;border:1px solid #f0d9a8;}
@@ -82,6 +89,7 @@ a:hover{color:var(--color-accent-700)}
     </a>
     <a href="AdminProducts.dc.html" class="side-item active">Products</a>
     <a href="AdminSales.dc.html" class="side-item">Sales &amp; Discounts</a>
+    <a href="AdminExclusive.dc.html" class="side-item">Exclusive Collection</a>
     <a href="AdminCategories.dc.html" class="side-item">Categories</a>
     <a href="AdminAttributes.dc.html" class="side-item">Attributes</a>
     <a href="AdminProductTypes.dc.html" class="side-item">Product Types</a>
@@ -144,6 +152,8 @@ a:hover{color:var(--color-accent-700)}
         <option value="onsale">On sale now</option>
         <option value="owndiscount">Has its own discount</option>
         <option value="nodiscount">Excluded from sales</option>
+        <option value="exclusive">◆ Exclusive Collection (members only)</option>
+        <option value="public">Public pieces only</option>
       </select>
       <select class="input" value="{{ categoryFilter }}" onChange="{{ handleCategoryFilter }}" style="width:auto;">
         <option value="All">All categories</option>
@@ -192,6 +202,8 @@ a:hover{color:var(--color-accent-700)}
         <button onClick="{{ bulkHide }}" class="btn btn-ghost" style="font-size:12px;padding:5px 10px;" disabled="{{ bulkBusy }}">Hide</button>
         <button onClick="{{ bulkFeature }}" class="btn btn-ghost" style="font-size:12px;padding:5px 10px;" disabled="{{ bulkBusy }}" title="Show on the homepage's Featured section">★ Feature</button>
         <button onClick="{{ bulkUnfeature }}" class="btn btn-ghost" style="font-size:12px;padding:5px 10px;" disabled="{{ bulkBusy }}">Unfeature</button>
+        <button onClick="{{ bulkMakeExclusive }}" class="btn btn-ghost" style="font-size:12px;padding:5px 10px;" disabled="{{ bulkExclusiveDisabled }}" title="Members-only: hidden from everyone but Exclusive members">◆ Make exclusive</button>
+        <button onClick="{{ bulkMakePublic }}" class="btn btn-ghost" style="font-size:12px;padding:5px 10px;" disabled="{{ bulkExclusiveDisabled }}">Make public</button>
         <button onClick="{{ bulkDelete }}" class="btn btn-ghost" style="font-size:12px;padding:5px 10px;color:var(--color-accent-700);" disabled="{{ bulkBusy }}">Delete</button>
         <select class="input" value="{{ bulkPriceVisibility }}" onChange="{{ handleBulkPriceVisibility }}" style="width:auto;font-size:12px;padding:5px 8px;">
           <option value="__unset">Set price visibility…</option>
@@ -236,7 +248,7 @@ a:hover{color:var(--color-accent-700)}
                 <div title="No photo or video yet" style="width:34px;height:34px;border-radius:6px;border:1px dashed var(--color-divider);display:flex;align-items:center;justify-content:center;opacity:.4;font-size:14px;">—</div>
               </sc-if>
             </td>
-            <td class="adm-td" style="white-space:nowrap;"><button onClick="{{ p.toggleFeatured }}" class="star-btn {{ p.starClass }}" aria-pressed="{{ p.starPressed }}" aria-label="{{ p.starAria }}" title="{{ p.starAria }}">★</button>{{ p.sku }}<sc-if value="{{ p.hasMetalDots }}" hint-placeholder-val="{{ false }}"><div class="metal-dots" role="img" aria-label="{{ p.metalTitle }}" title="{{ p.metalTitle }}"><sc-for list="{{ p.metalDots }}" as="md" hint-placeholder-count="2"><span class="metal-dot" style="background:{{ md.bg }};"></span></sc-for><span class="metal-dots-note">{{ p.metalNote }}</span></div></sc-if></td>
+            <td class="adm-td" style="white-space:nowrap;"><button onClick="{{ p.toggleFeatured }}" class="star-btn {{ p.starClass }}" aria-pressed="{{ p.starPressed }}" aria-label="{{ p.starAria }}" title="{{ p.starAria }}">★</button>{{ p.sku }}<sc-if value="{{ p.exclusive }}" hint-placeholder-val="{{ false }}"><span class="mb-tag" title="Exclusive Collection — members only">◆ Exclusive</span></sc-if><sc-if value="{{ p.hasMetalDots }}" hint-placeholder-val="{{ false }}"><div class="metal-dots" role="img" aria-label="{{ p.metalTitle }}" title="{{ p.metalTitle }}"><sc-for list="{{ p.metalDots }}" as="md" hint-placeholder-count="2"><span class="metal-dot" style="background:{{ md.bg }};"></span></sc-for><span class="metal-dots-note">{{ p.metalNote }}</span></div></sc-if></td>
             <td class="adm-td" data-pri="2">{{ p.category }}</td>
             <td class="adm-td" style="opacity:.75;" data-pri="2">{{ p.specs }}</td>
             <td class="adm-td">
@@ -549,6 +561,18 @@ a:hover{color:var(--color-accent-700)}
             <div class="offer-preview {{ offerPreviewClass }}">{{ offerPreviewText }}</div>
           </div>
 
+          <div class="mb-box {{ mbBoxClass }}">
+            <label class="mb-toggle">
+              <input type="checkbox" checked="{{ form.exclusive }}" onChange="{{ toggleFormExclusive }}" disabled="{{ exclusiveNotReady }}"/>
+              <span><strong>Exclusive Collection</strong> — members only
+                <span class="mb-help">Only customers you give Exclusive access can see this piece. Everyone else never sees it anywhere on the site. <a href="AdminExclusive.dc.html">Manage members →</a></span>
+              </span>
+            </label>
+            <sc-if value="{{ exclusiveNotReady }}" hint-placeholder-val="{{ false }}">
+              <p class="offer-box-warn">Needs a one-time database update first. Open <a href="AdminExclusive.dc.html">Exclusive Collection</a> for the SQL to run.</p>
+            </sc-if>
+          </div>
+
           <sc-if value="{{ dialogError }}" hint-placeholder-val="{{ false }}">
             <p style="font-size:13px;color:var(--color-accent-700);margin-top:14px;">{{ dialogError }}</p>
           </sc-if>
@@ -746,6 +770,7 @@ class Component extends DCLogic {
       stone_name: '', origin: 'Natural',
       price_per_carat: '', total_price: '', price_visibility: '',
       discount_type: '', discount_value: '', discount_label: '', discount_starts_at: '', discount_ends_at: '',
+      exclusive: false,
     };
   }
   get fieldKeys() { return Object.keys(this.emptyForm); }
@@ -758,11 +783,11 @@ class Component extends DCLogic {
     products: [], errorMessage: '',
     // ?featured=1 (linked from the Homepage Builder) opens straight onto
     // the starred products.
-    search: '', statusFilter: (() => { try { return new URLSearchParams(window.location.search).get('featured') === '1' ? 'featured' : 'all'; } catch { return 'all'; } })(),
+    search: '', statusFilter: (() => { try { const q = new URLSearchParams(window.location.search); return q.get('featured') === '1' ? 'featured' : q.get('exclusive') === '1' ? 'exclusive' : 'all'; } catch { return 'all'; } })(),
     categoryFilter: 'All', mediaFilter: 'all', metalFilter: 'all',
     pageSize: 50, currentPage: 1,
     selectedIds: new Set(), bulkBusy: false, bulkPriceVisibility: '__unset',
-    offersNotReady: false, bulkDiscountOpen: false, bulkDiscountError: '',
+    offersNotReady: false, exclusiveNotReady: false, bulkDiscountOpen: false, bulkDiscountError: '',
     bulkDiscount: { type: 'percent', value: '', label: '', startsAt: '', endsAt: '' },
     dialogOpen: false, editingId: null,
     form: this.emptyForm, dialogError: '', saving: false, saveStatus: '',
@@ -785,6 +810,8 @@ class Component extends DCLogic {
     this.loadGlobalPriceMode();
     fetch('/api/admin/offers/status', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null))
       .then((j) => { if (j && j.data) this.setState({ offersNotReady: !j.data.productColumns }); }).catch(() => {});
+    fetch('/api/admin/exclusive/status', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null))
+      .then((j) => { if (j && j.data) this.setState({ exclusiveNotReady: !j.data.ready }); }).catch(() => {});
     this.filters = await import('./utils/filters.js');
     this.loadProducts();
     this.loadSubcategories();
@@ -891,9 +918,10 @@ class Component extends DCLogic {
       const update = { products: json.data, errorMessage: '', selectedIds: prunedSelection };
       // Arriving via ?featured=1: land on a tab that actually has starred
       // products rather than an empty Diamonds list.
-      if (!this._featuredTabChosen && this.state.statusFilter === 'featured') {
+      if (!this._featuredTabChosen && (this.state.statusFilter === 'featured' || this.state.statusFilter === 'exclusive')) {
         this._featuredTabChosen = true;
-        const withStars = ['diamond', 'jewelry', 'gemstone'].find((t) => json.data.some((p) => p.type === t && p.featured));
+        const flag = this.state.statusFilter;
+        const withStars = ['diamond', 'jewelry', 'gemstone'].find((t) => json.data.some((p) => p.type === t && p[flag]));
         if (withStars) update.activeType = withStars;
       }
       this.setState(update);
@@ -949,6 +977,7 @@ class Component extends DCLogic {
       discount_label: p.discountLabel || '',
       discount_starts_at: toLocalInput(p.discountStartsAt),
       discount_ends_at: toLocalInput(p.discountEndsAt),
+      exclusive: !!p.exclusive,
     };
     const mediaItems = this.mediaFromServer(p.media);
     const variantByMetal = new Map((p.variants || []).map((v) => [v.metal, v]));
@@ -1031,6 +1060,8 @@ class Component extends DCLogic {
     }
     // Before the offers SQL has run, an untouched (empty) discount is simply
     // not sent, so saving every other field keeps working.
+    // Same for the members-only switch before its SQL has run.
+    if (this.state.exclusiveNotReady && !body.exclusive) delete body.exclusive;
     if (this.state.offersNotReady && !body.discount_type) {
       for (const k of ['discount_type', 'discount_value', 'discount_label', 'discount_starts_at', 'discount_ends_at']) delete body[k];
     }
@@ -1202,6 +1233,34 @@ class Component extends DCLogic {
     } catch (err) {
       this.showNotice('error', err.message);
       this.setState({ products: this.state.products.map((x) => (x.id === p.id ? { ...x, featured: !featured } : x)) });
+    }
+  }
+
+  // Members-only switch for the selection, in one request
+  // (Admin > Exclusive Collection, lib/exclusive.js).
+  async bulkSetExclusive(on) {
+    const ids = [...this.state.selectedIds];
+    if (!ids.length) return;
+    if (this.state.exclusiveNotReady) { this.showNotice('error', 'The Exclusive Collection needs a one-time database update first — open Admin > Exclusive Collection for the SQL.'); return; }
+    this.setState({ bulkBusy: true });
+    try {
+      const res = await fetch('/api/admin/exclusive/pieces', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ ids, exclusive: on }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || 'Could not update the products.');
+      const done = new Set(json.data.ids);
+      this.setState({
+        bulkBusy: false, selectedIds: new Set(),
+        products: this.state.products.map((x) => (done.has(x.id) ? { ...x, exclusive: on } : x)),
+      });
+      const n = json.data.updated;
+      this.showNotice('ok', on
+        ? `${n} ${n === 1 ? 'product is' : 'products are'} now members-only (Exclusive Collection).${json.data.unchanged ? ` ${json.data.unchanged} already were.` : ''}`
+        : `${n} ${n === 1 ? 'product is' : 'products are'} public again.${json.data.unchanged ? ` ${json.data.unchanged} already were.` : ''}`);
+    } catch (err) {
+      this.setState({ bulkBusy: false });
+      this.showNotice('error', err.message);
     }
   }
 
@@ -1725,6 +1784,7 @@ class Component extends DCLogic {
         toggleLabel: p.status === 'active' ? 'Hide' : 'Show',
         toggleStatus: () => this.toggleStatus(p),
         featured: !!p.featured,
+        exclusive: !!p.exclusive,
         starClass: p.featured ? 'on' : '',
         starPressed: p.featured ? 'true' : 'false',
         starAria: p.featured ? `Remove ${p.sku} from homepage Featured` : `Feature ${p.sku} on the homepage`,
@@ -1752,6 +1812,8 @@ class Component extends DCLogic {
       else if (this.state.statusFilter === 'onsale') { if (!p.onSale) return false; }
       else if (this.state.statusFilter === 'owndiscount') { if (!p.ownDiscount) return false; }
       else if (this.state.statusFilter === 'nodiscount') { if (p.discountType !== 'none') return false; }
+      else if (this.state.statusFilter === 'exclusive') { if (!p.exclusive) return false; }
+      else if (this.state.statusFilter === 'public') { if (p.exclusive) return false; }
       else if (this.state.statusFilter !== 'all' && p.status !== this.state.statusFilter) return false;
       if (this.state.categoryFilter !== 'All' && p.category !== this.state.categoryFilter) return false;
       if (this.state.mediaFilter === 'has' && !p.hasMedia) return false;
@@ -1873,6 +1935,9 @@ class Component extends DCLogic {
       bulkFeature: () => this.bulkSetFeatured(true),
       bulkUnfeature: () => this.bulkSetFeatured(false),
       bulkDelete: () => this.bulkDeleteSelected(),
+      bulkMakeExclusive: () => this.bulkSetExclusive(true),
+      bulkMakePublic: () => this.bulkSetExclusive(false),
+      bulkExclusiveDisabled: this.state.bulkBusy || this.state.exclusiveNotReady,
       clearSelection: () => this.clearSelection(),
       bulkPriceVisibility: this.state.bulkPriceVisibility,
       handleBulkPriceVisibility: (e) => this.setState({ bulkPriceVisibility: e.target.value }),
@@ -1894,6 +1959,9 @@ class Component extends DCLogic {
       saveForm: () => this.saveForm(),
       ...offerForm,
       offersNotReady: this.state.offersNotReady,
+      exclusiveNotReady: this.state.exclusiveNotReady,
+      mbBoxClass: this.state.form.exclusive ? 'on' : '',
+      toggleFormExclusive: () => this.setFormField('exclusive', !this.state.form.exclusive),
       openBulkDiscount: () => this.openBulkDiscount(),
       closeBulkDiscount: () => this.setState({ bulkDiscountOpen: false }),
       applyBulkDiscount: () => this.applyBulkDiscount(),

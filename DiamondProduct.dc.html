@@ -69,6 +69,9 @@ a:hover{color:var(--color-accent-700)}
     <sc-if value="{{ showGemstones }}" hint-placeholder-val="{{ true }}">
       <a href="Gemstones.dc.html">Gemstones</a>
     </sc-if>
+    <sc-if value="{{ memberNav }}" hint-placeholder-val="{{ false }}">
+      <a href="{{ memberNavHref }}" class="nav-mb">{{ memberNavLabel }}</a>
+    </sc-if>
     <a href="About.dc.html">About</a>
     <a href="Contact.dc.html">Contact</a>
     <div style="display:flex;align-items:center;gap:18px;margin-left:28px;">
@@ -90,6 +93,7 @@ a:hover{color:var(--color-accent-700)}
                 <div style="font-size:13px;font-weight:600;">{{ accountName }}</div>
                 <div style="font-size:11px;opacity:.6;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ accountEmail }}</div>
               </div>
+              <sc-if value="{{ memberNav }}" hint-placeholder-val="{{ false }}"><a href="{{ memberNavHref }}" class="account-menu-link menu-mb">{{ memberNavLabel }}</a></sc-if>
               <a href="Dashboard.dc.html?tab=overview" class="account-menu-link">Overview</a>
               <a href="Dashboard.dc.html?tab=inquiries" class="account-menu-link">Inquiry History</a>
               <a href="Dashboard.dc.html?tab=saved" class="account-menu-link">Saved Items</a>
@@ -168,6 +172,7 @@ a:hover{color:var(--color-accent-700)}
     <div>
       <h6 style="color:var(--color-accent-700);">SKU {{ sku }}</h6>
       <h1 style="font-size:34px;margin-top:6px;">{{ title }}</h1>
+      <sc-if value="{{ pdpMb }}" hint-placeholder-val="{{ false }}"><div style="margin-top:12px;"><span class="pdp-mb">{{ pdpMb }}</span></div></sc-if>
       <p style="opacity:.7;font-size:14px;margin-top:6px;">{{ subtitle }}</p>
 
       <!-- Price + actions sit right under the title, not buried below a
@@ -262,7 +267,7 @@ a:hover{color:var(--color-accent-700)}
           <div class="plate" style="aspect-ratio:1;margin:0;border-width:0;position:relative;">
             <product-media media="{{ p.media }}" shape="rect" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media>
             <button onClick="{{ p.toggleSave }}" class="product-card-save {{ p.savedClass }}" aria-label="Save item" title="Save for later">{{ p.heartGlyph }}</button>
-            <sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if>
+            <sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if><sc-if value="{{ p.hasMb }}" hint-placeholder-val="{{ false }}"><span class="mb-badge">{{ p.mbBadge }}</span></sc-if>
           </div>
           <div style="padding:16px;">
             <div class="card-kicker">{{ p.sku }}</div>
@@ -376,6 +381,13 @@ a:hover{color:var(--color-accent-700)}
 
 </x-dc>
 <script type="text/x-dc" data-dc-script>
+// Extra signed-in nav entry the server sends for some accounts (none for
+// most). Painted from the last-seen copy until the live session answers.
+function memberNavVals(customer) {
+  let x = customer && customer.exclusive;
+  if (!x && customer && !customer.id) { try { x = JSON.parse(localStorage.getItem('oncd_nav_extra_v1') || 'null'); } catch { x = null; } }
+  return { memberNav: !!(x && x.href), memberNavHref: (x && x.href) || '#', memberNavLabel: (x && x.label) || '' };
+}
 // Footer email split at the @ (rendered with a <wbr> between) so a narrow
 // footer column wraps it as "name" / "@domain" instead of mid-word.
 function splitEmail(email) {
@@ -542,6 +554,7 @@ class Component extends DCLogic {
       otherCatalogs: [['showDiamonds', 'Diamonds.dc.html', 'Browse diamonds'], ['showJewelry', 'Jewelry.dc.html', 'Browse jewelry'], ['showGemstones', 'Gemstones.dc.html', 'Browse gemstones']]
         .filter(([k]) => k !== 'showDiamonds' && this.state[k]).map(([, href, label]) => ({ href, label })),
       isLoggedIn: !!this.state.customer,
+      ...memberNavVals(this.state.customer),
       loginHref: 'Login.dc.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search),
       handleLogout: (e) => { e.preventDefault(); this.logoutCustomer && this.logoutCustomer(); },
       accountMenuOpen: this.state.accountMenuOpen,
@@ -582,6 +595,7 @@ class Component extends DCLogic {
       return {
         sku: r.sku, title, priceLabel: ro.nowLabel, priceClass: ro.priceClass, onSale: ro.onSale, wasLabel: ro.wasLabel,
         hasOffer: ro.hasOffer, offerBadge: ro.badge,
+        hasMb: !!r.memberBadge, mbBadge: r.memberBadge || '',
         media: JSON.stringify(r.media || []),
         placeholder: `${r.shape || ''} diamond macro`,
         href: `DiamondProduct.dc.html?sku=${encodeURIComponent(r.sku)}`,
@@ -597,6 +611,7 @@ class Component extends DCLogic {
       ...base,
       sku: p.sku,
       hasOffer: o.hasOffer, offerBadge: o.badge, offerLabel: o.label, hasOfferLabel: !!o.label,
+      pdpMb: p.memberBadge || '',
       onSale: o.onSale, wasLabel: o.wasLabel, saveLabel: o.saveLabel, priceClass: o.priceClass,
       hasCountdown: !!cd, cdDays: cd ? cd.days : '', cdHours: cd ? cd.hours : '', cdMinutes: cd ? cd.minutes : '', cdSeconds: cd ? cd.seconds : '',
       showOfferEnds: !!(o.endsText && !cd), offerEndsText: o.endsText ? 'Offer ' + o.endsText.charAt(0).toLowerCase() + o.endsText.slice(1) : '',

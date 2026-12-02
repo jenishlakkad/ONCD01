@@ -535,6 +535,31 @@ img,svg,video,canvas{max-width:100%;height:auto;}
 @keyframes offerPulse{0%,100%{opacity:1;}50%{opacity:.25;}}
 @media (prefers-reduced-motion:reduce){ .offer-note.soon::before{animation:none;} }
 
+/* ── Private-client marker (text and link come from the server) ─────────
+   Deep onyx with a gold edge: reads as "reserved" next to the wine-red
+   offer ribbon without competing with it. */
+:root{--color-mb:#1d1a16;--color-mb-gold:#d9b876;}
+.mb-badge{
+  position:absolute;left:8px;bottom:8px;z-index:2;pointer-events:none;
+  display:inline-flex;align-items:center;gap:5px;max-width:calc(100% - 16px);
+  background:var(--color-mb);color:var(--color-mb-gold);
+  border:1px solid rgba(217,184,118,.55);border-radius:999px;
+  font-family:var(--font-body);font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:1;
+  padding:5px 9px 5px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:0 2px 8px rgba(0,0,0,.25);
+}
+.mb-badge::before{content:"";flex:none;width:6px;height:6px;background:var(--color-mb-gold);transform:rotate(45deg);}
+@media (min-width:480px){ .mb-badge{left:10px;bottom:10px;font-size:10px;padding:6px 11px 6px 9px;} }
+.pdp-mb{
+  display:inline-flex;align-items:center;gap:7px;background:var(--color-mb);color:var(--color-mb-gold);
+  border:1px solid rgba(217,184,118,.55);border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;padding:6px 12px 6px 10px;line-height:1;margin-bottom:12px;
+}
+.pdp-mb::before{content:"";width:7px;height:7px;background:var(--color-mb-gold);transform:rotate(45deg);}
+.nav > a.nav-mb,.nav-link.nav-mb{color:var(--color-accent-700);font-weight:600;display:inline-flex;align-items:center;gap:6px;}
+.nav > a.nav-mb::before,.nav-link.nav-mb::before{content:"";width:6px;height:6px;background:currentColor;transform:rotate(45deg);flex:none;}
+.account-menu-link.menu-mb{font-weight:600;color:var(--color-accent-800);background:color-mix(in srgb, var(--color-mb-gold) 16%, transparent);}
+
 /* Product page offer block */
 .pdp-offer-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
 .offer-pill{
@@ -632,6 +657,7 @@ img,svg,video,canvas{max-width:100%;height:auto;}
     border-top:1px solid var(--color-divider);
   }
   .nav-check:checked ~ a{display:block !important;}
+  .nav-check:checked ~ a.nav-mb{display:flex !important;}
   .nav-check:checked ~ div:not(.nav-brand){
     display:flex !important;flex-wrap:wrap;
     /* The desktop auth row carries an inline margin-left:28px (spacing it

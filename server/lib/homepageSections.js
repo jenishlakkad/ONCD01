@@ -84,6 +84,20 @@ const SECTIONS = [
     ],
   },
   {
+    key: 'exclusive', label: 'Exclusive Collection', audience: 'Exclusive members only', defaultEnabled: true,
+    description: 'The newest members-only pieces, shown ONLY to customers you have given Exclusive access (Admin > Exclusive Collection). Everyone else never sees this section, or any sign of it. Its heading also names the collection page and the nav link, and the small heading is the badge on members-only pieces.',
+    text: {
+      kicker: { label: 'Small heading (also the badge on members-only pieces)', default: 'Members only', maxLength: 24 },
+      title: { label: 'Heading (also the collection name)', default: 'The Exclusive Collection', maxLength: 60 },
+      subtitle: { label: 'Intro text', default: 'Pieces reserved for our private clients — you won’t find them anywhere else on the site.', maxLength: 220 },
+      ctaLabel: { label: 'Button text', default: 'View the full collection', maxLength: 40 },
+    },
+    settings: [
+      { name: 'rows', type: 'select', label: 'Rows of products', default: 1, options: [1, 2].map(rowsOption) },
+      { name: 'photosOnly', type: 'toggle', label: 'Show products with a photo first', default: true },
+    ],
+  },
+  {
     key: 'trustBar', label: 'Trust Badges', defaultEnabled: true,
     description: 'A strip of short trust signals with icons.',
     text: {},
@@ -278,6 +292,9 @@ const SECTIONS = [
 
 const SECTION_BY_KEY = new Map(SECTIONS.map((d) => [d.key, d]));
 const FLOW_KEYS = SECTIONS.filter((d) => !d.pinned).map((d) => d.key);
+// Sections added after sites may already have saved their order — see
+// flowOrder(). A saved order missing only these still counts as saved.
+const NEW_SINCE_ORDER = ['exclusive'];
 const TEXT_FIELDS = [
   ['kicker', 'kicker'], ['title', 'title'], ['subtitle', 'subtitle'], ['ctaLabel', 'cta_label'], ['ctaHref', 'cta_href'],
 ];
@@ -375,14 +392,24 @@ async function loadSectionRows({ fresh = false } = {}) {
   }
 }
 
-// The flow order only comes from the database once every flow section has
-// a row (i.e. after an admin has saved an order, which writes all of them).
-// Until then the registry order above is used as-is: the legacy rows'
-// sort_order values were never applied to the page, so honoring them now
-// would silently reshuffle what visitors are used to seeing.
+// The flow order only comes from the database once an admin has saved an
+// order (which writes a row for every section that existed then). Until
+// then the registry order above is used as-is: the legacy rows' sort_order
+// values were never applied to the page, so honoring them now would
+// silently reshuffle what visitors are used to seeing.
+// A section added to the registry AFTER the order was saved has no row: it
+// slots in right after its registry neighbour instead of resetting the
+// whole saved order back to the defaults.
 function flowOrder(rows) {
-  if (!FLOW_KEYS.every((k) => rows.has(k))) return FLOW_KEYS.slice();
-  return FLOW_KEYS.slice().sort((a, b) => (rows.get(a).sort_order - rows.get(b).sort_order) || (FLOW_KEYS.indexOf(a) - FLOW_KEYS.indexOf(b)));
+  const saved = FLOW_KEYS.filter((k) => rows.has(k));
+  if (saved.length < FLOW_KEYS.length - NEW_SINCE_ORDER.length || !saved.length) return FLOW_KEYS.slice();
+  const order = saved.sort((a, b) => (rows.get(a).sort_order - rows.get(b).sort_order) || (FLOW_KEYS.indexOf(a) - FLOW_KEYS.indexOf(b)));
+  for (const key of FLOW_KEYS) {
+    if (order.includes(key)) continue;
+    const before = FLOW_KEYS.slice(0, FLOW_KEYS.indexOf(key)).reverse().find((k) => order.includes(k));
+    order.splice(before ? order.indexOf(before) + 1 : 0, 0, key);
+  }
+  return order;
 }
 
 function mergeSection(def, row) {

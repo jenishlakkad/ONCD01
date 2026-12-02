@@ -30,6 +30,7 @@ const {
 // handling (makeUploader/kindOf/convertHeic, upload.js) is reused UNCHANGED —
 // it has no database dependency, so nothing about it needs a Postgres variant.
 
+const { getExclusiveSchema } = require('../lib/exclusive');
 const router = express.Router();
 const upload = makeUploader('products');
 const importUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
@@ -44,6 +45,7 @@ const FIELDS = [
   'stone_name', 'origin',
   'price_per_carat', 'total_price', 'price_visibility',
   ...PRODUCT_OFFER_COLUMNS,
+  'exclusive',
 ];
 
 function pickBody(body) {
@@ -83,6 +85,21 @@ async function applyOwnDiscount(b, existing) {
   const errors = normalizeOwnDiscount(merged, basePrice);
   if (errors.length) throw new ApiError(400, errors.join(' '));
   for (const c of PRODUCT_OFFER_COLUMNS) b[c] = merged[c];
+}
+
+// Exclusive Collection flag (lib/exclusive.js). Before its SQL has been run
+// an "off" value is simply dropped and an "on" value is refused with the
+// way forward, instead of breaking the whole save.
+async function applyExclusive(b) {
+  if (b.exclusive === undefined) return;
+  const on = b.exclusive === true || b.exclusive === 'true' || b.exclusive === 1 || b.exclusive === '1';
+  const schema = await getExclusiveSchema();
+  if (!schema.products) {
+    delete b.exclusive;
+    if (on) throw new ApiError(409, 'The Exclusive Collection needs a one-time database update first. Open Admin > Exclusive Collection for the SQL to run.');
+    return;
+  }
+  b.exclusive = on;
 }
 
 // NOTE: both `AS sortOrder` and `AS originalName` must be double-quoted —
@@ -213,6 +230,7 @@ router.post('/', asyncRoute(async (req, res) => {
   const dup = await db.get('SELECT id FROM products WHERE sku = $1', [b.sku]);
   if (dup) throw new ApiError(409, `A product with SKU ${b.sku} already exists.`);
   await applyOwnDiscount(b, null);
+  await applyExclusive(b);
 
   const cols = Object.keys(b);
   const placeholders = cols.map((_, i) => `$${i + 1}`).join(', ');
@@ -234,6 +252,7 @@ router.put('/:id', asyncRoute(async (req, res) => {
     if (dup) throw new ApiError(409, `A product with SKU ${b.sku} already exists.`);
   }
   await applyOwnDiscount(b, existing);
+  await applyExclusive(b);
   const cols = Object.keys(b);
   if (cols.length) {
     const setClause = cols.map((c, i) => `${c} = $${i + 1}`).join(', ');
@@ -248,6 +267,9 @@ router.put('/:id', asyncRoute(async (req, res) => {
   let action = 'Updated product';
   if (statusChanged) action = b.status === 'hidden' ? 'Hid product' : 'Updated product';
   else if (featuredChanged && cols.length === 1) action = b.featured ? 'Featured product on homepage' : 'Removed product from homepage Featured';
+  else if (b.exclusive !== undefined && b.exclusive !== (existing.exclusive === true) && cols.length === 1) {
+    action = b.exclusive ? 'Added product to Exclusive Collection' : 'Removed product from Exclusive Collection';
+  }
   await writeAudit({ actor: req.adminUser.full_name, action, target: row.sku, module: 'Products' });
   res.json({ data: await fullProduct(row) });
 }));

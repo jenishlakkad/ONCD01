@@ -45,8 +45,10 @@ app.use('/api/cart', require('./routes/cartPostgres'));
 app.use('/api/saved-items', require('./routes/savedItemsPostgres'));
 app.use('/api/account', require('./routes/accountPostgres'));
 app.use('/api/contact', require('./routes/contactPostgres'));
+app.use('/api/exclusive', require('./routes/exclusivePostgres'));
 app.use('/api/admin/products', require('./routes/adminProductsPostgres'));
 app.use('/api/admin/offers', require('./routes/adminOffersPostgres'));
+app.use('/api/admin/exclusive', require('./routes/adminExclusivePostgres'));
 app.use('/api/admin/categories', require('./routes/adminCategoriesPostgres'));
 app.use('/api/admin/attributes', require('./routes/adminAttributesPostgres'));
 app.use('/api/admin', require('./routes/adminProductTypesPostgres'));
@@ -94,6 +96,22 @@ const PUBLIC_FILE = new RegExp([
   '^/_ds/[A-Za-z0-9_./-]+\\.(css|woff2?|ttf|otf|svg|png|jpe?g|webp|gif)$',
 ].join('|'));
 app.get('/', (req, res) => res.redirect(302, '/Home.dc.html'));
+// The Exclusive Collection page (lib/exclusive.js) exists only for members.
+// A signed-in customer who isn't one gets the ordinary "page not found",
+// exactly like any address that doesn't exist; a signed-out visitor is
+// asked to sign in first (so a member's bookmark keeps working).
+{
+  const exclusive = require('./lib/exclusive');
+  app.get('/' + exclusive.PAGE, async (req, res, next) => {
+    res.set('Cache-Control', 'private, no-store');
+    const id = exclusive.sessionCustomerId(req);
+    if (!id) return res.redirect(302, '/Login.dc.html?next=' + encodeURIComponent(exclusive.PAGE));
+    try {
+      if (await exclusive.isMemberId(id)) return next();
+    } catch (err) { return next(err); }
+    return res.status(404).sendFile(path.join(env.rootDir, '404.html'));
+  });
+}
 app.get('/favicon.ico', (req, res) => res.redirect(301, '/favicon-32.png'));
 const servePublic = express.static(env.rootDir, { dotfiles: 'deny', index: false });
 app.use((req, res, next) => {

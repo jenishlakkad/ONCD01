@@ -7,6 +7,9 @@ const HINT_KEY = 'aurum_session_hint';
 // Dashboard.dc.html's last-seen account snapshot (instant paint on revisit).
 // Personal data, so it goes whenever the session does.
 const ACCOUNT_CACHE_KEY = 'oncd_account_cache_v1';
+// Last-seen extra nav entry for this account (see memberNavVals() in the
+// pages), so it paints without waiting for the session check.
+const NAV_EXTRA_KEY = 'oncd_nav_extra_v1';
 
 // Read synchronously in page state initializers, e.g.:
 //   customer: hasSessionHint() ? {} : null
@@ -19,17 +22,22 @@ export function hasSessionHint() {
 // Called right after a successful login. A cached dashboard from an earlier
 // session on this device may belong to a different account, so it's dropped.
 export function setSessionHint() {
-  try { localStorage.setItem(HINT_KEY, '1'); localStorage.removeItem(ACCOUNT_CACHE_KEY); } catch {}
+  try { localStorage.setItem(HINT_KEY, '1'); localStorage.removeItem(ACCOUNT_CACHE_KEY); localStorage.removeItem(NAV_EXTRA_KEY); } catch {}
 }
 
 export async function fetchCustomerSession() {
   try {
     const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
     if (!res.ok) {
-      try { localStorage.removeItem(HINT_KEY); localStorage.removeItem(ACCOUNT_CACHE_KEY); } catch {}
+      try { localStorage.removeItem(HINT_KEY); localStorage.removeItem(ACCOUNT_CACHE_KEY); localStorage.removeItem(NAV_EXTRA_KEY); } catch {}
       return null;
     }
     const json = await res.json();
+    const x = json.data && json.data.exclusive;
+    try {
+      if (x && x.href) localStorage.setItem(NAV_EXTRA_KEY, JSON.stringify({ href: x.href, label: x.label }));
+      else localStorage.removeItem(NAV_EXTRA_KEY);
+    } catch {}
     return json.data;
   } catch {
     return null;
@@ -43,7 +51,7 @@ export async function logoutCustomer() {
   } catch {
     /* ignore */
   }
-  try { localStorage.removeItem('aurum_session_hint'); localStorage.removeItem(ACCOUNT_CACHE_KEY); } catch {}
+  try { localStorage.removeItem('aurum_session_hint'); localStorage.removeItem(ACCOUNT_CACHE_KEY); localStorage.removeItem(NAV_EXTRA_KEY); } catch {}
   try {
     await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
   } catch {

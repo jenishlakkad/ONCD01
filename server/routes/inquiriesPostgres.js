@@ -3,6 +3,7 @@ const db = require('../db/postgres');
 const { asyncRoute, ApiError } = require('../middleware/errorHandler');
 const requireCustomer = require('../middleware/requireCustomerPostgres');
 const { getMessagingSchema, cleanBody, REF_RE } = require('../lib/messaging');
+const { visibleSql } = require('../lib/exclusive');
 
 // PostgreSQL counterpart to server/routes/inquiries.js (SQLite). Parallel/
 // isolated file only — NOT mounted in app.js.
@@ -47,7 +48,9 @@ router.post('/', asyncRoute(async (req, res) => {
   // One lookup for every SKU; the first unknown SKU (in the order sent) is
   // still the one reported, as before.
   const skus = items.map((it) => String((it && it.sku) || ''));
-  const found = await db.all('SELECT id, sku FROM products WHERE sku = ANY($1)', [skus]);
+  // An Exclusive Collection piece is an unknown SKU to anyone but a member
+  // (lib/exclusive.js) — the same answer as a SKU that doesn't exist.
+  const found = await db.all(`SELECT p.id, p.sku FROM products p WHERE p.sku = ANY($1)${await visibleSql(req)}`, [skus]);
   const idBySku = new Map(found.map((p) => [p.sku, p.id]));
   const resolved = [];
   for (const it of items) {

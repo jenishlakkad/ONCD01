@@ -3,9 +3,10 @@ const { applyPriceVisibility } = require('./priceVisibility');
 const { loadLivePromotions } = require('./offers');
 const { serializeProduct } = require('./serializeProduct');
 const { toPublicMediaUrl, toPublicPreviewUrl } = require('./mediaUrl');
-const { PUBLIC_FROM, PUBLIC_WHERE, publicOfferFor } = require('./publicProducts');
+const { PUBLIC_FROM, PUBLIC_WHERE, publicOfferFor, memberBadgeFor } = require('./publicProducts');
 const { getMessagingSchema, NEWSLETTER_SUBJECT } = require('./messaging');
 const { customerCode } = require('./customerCode');
+const { customerView, visibleSqlFor, getExclusiveSchema } = require('./exclusive');
 
 // Everything the customer's account dashboard shows — profile, inquiries
 // with their items, saved items, the server-mirrored cart and the live
@@ -18,7 +19,7 @@ const { customerCode } = require('./customerCode');
 // the sales desk always see the same inquiries, statuses and saved items.
 // Built per schema state: the thread columns/tables only exist once the
 // messaging migration (lib/messaging.js) has been run.
-function snapshotSql(schema) {
+function snapshotSql(schema, visibleSql) {
   const refCols = schema.inquiryRefs ? ', i.ref, i.note, i.updated_at' : '';
   const groupCols = schema.inquiryRefs ? ', i.ref, i.note, i.updated_at' : '';
   const threadCol = schema.inquiryThreads
@@ -76,7 +77,7 @@ prods AS (
   ${PUBLIC_FROM}
   LEFT JOIN categories c ON c.id = p.category_id
   LEFT JOIN subcategories sc ON sc.id = p.subcategory_id
-  WHERE ${PUBLIC_WHERE} AND p.sku IN (SELECT sku FROM skus)
+  WHERE ${PUBLIC_WHERE}${visibleSql} AND p.sku IN (SELECT sku FROM skus)
 )
 SELECT
   (SELECT row_to_json(me) FROM me) AS me,
@@ -118,7 +119,7 @@ function trimMedia(media) {
 // row_to_json hands timestamps back as strings and numerics as JSON numbers;
 // serializeProduct/applyPriceVisibility only reshape and mask, so the raw
 // json row can go straight through them like a pg row would.
-function serializeProducts(rows, priceContext) {
+function serializeProducts(rows, priceContext, memberBadge) {
   const out = {};
   for (const row of rows) {
     const masked = applyPriceVisibility(row, priceContext.mode, priceContext.viewer, priceContext.pricesEnabled);
@@ -127,6 +128,7 @@ function serializeProducts(rows, priceContext) {
       subcategory: row.subcategory_id ? { id: Number(row.subcategory_id), name: row.subcategory_name } : null,
       media: trimMedia(row.media),
       offer: publicOfferFor(row, masked, priceContext),
+      memberBadge,
     });
   }
   return out;
@@ -136,10 +138,14 @@ function serializeProducts(rows, priceContext) {
 // the storefront masks them for THIS customer, so the admin view shows what
 // the customer sees.
 async function loadAccountSnapshot(customerId) {
-  const schema = await getMessagingSchema();
-  const row = await db.get(snapshotSql(schema), [customerId]);
+  const [schema, exclusiveSchema] = await Promise.all([getMessagingSchema(), getExclusiveSchema()]);
+  // The pieces THIS customer may open (members also see the Exclusive
+  // Collection) — the admin's Details view shows exactly the same.
+  const id = Number(customerId);
+  const visibleSql = visibleSqlFor(Number.isSafeInteger(id) && id > 0 ? id : null, exclusiveSchema);
+  const row = await db.get(snapshotSql(schema, visibleSql), [customerId]);
   if (!row || !row.me) return null;
-  const me = publicCustomer(row.me);
+  const me = await customerView(publicCustomer(row.me));
   const priceContext = {
     mode: row.has_settings ? row.price_mode : 'approved',
     viewer: { type: 'customer', status: me.status },
@@ -169,7 +175,7 @@ async function loadAccountSnapshot(customerId) {
     // Keyed by SKU; only products a visitor could open right now. A SKU that
     // is missing here was hidden, archived or removed since it was saved or
     // inquired about.
-    products: serializeProducts(row.products, priceContext),
+    products: serializeProducts(row.products, priceContext, await memberBadgeFor(row.products)),
   };
 }
 

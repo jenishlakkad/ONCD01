@@ -120,6 +120,30 @@ a:hover{color:var(--color-accent-700)}
   .hero-scroll-cue{animation:none;}
 }
 
+/* ── Signed-in highlight band (content, names and link from the server) ──
+   Onyx with a soft gold glow and hairline gold rules: the one dark,
+   jewel-box moment on the page, so it reads as a privilege, not an ad. */
+.pc-band{position:relative;overflow:hidden;isolation:isolate;background:#15120e;color:#efe7da;
+  padding-left:clamp(16px,5vw,56px);padding-right:clamp(16px,5vw,56px);}
+.pc-band::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(60% 80% at 85% 0%,rgba(217,184,118,.20),transparent 60%),radial-gradient(50% 70% at 0% 100%,rgba(217,184,118,.10),transparent 60%);}
+.pc-band::after{content:"";position:absolute;left:clamp(16px,5vw,56px);right:clamp(16px,5vw,56px);top:18px;height:1px;z-index:-1;
+  background:linear-gradient(90deg,transparent,rgba(217,184,118,.55),transparent);}
+.pc-head{display:flex;justify-content:space-between;align-items:flex-end;gap:22px 32px;flex-wrap:wrap;margin-bottom:30px;}
+.pc-intro{max-width:640px;min-width:0;}
+.pc-kicker{display:inline-flex;align-items:center;gap:10px;margin:0 0 14px;font-size:11.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#d9b876;}
+.pc-kicker::before{content:"";width:8px;height:8px;background:#d9b876;transform:rotate(45deg);flex:none;}
+.pc-title{margin:0;font-size:clamp(28px,3.6vw,44px);font-weight:400;color:#fbf6ec;letter-spacing:.01em;line-height:1.12;}
+.pc-sub{margin:14px 0 0;font-size:14.5px;line-height:1.65;color:rgba(239,231,218,.74);}
+.pc-counts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;}
+.pc-count{border:1px solid rgba(217,184,118,.35);border-radius:999px;padding:6px 13px;font-size:12px;color:rgba(239,231,218,.85);white-space:nowrap;}
+.pc-count b{color:#d9b876;font-weight:700;margin-right:4px;}
+.pc-cta{background:transparent;color:#d9b876;border:1px solid rgba(217,184,118,.7);padding:12px 22px;font-size:13px;letter-spacing:.04em;white-space:nowrap;gap:8px;}
+.pc-cta:hover{background:#d9b876;color:#15120e;border-color:#d9b876;}
+.pc-grid .product-card{border-color:transparent;color:var(--color-text);}
+.pc-grid .product-card:hover{box-shadow:0 14px 34px rgba(0,0,0,.45);}
+@media (max-width:640px){ .pc-cta{width:100%;} .pc-head{margin-bottom:22px;} }
+
 /* ── Section shell ──────────────────────────────────────────────────────
    Every flow section gets the same top spacing, so the admin can reorder
    them freely without gaps doubling or collapsing between neighbours. */
@@ -454,6 +478,9 @@ a:hover{color:var(--color-accent-700)}
     <sc-if value="{{ showGemstones }}" hint-placeholder-val="{{ true }}">
       <a class="nav-link" href="Gemstones.dc.html">Gemstones</a>
     </sc-if>
+    <sc-if value="{{ memberNav }}" hint-placeholder-val="{{ false }}">
+      <a class="nav-link nav-mb" href="{{ memberNavHref }}">{{ memberNavLabel }}</a>
+    </sc-if>
     <a class="nav-link" href="About.dc.html">About</a>
     <a class="nav-link" href="Contact.dc.html">Contact</a>
     <div style="display:flex;align-items:center;gap:18px;margin-left:28px;">
@@ -475,6 +502,7 @@ a:hover{color:var(--color-accent-700)}
                 <div style="font-size:13px;font-weight:600;">{{ accountName }}</div>
                 <div style="font-size:11px;opacity:.6;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ accountEmail }}</div>
               </div>
+              <sc-if value="{{ memberNav }}" hint-placeholder-val="{{ false }}"><a href="{{ memberNavHref }}" class="account-menu-link menu-mb">{{ memberNavLabel }}</a></sc-if>
               <a href="Dashboard.dc.html?tab=overview" class="account-menu-link">Overview</a>
               <a href="Dashboard.dc.html?tab=inquiries" class="account-menu-link">Inquiry History</a>
               <a href="Dashboard.dc.html?tab=saved" class="account-menu-link">Saved Items</a>
@@ -584,6 +612,47 @@ a:hover{color:var(--color-accent-700)}
               <span class="wb-link-label">My Account</span>
             </a>
           </div>
+        </div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ sec.view === 'exclusive' }}" hint-placeholder-val="{{ false }}">
+      <section class="hs hs-band pc-band" aria-labelledby="pc-heading">
+        <div class="pc-head">
+          <div class="pc-intro">
+            <sc-if value="{{ sec.kicker }}" hint-placeholder-val="{{ true }}"><p class="pc-kicker">{{ sec.kicker }}</p></sc-if>
+            <h2 class="pc-title" id="pc-heading">{{ sec.title }}</h2>
+            <sc-if value="{{ sec.subtitle }}" hint-placeholder-val="{{ true }}"><p class="pc-sub">{{ sec.subtitle }}</p></sc-if>
+            <div class="pc-counts">
+              <sc-for list="{{ pcCounts }}" as="c" hint-placeholder-count="3"><span class="pc-count"><b>{{ c.n }}</b>{{ c.label }}</span></sc-for>
+            </div>
+          </div>
+          <sc-if value="{{ sec.ctaLabel }}" hint-placeholder-val="{{ true }}">
+            <a href="{{ pcHref }}" class="btn pc-cta">{{ sec.ctaLabel }} <span aria-hidden="true">→</span></a>
+          </sc-if>
+        </div>
+        <div class="home-grid pc-grid">
+          <sc-for list="{{ pcItems }}" as="p" hint-placeholder-count="4">
+            <div class="card elev-sm product-card hp-card" onClick="{{ p.goToProduct }}">
+              <div class="plate product-card-media">
+                <a href="{{ p.href }}" aria-label="{{ p.title }}" style="display:block;width:100%;height:100%;">
+                  <product-media media="{{ p.media }}" shape="rect" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media>
+                </a>
+                <sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if>
+                <button onClick="{{ p.toggleSave }}" class="product-card-save {{ p.savedClass }}" aria-label="Save item" title="Save for later">{{ p.heartGlyph }}</button>
+              </div>
+              <div class="product-card-body">
+                <div class="card-kicker product-card-kicker">{{ p.typeLabel }} · {{ p.sku }}</div>
+                <a href="{{ p.href }}" style="text-decoration:none;color:inherit;"><div class="card-title product-card-title">{{ p.title }}</div></a>
+                <p class="card-body product-card-spec">{{ p.spec }}</p>
+                <div class="product-card-price-row"><span class="price-group"><span class="product-card-price {{ p.priceClass }}">{{ p.priceLabel }}</span><sc-if value="{{ p.onSale }}" hint-placeholder-val="{{ false }}"><span class="price-was">{{ p.wasLabel }}</span></sc-if></span></div><sc-if value="{{ p.hasOfferNote }}" hint-placeholder-val="{{ false }}"><div class="offer-note {{ p.offerNoteClass }}">{{ p.offerNote }}</div></sc-if>
+                <div class="product-card-btns">
+                  <button onClick="{{ p.addToCart }}" class="btn {{ p.cartBtnClass }}">{{ p.cartBtnLabel }}</button>
+                  <button onClick="{{ p.openInquire }}" class="btn btn-primary">Inquire</button>
+                </div>
+              </div>
+            </div>
+          </sc-for>
         </div>
       </section>
     </sc-if>
@@ -745,7 +814,7 @@ a:hover{color:var(--color-accent-700)}
                 <a href="{{ p.href }}" aria-label="{{ p.title }}" style="display:block;width:100%;height:100%;">
                   <product-media media="{{ p.media }}" shape="rect" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media>
                 </a>
-                <sc-if value="{{ p.showNew }}" hint-placeholder-val="{{ false }}"><span class="new-badge">New</span></sc-if><sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if>
+                <sc-if value="{{ p.showNew }}" hint-placeholder-val="{{ false }}"><span class="new-badge">New</span></sc-if><sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if><sc-if value="{{ p.hasMb }}" hint-placeholder-val="{{ false }}"><span class="mb-badge">{{ p.mbBadge }}</span></sc-if>
                 <button onClick="{{ p.toggleSave }}" class="product-card-save {{ p.savedClass }}" aria-label="Save item" title="Save for later">{{ p.heartGlyph }}</button>
               </div>
               <div class="product-card-body">
@@ -829,7 +898,7 @@ a:hover{color:var(--color-accent-700)}
               <div class="rank-img">
                 <product-media media="{{ p.media }}" shape="rect" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media>
                 <button onClick="{{ p.toggleSave }}" class="product-card-save {{ p.savedClass }}" aria-label="Save item" title="Save for later">{{ p.heartGlyph }}</button>
-                <sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if>
+                <sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if><sc-if value="{{ p.hasMb }}" hint-placeholder-val="{{ false }}"><span class="mb-badge">{{ p.mbBadge }}</span></sc-if>
               </div>
               <div class="rank-body">
                 <span class="rank-num {{ p.rankClass }}" aria-label="{{ p.rankAria }}">{{ p.rankLabel }}</span>
@@ -866,7 +935,7 @@ a:hover{color:var(--color-accent-700)}
                   <a href="{{ p.href }}" aria-label="{{ p.title }}" style="display:block;width:100%;height:100%;">
                     <product-media media="{{ p.media }}" shape="rect" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media>
                   </a>
-                  <sc-if value="{{ p.showNew }}" hint-placeholder-val="{{ false }}"><span class="new-badge">New</span></sc-if><sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if>
+                  <sc-if value="{{ p.showNew }}" hint-placeholder-val="{{ false }}"><span class="new-badge">New</span></sc-if><sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if><sc-if value="{{ p.hasMb }}" hint-placeholder-val="{{ false }}"><span class="mb-badge">{{ p.mbBadge }}</span></sc-if>
                   <button onClick="{{ p.toggleSave }}" class="product-card-save {{ p.savedClass }}" aria-label="Save item" title="Save for later">{{ p.heartGlyph }}</button>
                 </div>
                 <div class="product-card-body">
@@ -904,7 +973,7 @@ a:hover{color:var(--color-accent-700)}
                 <a href="{{ p.href }}" aria-label="{{ p.title }}" style="display:block;width:100%;height:100%;">
                   <product-media media="{{ p.media }}" shape="rect" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media>
                 </a>
-                <sc-if value="{{ p.showNew }}" hint-placeholder-val="{{ false }}"><span class="new-badge">New</span></sc-if><sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if>
+                <sc-if value="{{ p.showNew }}" hint-placeholder-val="{{ false }}"><span class="new-badge">New</span></sc-if><sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if><sc-if value="{{ p.hasMb }}" hint-placeholder-val="{{ false }}"><span class="mb-badge">{{ p.mbBadge }}</span></sc-if>
                 <button onClick="{{ p.toggleSave }}" class="product-card-save {{ p.savedClass }}" aria-label="Save item" title="Save for later">{{ p.heartGlyph }}</button>
               </div>
               <div class="product-card-body">
@@ -1118,6 +1187,13 @@ a:hover{color:var(--color-accent-700)}
 
 </x-dc>
 <script type="text/x-dc" data-dc-script>
+// Extra signed-in nav entry the server sends for some accounts (none for
+// most). Painted from the last-seen copy until the live session answers.
+function memberNavVals(customer) {
+  let x = customer && customer.exclusive;
+  if (!x && customer && !customer.id) { try { x = JSON.parse(localStorage.getItem('oncd_nav_extra_v1') || 'null'); } catch { x = null; } }
+  return { memberNav: !!(x && x.href), memberNavHref: (x && x.href) || '#', memberNavLabel: (x && x.label) || '' };
+}
 // Footer email split at the @ (rendered with a <wbr> between) so a narrow
 // footer column wraps it as "name" / "@domain" instead of mid-word.
 function splitEmail(email) {
@@ -1381,6 +1457,7 @@ class Component extends DCLogic {
       sku: p.sku, title, href,
       priceLabel: this.priceLabelFor(p),
       hasOffer: o.hasOffer, offerBadge: o.badge, onSale: o.onSale, wasLabel: o.wasLabel, priceClass: o.priceClass,
+      hasMb: !!p.memberBadge, mbBadge: p.memberBadge || '',
       hasOfferNote: !!o.note, offerNote: o.note, offerNoteClass: o.endingSoon ? 'soon' : '',
       typeLabel: TYPE_LABEL[p.type] || '',
       spec: this.specFor(p),
@@ -1501,6 +1578,14 @@ class Component extends DCLogic {
       return { ...deco(p), reasonLabel };
     }).filter(Boolean);
 
+    // Signed-in highlight band (present only when the server sent it)
+    const pcFeed = feed && feed.exclusive;
+    const pcRows = cfg.exclusive ? cfg.exclusive.settings.rows : 1;
+    const pcItems = (pcFeed ? pcFeed.skus : []).map(product).filter(Boolean).filter((p) => typeOn[p.type] !== false)
+      .slice(0, cols * pcRows).map((p) => ({ ...deco(p), hasMb: false }));
+    const pcCounts = pcFeed ? ['diamond', 'jewelry', 'gemstone'].filter((t) => typeOn[t] !== false && pcFeed.counts[t] > 0)
+      .map((t) => ({ n: pcFeed.counts[t], label: t === 'jewelry' ? (pcFeed.counts[t] === 1 ? 'jewelry piece' : 'jewelry pieces') : `${TYPE_LABEL[t] || t}${pcFeed.counts[t] === 1 ? '' : 's'}`.toLowerCase() })) : [];
+
     // Gemstones
     const gemRows = cfg.gemHighlights ? cfg.gemHighlights.settings.rows : 1;
     const gemItems = (feed ? feed.gemHighlights : []).map(product).filter(Boolean).slice(0, cols * gemRows).map(deco);
@@ -1535,6 +1620,7 @@ class Component extends DCLogic {
       favorites: requestedItems.length >= 3,
       recommended: recommendedItems.length > 0,
       gemHighlights: gemItems.length > 0,
+      exclusive: pcItems.length > 0,
       whyUs: whyUs.length > 0,
       testimonials: testimonials.length > 0,
       storyTeaser: hasBlock(storyTeaser),
@@ -1587,6 +1673,7 @@ class Component extends DCLogic {
         if (Math.abs(dx) > 50) this.heroGo(heroIndex + (dx < 0 ? 1 : -1));
       },
 
+      pcItems, pcCounts, pcHref: (pcFeed && pcFeed.href) || '#',
       flowSections, showEndSpacer: lastKey !== 'newsletter' && lastKey !== 'tradeCta',
       feedLoading,
       skeletonShapes: [1, 2, 3, 4, 5, 6, 7, 8],
@@ -1594,7 +1681,7 @@ class Component extends DCLogic {
 
       welcomeGreeting: `${(cfg.welcomeBar && cfg.welcomeBar.title) || 'Welcome back'}${firstName ? ', ' + firstName : ''}`,
       welcomeInitial: (firstName.charAt(0) || '?').toUpperCase(),
-      welcomeStatusLabel: status === 'approved' ? '✓ Approved trade account' : status === 'pending' ? 'Approval pending' : 'Account on hold',
+      welcomeStatusLabel: status === 'approved' ? (customer.exclusive ? `◆ ${customer.exclusive.label}` : '✓ Approved trade account') : status === 'pending' ? 'Approval pending' : 'Account on hold',
       welcomeStatusClass: status === 'approved' ? 'ok' : status === 'pending' ? 'pending' : 'hold',
       welcomeShowNew,
       welcomeNewLabel: `${welcomeNewTotal} new ${welcomeNewTotal === 1 ? 'piece' : 'pieces'} since your last visit`,
@@ -1628,6 +1715,7 @@ class Component extends DCLogic {
       showDiamonds: this.state.showDiamonds, showJewelry: this.state.showJewelry, showGemstones: this.state.showGemstones,
       footerTagline: footerTaglineFor(this.state.showDiamonds, this.state.showJewelry, this.state.showGemstones),
       isLoggedIn,
+      ...memberNavVals(customer),
       handleLogout: (e) => { e.preventDefault(); this.logoutCustomer && this.logoutCustomer(); },
       accountMenuOpen: this.state.accountMenuOpen,
       toggleAccountMenu: (e) => { e.preventDefault(); e.stopPropagation(); this.setState({ accountMenuOpen: !this.state.accountMenuOpen }); },

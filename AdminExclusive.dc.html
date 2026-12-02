@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exclusive Collection — ONCD Admin</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#201d18">
+<script src="./utils/diamondLoader.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/classical-bfa1ee02-3acf-47cd-8e53-2a3b514f5f0a/styles.css">
+<style>
+body{margin:0}
+a{color:var(--color-accent);text-decoration:none}
+a:hover{color:var(--color-accent-700)}
+.side-item{display:flex;align-items:center;gap:12px;padding:11px 16px;border-radius:var(--radius-md);font-size:13.5px;color:var(--color-neutral-300);transition:background .2s,color .2s;}
+.side-item:hover{background:rgba(248,244,244,.06);color:#f8f4f4;}
+.side-item.active{background:var(--color-accent-900);color:var(--color-accent-300);}
+.adm-th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb, var(--color-text) 55%, transparent);padding:10px 14px;border-bottom:1px solid var(--color-divider);}
+.adm-td{padding:12px 14px;border-bottom:1px solid var(--color-divider);font-size:13.5px;vertical-align:top;}
+.muted{opacity:.62;}
+.setup{border:1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);background:var(--color-accent-100);border-radius:var(--radius-md);padding:16px 18px;margin-bottom:18px;}
+.setup h4{margin:0 0 4px;font-size:15px;}
+.setup p{margin:0 0 10px;font-size:13px;}
+.setup pre{max-height:220px;overflow:auto;background:var(--color-bg);border:1px solid var(--color-divider);border-radius:var(--radius-sm);padding:10px;font-size:11.5px;margin:0 0 10px;white-space:pre;}
+.notice{font-size:12.5px;padding:9px 12px;border-radius:var(--radius-md);margin:0 0 14px;}
+.notice-ok{background:#e3f1e6;color:#25653a;}
+.notice-err{background:#fbe9e5;color:#8d2c1a;}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:22px;}
+.stat{border:1px solid var(--color-divider);border-radius:var(--radius-md);padding:14px 16px;background:var(--color-bg);min-width:0;}
+.stat .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;}
+.stat .v{font-family:var(--font-heading);font-size:26px;font-weight:600;margin-top:4px;line-height:1.1;}
+.stat .v.name{font-size:18px;overflow-wrap:anywhere;}
+.stat .s{font-size:12px;opacity:.65;margin-top:4px;}
+.stat.gold{background:#15120e;border-color:#15120e;color:#efe7da;}
+.stat.gold .v{color:#d9b876;}
+.chips{display:flex;gap:8px;flex-wrap:wrap;}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;border:1px solid var(--color-divider);background:var(--color-bg);font:inherit;font-size:13px;cursor:pointer;color:var(--color-text);}
+.chip:hover{border-color:color-mix(in srgb, var(--color-accent) 45%, transparent);}
+.chip.active{background:var(--color-text);border-color:var(--color-text);color:var(--color-bg);}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0;}
+.st{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:3px 9px;white-space:nowrap;}
+.st-live{background:#e3f1e6;color:#25653a;}
+.st-paused{background:#f3efe6;color:#7a6a45;}
+.empty{border:1px dashed var(--color-divider);border-radius:var(--radius-md);padding:28px 20px;text-align:center;font-size:13.5px;}
+.empty h4{margin:0 0 6px;font-size:16px;}
+.help{border:1px solid var(--color-divider);border-radius:var(--radius-md);padding:14px 18px;background:var(--color-surface);font-size:13px;line-height:1.6;margin-top:26px;}
+.help h5{margin:0 0 6px;color:var(--color-accent-700);}
+.help ul{margin:0;padding-left:18px;}
+.help li + li{margin-top:4px;}
+.sku-cell{font-weight:600;white-space:nowrap;}
+.piece{display:flex;gap:12px;align-items:center;}
+.thumb{width:46px;height:46px;border-radius:8px;overflow:hidden;background:var(--color-surface);flex:none;display:block;}
+.thumb img{width:100%;height:100%;object-fit:cover;}
+.thumb.sm{width:38px;height:38px;}
+.wide-dialog{max-width:720px !important;width:100%;}
+.pick-list{margin-top:12px;border:1px solid var(--color-divider);border-radius:var(--radius-md);max-height:min(46vh,420px);overflow:auto;}
+.pick-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--color-divider);cursor:pointer;font-size:13.5px;}
+.pick-row:last-child{border-bottom:none;}
+.pick-row:hover{background:var(--color-surface);}
+.pick-row.on{background:var(--color-accent-100);}
+.pick-row input{margin:0;accent-color:var(--color-accent);flex:none;width:16px;height:16px;}
+.pick-sub{display:block;font-size:12px;opacity:.65;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.check{display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;}
+.check input{margin:0;accent-color:var(--color-accent);}
+.paste{margin-top:12px;font-size:13px;}
+.paste summary{cursor:pointer;color:var(--color-accent-700);font-weight:600;}
+.paste textarea{margin-top:8px;width:100%;box-sizing:border-box;font-family:inherit;}
+.err-box{font-size:12.5px;padding:9px 12px;border-radius:8px;background:#fbe9e5;color:#8d2c1a;margin-top:12px;}
+.dialog-actions{flex-wrap:wrap;align-items:center;}
+@media (max-width:640px){
+  .dialog-backdrop{padding:10px !important;}
+  .pick-row{padding:10px;}
+}
+</style>
+</helmet>
+
+<div class="adm-shell" style="background:var(--color-bg);color:var(--color-text);">
+  <aside style="background:var(--color-neutral-900);color:var(--color-neutral-300);padding:24px 16px;display:flex;flex-direction:column;gap:4px;">
+    <div style="font-family:var(--font-heading);font-weight:600;font-size:17px;color:#f8f4f4;letter-spacing:.08em;padding:0 8px 20px;"><a href="AdminDashboard.dc.html" class="brand-link" aria-label="Admin dashboard">ONCD ADMIN</a></div>
+    <a href="AdminDashboard.dc.html" class="side-item">Dashboard</a>
+    <a href="AdminUsers.dc.html" class="side-item">User Approval</a>
+    <a href="AdminContact.dc.html" class="side-item">Contact Messages
+      <sc-if value="{{ hasNewContact }}" hint-placeholder-val="{{ false }}">
+        <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newContactCount }}</span>
+      </sc-if>
+    </a>
+    <a href="AdminInquiries.dc.html" class="side-item">Inquiries
+      <sc-if value="{{ hasNewInquiry }}" hint-placeholder-val="{{ false }}">
+        <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newInquiryCount }}</span>
+      </sc-if>
+    </a>
+    <a href="AdminProducts.dc.html" class="side-item">Products</a>
+    <a href="AdminSales.dc.html" class="side-item">Sales &amp; Discounts</a>
+    <a href="AdminExclusive.dc.html" class="side-item active">Exclusive Collection</a>
+    <a href="AdminCategories.dc.html" class="side-item">Categories</a>
+    <a href="AdminAttributes.dc.html" class="side-item">Attributes</a>
+    <a href="AdminProductTypes.dc.html" class="side-item">Product Types</a>
+    <a href="AdminHomepage.dc.html" class="side-item">Homepage</a>
+    <a href="AdminAbout.dc.html" class="side-item">About Page</a>
+    <a href="AdminSeo.dc.html" class="side-item">SEO</a>
+    <a href="AdminRoles.dc.html" class="side-item">Roles</a>
+    <a href="AdminAudit.dc.html" class="side-item">Audit Reports</a>
+    <a href="AdminSettings.dc.html" class="side-item">Settings</a>
+    <div class="adm-back" style="margin-top:auto;padding-top:20px;border-top:1px solid rgba(248,244,244,.1);">
+      <a href="Home.dc.html" class="side-item" style="color:var(--color-neutral-300);">← Back to Website</a>
+    </div>
+  </aside>
+
+  <main style="padding:32px 40px 80px;max-width:1180px;min-width:0;">
+    <div class="adm-page-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+      <div><h6 style="color:var(--color-accent-700);">Customers</h6><h1 style="font-size:28px;margin-top:6px;">Exclusive Collection</h1></div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="tag tag-outline">Admin: {{ adminName }}</div>
+        <button onClick="{{ handleLogout }}" class="btn btn-ghost" style="padding:6px 10px;font-size:12px;">Log Out</button>
+      </div>
+    </div>
+    <p class="muted" style="font-size:13px;margin:-16px 0 20px;max-width:860px;">Members-only stock. Pieces you add here are seen <strong>only</strong> by the customers you add as members — on their own homepage section, their own collection page and marked in the catalog. Everyone else never sees these pieces or any sign that the collection exists.</p>
+
+    <sc-if value="{{ showSetup }}" hint-placeholder-val="{{ false }}">
+      <div class="setup">
+        <h4>One-time setup: turn on the Exclusive Collection</h4>
+        <p>Run this once in the Supabase SQL Editor (it only adds new columns — nothing existing is changed, and the storefront keeps working exactly as now).</p>
+        <pre>{{ migrationSql }}</pre>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button class="btn btn-primary" style="font-size:12.5px;padding:7px 14px;" onClick="{{ copySql }}">{{ copyLabel }}</button>
+          <button class="btn btn-secondary" style="font-size:12.5px;padding:7px 14px;" onClick="{{ recheck }}" disabled="{{ busy }}">I've run it — check again</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ errorMessage }}" hint-placeholder-val="{{ false }}"><div class="notice notice-err" role="alert">{{ errorMessage }}</div></sc-if>
+    <sc-if value="{{ flash }}" hint-placeholder-val="{{ false }}"><div class="notice notice-ok" role="status">{{ flash }}</div></sc-if>
+
+    <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+      <oncd-loader label="Loading the Exclusive Collection" style="min-height:30vh;"></oncd-loader>
+    </sc-if>
+
+    <sc-if value="{{ loaded }}" hint-placeholder-val="{{ true }}">
+      <div class="stats">
+        <div class="stat gold"><div class="k">Members</div><div class="v">{{ statMembers }}</div><div class="s">{{ statMembersSub }}</div></div>
+        <div class="stat gold"><div class="k">Members-only pieces</div><div class="v">{{ statPieces }}</div><div class="s">{{ statPiecesSub }}</div></div>
+        <div class="stat"><div class="k">Not showing</div><div class="v">{{ statHidden }}</div><div class="s">hidden, draft or catalog switched off</div></div>
+        <div class="stat"><div class="k">Members see it as</div><div class="v name">{{ collectionTitle }}</div><div class="s"><a href="AdminHomepage.dc.html">Rename or edit the homepage section →</a></div></div>
+      </div>
+
+      <div class="seg" role="tablist" aria-label="Members or pieces">
+        <sc-if value="{{ canMembers }}" hint-placeholder-val="{{ true }}"><label class="seg-opt"><input type="radio" name="tab" checked="{{ isMembersTab }}" onChange="{{ showMembersTab }}"/>{{ membersTabLabel }}</label></sc-if>
+        <sc-if value="{{ canPieces }}" hint-placeholder-val="{{ true }}"><label class="seg-opt"><input type="radio" name="tab" checked="{{ isPiecesTab }}" onChange="{{ showPiecesTab }}"/>{{ piecesTabLabel }}</label></sc-if>
+      </div>
+
+      <!-- ───────────── Members ───────────── -->
+      <sc-if value="{{ isMembersTab }}" hint-placeholder-val="{{ true }}">
+        <div class="toolbar">
+          <input class="input" value="{{ memberSearch }}" onChange="{{ handleMemberSearch }}" placeholder="Search members…" aria-label="Search members" style="max-width:320px;"/>
+          <button class="btn btn-primary" onClick="{{ openAddMembers }}" disabled="{{ locked }}">+ Add members</button>
+        </div>
+        <sc-if value="{{ noMembers }}" hint-placeholder-val="{{ false }}">
+          <div class="empty">
+            <h4>{{ emptyMembersTitle }}</h4>
+            <p class="muted" style="margin:0 0 12px;">{{ emptyMembersText }}</p>
+            <sc-if value="{{ canAddFirstMember }}" hint-placeholder-val="{{ false }}"><button class="btn btn-primary" onClick="{{ openAddMembers }}">Add your first members</button></sc-if>
+          </div>
+        </sc-if>
+        <sc-if value="{{ hasMemberRows }}" hint-placeholder-val="{{ true }}">
+          <div class="tbl-wrap"><table class="table" style="width:100%;border-collapse:collapse;">
+            <thead><tr>
+              <th class="adm-th">Customer</th><th class="adm-th" data-pri="2">Company</th><th class="adm-th">Access</th><th class="adm-th" data-pri="2">Member since</th><th class="adm-th" data-pri="2">Note</th><th class="adm-th">Actions</th>
+            </tr></thead>
+            <tbody>
+              <sc-for list="{{ memberRows }}" as="m" hint-placeholder-count="3">
+                <tr>
+                  <td class="adm-td"><div style="font-weight:600;">{{ m.name }}</div><div class="muted" style="font-size:12px;overflow-wrap:anywhere;">{{ m.email }}</div><div class="muted" style="font-size:11.5px;">ID {{ m.code }}</div></td>
+                  <td class="adm-td" data-pri="2">{{ m.company }}<div class="muted" style="font-size:12px;">{{ m.country }}</div></td>
+                  <td class="adm-td"><span class="st {{ m.accessClass }}">{{ m.accessLabel }}</span><sc-if value="{{ m.accessHint }}" hint-placeholder-val="{{ false }}"><div class="muted" style="font-size:11.5px;margin-top:5px;max-width:200px;">{{ m.accessHint }}</div></sc-if></td>
+                  <td class="adm-td" data-pri="2" style="white-space:nowrap;font-size:12.5px;">{{ m.since }}</td>
+                  <td class="adm-td" data-pri="2" style="font-size:12.5px;max-width:220px;overflow-wrap:anywhere;">{{ m.note }}</td>
+                  <td class="adm-td" style="white-space:nowrap;">
+                    <button class="btn btn-ghost" style="font-size:12px;padding:5px 9px;" onClick="{{ m.editNote }}" disabled="{{ busy }}">Note</button>
+                    <button class="btn btn-ghost" style="font-size:12px;padding:5px 9px;color:#8d2c1a;" onClick="{{ m.remove }}" disabled="{{ busy }}">Remove</button>
+                  </td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table></div>
+        </sc-if>
+      </sc-if>
+
+      <!-- ───────────── Pieces ───────────── -->
+      <sc-if value="{{ isPiecesTab }}" hint-placeholder-val="{{ false }}">
+        <div class="toolbar">
+          <div class="chips" role="group" aria-label="Filter pieces">
+            <sc-for list="{{ pieceFilters }}" as="f" hint-placeholder-count="4">
+              <button type="button" class="chip {{ f.activeClass }}" onClick="{{ f.select }}">{{ f.label }}</button>
+            </sc-for>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <a href="AdminProducts.dc.html?exclusive=1" class="btn btn-ghost" style="font-size:12.5px;">Open in Products →</a>
+            <button class="btn btn-primary" onClick="{{ openAddPieces }}" disabled="{{ locked }}">+ Add pieces</button>
+          </div>
+        </div>
+        <input class="input" value="{{ pieceSearch }}" onChange="{{ handlePieceSearch }}" placeholder="Search SKU or product…" aria-label="Search pieces" style="max-width:340px;margin-bottom:12px;"/>
+        <sc-if value="{{ noPieces }}" hint-placeholder-val="{{ false }}">
+          <div class="empty">
+            <h4>{{ emptyPiecesTitle }}</h4>
+            <p class="muted" style="margin:0 0 12px;">{{ emptyPiecesText }}</p>
+            <sc-if value="{{ canAddFirstPiece }}" hint-placeholder-val="{{ false }}"><button class="btn btn-primary" onClick="{{ openAddPieces }}">Choose pieces</button></sc-if>
+          </div>
+        </sc-if>
+        <sc-if value="{{ hasPieceRows }}" hint-placeholder-val="{{ true }}">
+          <div class="tbl-wrap"><table class="table" style="width:100%;border-collapse:collapse;">
+            <thead><tr>
+              <th class="adm-th">Piece</th><th class="adm-th" data-pri="2">Type</th><th class="adm-th">Price</th><th class="adm-th">Showing</th><th class="adm-th">Actions</th>
+            </tr></thead>
+            <tbody>
+              <sc-for list="{{ pieceRows }}" as="r" hint-placeholder-count="4">
+                <tr>
+                  <td class="adm-td"><div class="piece">
+                    <div class="thumb"><sc-if value="{{ r.hasImage }}" hint-placeholder-val="{{ false }}"><img src="{{ r.imageUrl }}" alt="" loading="lazy"/></sc-if></div>
+                    <div style="min-width:0;"><div class="sku-cell">{{ r.sku }}</div><div class="muted" style="font-size:12px;overflow-wrap:anywhere;">{{ r.title }}</div></div>
+                  </div></td>
+                  <td class="adm-td" data-pri="2">{{ r.typeLabel }}</td>
+                  <td class="adm-td" style="white-space:nowrap;">{{ r.price }}</td>
+                  <td class="adm-td"><span class="st {{ r.liveClass }}">{{ r.liveLabel }}</span></td>
+                  <td class="adm-td" style="white-space:nowrap;">
+                    <a class="btn btn-ghost" style="font-size:12px;padding:5px 9px;" href="{{ r.viewHref }}" target="_blank" rel="noopener">View</a>
+                    <button class="btn btn-ghost" style="font-size:12px;padding:5px 9px;color:#8d2c1a;" onClick="{{ r.remove }}" disabled="{{ busy }}">Remove</button>
+                  </td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table></div>
+        </sc-if>
+      </sc-if>
+
+      <div class="help">
+        <h5>How the Exclusive Collection stays private</h5>
+        <ul>
+          <li>For anyone who isn't a member — guests, pending accounts, regular trade customers — members-only pieces don't exist: they're left out of every catalog, search, filter count, homepage section, recommendation and related item, and a direct product link answers "not found". There's no locked area or teaser.</li>
+          <li>Members see the pieces in the regular catalogs with a small <strong>{{ badgeLabel }}</strong> badge, plus their own homepage section, a menu link and a collection page.</li>
+          <li>Access needs an <strong>approved</strong> account. Removing access (or suspending the account) works on their very next click.</li>
+          <li>You can also tick <em>Exclusive Collection</em> in any product's form, use the bulk action on the Products page, or fill the <em>Exclusive Collection</em> column (Yes / No) in the Excel sheet. A member's access can also be switched in User Approval.</li>
+          <li>The collection's name, intro and badge text come from the <a href="AdminHomepage.dc.html">Homepage</a> section "Exclusive Collection".</li>
+        </ul>
+      </div>
+    </sc-if>
+
+    <!-- ───────────── Add members ───────────── -->
+    <sc-if value="{{ addMembersOpen }}" hint-placeholder-val="{{ false }}">
+      <div class="dialog-backdrop" style="z-index:100;" onClick="{{ closeDialogs }}">
+        <div class="dialog wide-dialog" role="dialog" aria-modal="true" aria-label="Add members" onClick="{{ stop }}">
+          <div class="dialog-title">Add members</div>
+          <p class="muted" style="font-size:13px;margin:4px 0 12px;">Choose the customers who should see the Exclusive Collection.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <input class="input" value="{{ pickSearch }}" onChange="{{ handlePickSearch }}" placeholder="Search name, company, email or ID…" aria-label="Search customers" style="flex:1 1 240px;"/>
+            <label class="check"><input type="checkbox" checked="{{ pickApprovedOnly }}" onChange="{{ togglePickApproved }}"/>Approved accounts only</label>
+          </div>
+          <div class="pick-list" role="listbox" aria-multiselectable="true">
+            <sc-for list="{{ pickCustomers }}" as="c" hint-placeholder-count="5">
+              <label class="pick-row {{ c.checkedClass }}">
+                <input type="checkbox" checked="{{ c.checked }}" onChange="{{ c.toggle }}"/>
+                <span style="min-width:0;flex:1;"><strong>{{ c.name }}</strong> <span class="muted">· ID {{ c.code }}</span><span class="pick-sub">{{ c.sub }}</span></span>
+                <span class="st {{ c.statusClass }}">{{ c.statusLabel }}</span>
+              </label>
+            </sc-for>
+            <sc-if value="{{ pickEmpty }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size:13px;padding:16px;">{{ pickEmptyText }}</p></sc-if>
+          </div>
+          <div class="field" style="margin-top:12px;"><label>Note for your team <span class="muted">(optional — e.g. "VIP buyer, Antwerp")</span></label><input class="input" maxlength="200" value="{{ addNote }}" onChange="{{ handleAddNote }}"/></div>
+          <label class="check" style="margin-top:10px;"><input type="checkbox" checked="{{ notify }}" onChange="{{ toggleNotify }}"/>Email each new member a personal invitation</label>
+          <sc-if value="{{ addError }}" hint-placeholder-val="{{ false }}"><div class="err-box">{{ addError }}</div></sc-if>
+          <div class="dialog-actions">
+            <span class="muted" style="font-size:12.5px;margin-right:auto;">{{ pickCountLabel }}</span>
+            <button class="btn btn-ghost" onClick="{{ closeDialogs }}">Cancel</button>
+            <button class="btn btn-primary" onClick="{{ saveMembers }}" disabled="{{ cantSaveMembers }}">{{ saveMembersLabel }}</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ───────────── Add pieces ───────────── -->
+    <sc-if value="{{ addPiecesOpen }}" hint-placeholder-val="{{ false }}">
+      <div class="dialog-backdrop" style="z-index:100;" onClick="{{ closeDialogs }}">
+        <div class="dialog wide-dialog" role="dialog" aria-modal="true" aria-label="Add pieces" onClick="{{ stop }}">
+          <div class="dialog-title">Add pieces to the collection</div>
+          <p class="muted" style="font-size:13px;margin:4px 0 12px;">Ticked pieces disappear from the public site and become visible to members only.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <input class="input" value="{{ pieceQuery }}" onChange="{{ handlePieceQuery }}" placeholder="Search SKU, shape, stone, metal…" aria-label="Search products" style="flex:1 1 240px;"/>
+            <div class="chips">
+              <sc-for list="{{ pickTypeChips }}" as="f" hint-placeholder-count="4"><button type="button" class="chip {{ f.activeClass }}" onClick="{{ f.select }}">{{ f.label }}</button></sc-for>
+            </div>
+          </div>
+          <sc-if value="{{ productsLoading }}" hint-placeholder-val="{{ false }}"><oncd-loader label="Loading products" style="min-height:160px;"></oncd-loader></sc-if>
+          <div class="pick-list">
+            <sc-for list="{{ pickProducts }}" as="p" hint-placeholder-count="5">
+              <label class="pick-row {{ p.checkedClass }}">
+                <input type="checkbox" checked="{{ p.checked }}" onChange="{{ p.toggle }}"/>
+                <span class="thumb sm"><sc-if value="{{ p.hasImage }}" hint-placeholder-val="{{ false }}"><img src="{{ p.imageUrl }}" alt="" loading="lazy"/></sc-if></span>
+                <span style="min-width:0;flex:1;"><strong>{{ p.sku }}</strong><span class="pick-sub">{{ p.title }}</span></span>
+                <span class="muted" style="font-size:12.5px;white-space:nowrap;">{{ p.price }}</span>
+              </label>
+            </sc-for>
+            <sc-if value="{{ pickProductsEmpty }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size:13px;padding:16px;">No products match.</p></sc-if>
+            <sc-if value="{{ pickProductsMore }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size:12.5px;padding:10px 14px;">{{ pickProductsMoreText }}</p></sc-if>
+          </div>
+          <details class="paste">
+            <summary>Or paste a list of SKUs</summary>
+            <textarea class="input" rows="3" value="{{ pasteSkus }}" onChange="{{ handlePasteSkus }}" placeholder="One per line, or separated by commas"></textarea>
+          </details>
+          <sc-if value="{{ addError }}" hint-placeholder-val="{{ false }}"><div class="err-box">{{ addError }}</div></sc-if>
+          <div class="dialog-actions">
+            <span class="muted" style="font-size:12.5px;margin-right:auto;">{{ pieceCountLabel }}</span>
+            <button class="btn btn-ghost" onClick="{{ closeDialogs }}">Cancel</button>
+            <button class="btn btn-primary" onClick="{{ savePieces }}" disabled="{{ cantSavePieces }}">{{ savePiecesLabel }}</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ───────────── Member note ───────────── -->
+    <sc-if value="{{ noteOpen }}" hint-placeholder-val="{{ false }}">
+      <div class="dialog-backdrop" style="z-index:100;" onClick="{{ closeDialogs }}">
+        <div class="dialog" style="max-width:460px;" role="dialog" aria-modal="true" aria-label="Member note" onClick="{{ stop }}">
+          <div class="dialog-title">Note for {{ noteName }}</div>
+          <div class="field" style="margin-top:10px;"><label>Visible to your team only</label><input class="input" maxlength="200" value="{{ noteText }}" onChange="{{ handleNoteText }}"/></div>
+          <sc-if value="{{ addError }}" hint-placeholder-val="{{ false }}"><div class="err-box">{{ addError }}</div></sc-if>
+          <div class="dialog-actions">
+            <button class="btn btn-ghost" onClick="{{ closeDialogs }}">Cancel</button>
+            <button class="btn btn-primary" onClick="{{ saveNote }}" disabled="{{ busy }}">Save note</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </main>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const TYPE_LABEL = { diamond: 'Diamond', jewelry: 'Jewelry', gemstone: 'Gemstone' };
+const VIEW_PAGE = { diamond: 'DiamondProduct.dc.html', jewelry: 'JewelryProduct.dc.html', gemstone: 'GemstoneProduct.dc.html' };
+const money = (n) => (n == null || Number.isNaN(Number(n)) ? '—' : '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }));
+const fmtDate = (v) => (v ? new Date(v).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const splitSkus = (text) => [...new Set(String(text || '').split(/[\s,;]+/).map((s) => s.trim()).filter(Boolean))];
+const norm = (s) => String(s == null ? '' : s).toLowerCase();
+const PICK_LIMIT = 150;
+function pieceTitle(p) {
+  if (p.type === 'diamond') {
+    const grade = [p.color, p.clarity].filter(Boolean).join('/');
+    return `${p.weightCarat ? p.weightCarat + 'ct ' : ''}${p.shape || 'Diamond'}${grade ? ', ' + grade : ''}`;
+  }
+  if (p.type === 'jewelry') {
+    const cat = p.category && typeof p.category === 'object' ? p.category.name : p.category;
+    return [cat, p.goldPurity, p.metal, p.stoneName].filter(Boolean).join(' · ') || 'Jewelry';
+  }
+  return `${p.stoneName || 'Gemstone'}${p.weightCarat ? ', ' + p.weightCarat + 'ct' : ''}${p.origin ? ' · ' + p.origin : ''}`;
+}
+const firstImage = (p) => { const m = (p.media || []).find((x) => x.kind === 'image'); return m ? m.url : ''; };
+
+class Component extends DCLogic {
+  state = {
+    admin: null, newContactCount: 0, newInquiryCount: 0,
+    loading: true, loaded: false, errorMessage: '', flash: '', busy: false, copied: false, data: null,
+    tab: new URLSearchParams(window.location.search).get('tab') === 'pieces' ? 'pieces' : 'members',
+    memberSearch: '', pieceSearch: '', pieceFilter: 'all',
+    addMembersOpen: false, pickSearch: '', pickApprovedOnly: true, picked: new Set(), addNote: '', notify: true, addError: '',
+    addPiecesOpen: false, allProducts: null, productsLoading: false, pieceQuery: '', pickType: 'all', pickedPieces: new Set(), pasteSkus: '',
+    noteOpen: false, noteFor: null, noteText: '',
+  };
+
+  async componentDidMount() {
+    const { fetchAdminSession, logoutAdmin } = await import('./utils/adminAuth.js');
+    this.logoutAdmin = logoutAdmin;
+    const me = await fetchAdminSession();
+    if (!me) { window.location.href = 'AdminLogin.dc.html'; return; }
+    this.setState({ admin: me });
+    import('./utils/contactBadge.js').then((m) => m.fetchInboxCounts().then((c) => this.setState({ newContactCount: c.contact, newInquiryCount: c.inquiries })));
+    this.load();
+    this._onKey = (e) => { if (e.key === 'Escape') this.closeDialogs(); };
+    document.addEventListener('keydown', this._onKey);
+  }
+  componentWillUnmount() {
+    document.removeEventListener('keydown', this._onKey);
+    clearTimeout(this._flashTimer);
+  }
+
+  async api(method, url, body) {
+    const res = await fetch(url, {
+      method, credentials: 'same-origin',
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const json = await res.json().catch(() => ({}));
+    if (res.status === 401) { window.location.href = 'AdminLogin.dc.html'; throw new Error('Please log in again.'); }
+    if (!res.ok) throw new Error(json.error || 'Something went wrong. Please try again.');
+    return json.data;
+  }
+  async load() {
+    try {
+      const data = await this.api('GET', '/api/admin/exclusive');
+      const tab = !data.canMembers ? 'pieces' : !data.canPieces ? 'members' : this.state.tab;
+      this.setState({ data, tab, loading: false, loaded: true, errorMessage: '' });
+    } catch (err) {
+      this.setState({ loading: false, errorMessage: err.message });
+    }
+  }
+  showFlash(msg) {
+    clearTimeout(this._flashTimer);
+    this.setState({ flash: msg, errorMessage: '' });
+    this._flashTimer = setTimeout(() => this.setState({ flash: '' }), 6000);
+  }
+  closeDialogs() { this.setState({ addMembersOpen: false, addPiecesOpen: false, noteOpen: false, addError: '' }); }
+
+  // ── Members ──
+  openAddMembers() {
+    this.setState({ addMembersOpen: true, pickSearch: '', picked: new Set(), addNote: '', notify: true, addError: '' });
+  }
+  togglePick(id) {
+    const picked = new Set(this.state.picked);
+    if (picked.has(id)) picked.delete(id); else picked.add(id);
+    this.setState({ picked, addError: '' });
+  }
+  async saveMembers() {
+    const ids = [...this.state.picked];
+    if (!ids.length) return;
+    this.setState({ busy: true, addError: '' });
+    try {
+      const r = await this.api('PUT', '/api/admin/exclusive/members', { customerIds: ids, access: true, note: this.state.addNote.trim() || undefined, notify: this.state.notify });
+      this.setState({ busy: false, addMembersOpen: false });
+      let msg = `Added ${plural(r.updated, 'member', 'members')}.`;
+      if (r.invited) msg += ` Invitation sent to ${plural(r.invited, 'customer', 'customers')}.`;
+      if (r.notApproved.length) msg += ` ${r.notApproved.join(', ')} will get access once approved.`;
+      this.showFlash(msg);
+      await this.load();
+    } catch (err) {
+      this.setState({ busy: false, addError: err.message });
+    }
+  }
+  async removeMember(m) {
+    if (!window.confirm(`Remove ${m.name}'s access to the Exclusive Collection?\n\nThe pieces disappear for them on their next click. Nothing is sent to them.`)) return;
+    this.setState({ busy: true });
+    try {
+      await this.api('PUT', '/api/admin/exclusive/members', { customerIds: [m.id], access: false });
+      this.setState({ busy: false });
+      this.showFlash(`Removed ${m.name}'s access.`);
+      await this.load();
+    } catch (err) {
+      this.setState({ busy: false, errorMessage: err.message });
+    }
+  }
+  async saveNote() {
+    const m = this.state.noteFor;
+    this.setState({ busy: true, addError: '' });
+    try {
+      await this.api('PUT', '/api/admin/exclusive/members', { customerIds: [m.id], access: true, note: this.state.noteText });
+      this.setState({ busy: false, noteOpen: false });
+      this.showFlash(`Saved the note for ${m.name}.`);
+      await this.load();
+    } catch (err) {
+      this.setState({ busy: false, addError: err.message });
+    }
+  }
+
+  // ── Pieces ──
+  async openAddPieces() {
+    this.setState({ addPiecesOpen: true, pieceQuery: '', pickType: 'all', pickedPieces: new Set(), pasteSkus: '', addError: '' });
+    if (this.state.allProducts) return;
+    this.setState({ productsLoading: true });
+    try {
+      const list = await this.api('GET', '/api/admin/products');
+      this.setState({ allProducts: list, productsLoading: false });
+    } catch (err) {
+      this.setState({ productsLoading: false, addError: err.message });
+    }
+  }
+  togglePiece(id) {
+    const s = new Set(this.state.pickedPieces);
+    if (s.has(id)) s.delete(id); else s.add(id);
+    this.setState({ pickedPieces: s, addError: '' });
+  }
+  async savePieces() {
+    const ids = [...this.state.pickedPieces];
+    const skus = splitSkus(this.state.pasteSkus);
+    if (!ids.length && !skus.length) return;
+    this.setState({ busy: true, addError: '' });
+    try {
+      const r = await this.api('PUT', '/api/admin/exclusive/pieces', { ids, skus, exclusive: true });
+      if (r.missingSkus.length && !r.updated && !r.unchanged) {
+        this.setState({ busy: false, addError: `No product has ${r.missingSkus.length === 1 ? 'SKU' : 'these SKUs'}: ${r.missingSkus.join(', ')}` });
+        return;
+      }
+      this.setState({ busy: false, addPiecesOpen: false, allProducts: null });
+      let msg = `Added ${plural(r.updated, 'piece', 'pieces')} to the collection — now members-only.`;
+      if (r.unchanged) msg += ` ${plural(r.unchanged, 'was', 'were')} already in it.`.replace(/^ (\d+) (was|were)/, (_, n, v) => ` ${n} ${v}`);
+      if (r.missingSkus.length) msg += ` Not found: ${r.missingSkus.join(', ')}.`;
+      this.showFlash(msg);
+      await this.load();
+    } catch (err) {
+      this.setState({ busy: false, addError: err.message });
+    }
+  }
+  async removePiece(r) {
+    if (!window.confirm(`Take ${r.sku} out of the Exclusive Collection?\n\nIt will be visible to every visitor again (if it's active and visible).`)) return;
+    this.setState({ busy: true });
+    try {
+      await this.api('PUT', '/api/admin/exclusive/pieces', { ids: [r.id], exclusive: false });
+      this.setState({ busy: false, allProducts: null });
+      this.showFlash(`${r.sku} is back on the public site.`);
+      await this.load();
+    } catch (err) {
+      this.setState({ busy: false, errorMessage: err.message });
+    }
+  }
+
+  renderVals() {
+    const st = this.state;
+    const d = st.data;
+    const ready = !!(d && d.ready);
+    const members = d ? d.members : [];
+    const pieces = d ? d.pieces : [];
+    const labels = d ? d.labels : { title: '', badge: '' };
+
+    // Stats
+    const waiting = members.filter((m) => m.status !== 'approved').length;
+    const byType = { diamond: 0, jewelry: 0, gemstone: 0 };
+    for (const p of pieces) byType[p.type] = (byType[p.type] || 0) + 1;
+    const typeBits = ['diamond', 'jewelry', 'gemstone'].filter((t) => byType[t]).map((t) => `${byType[t]} ${t === 'jewelry' ? 'jewelry' : TYPE_LABEL[t].toLowerCase() + (byType[t] === 1 ? '' : 's')}`);
+    const hiddenCount = pieces.filter((p) => !p.live).length;
+
+    // Members table
+    const mq = norm(st.memberSearch).trim();
+    const memberRows = members.filter((m) => !mq || [m.name, m.email, m.company, m.code, m.note, m.country].some((v) => norm(v).includes(mq))).map((m) => {
+      const ok = m.status === 'approved';
+      return {
+        ...m, company: m.company || '—', since: fmtDate(m.since), note: m.note || '—',
+        accessLabel: ok ? 'Active' : m.status === 'pending' ? 'Waiting' : m.status === 'suspended' ? 'Suspended' : 'Inactive',
+        accessClass: ok ? 'st-live' : 'st-paused',
+        accessHint: ok ? '' : m.status === 'pending' ? 'Starts when the account is approved.' : 'No access while the account is ' + m.status + '.',
+        editNote: () => this.setState({ noteOpen: true, noteFor: m, noteText: m.note || '', addError: '' }),
+        remove: () => this.removeMember(m),
+      };
+    });
+
+    // Pieces table
+    const pq = norm(st.pieceSearch).trim();
+    const pieceRows = pieces.filter((p) => st.pieceFilter === 'all' || p.type === st.pieceFilter)
+      .filter((p) => !pq || [p.sku, pieceTitle(p), p.shape, p.stoneName, p.metal].some((v) => norm(v).includes(pq)))
+      .map((p) => ({
+        ...p, title: pieceTitle(p), typeLabel: TYPE_LABEL[p.type] || p.type, price: money(p.totalPrice),
+        hasImage: !!p.imageUrl, viewHref: `${VIEW_PAGE[p.type]}?sku=${encodeURIComponent(p.sku)}`,
+        liveLabel: p.live ? 'Members can see it' : p.status !== 'active' ? 'Hidden' : p.visibility !== 'visible' ? 'Draft' : 'Catalog switched off',
+        liveClass: p.live ? 'st-live' : 'st-paused',
+        remove: () => this.removePiece(p),
+      }));
+    const pieceFilters = [['all', `All (${pieces.length})`], ...['diamond', 'jewelry', 'gemstone'].filter((t) => byType[t]).map((t) => [t, `${t === 'jewelry' ? 'Jewelry' : TYPE_LABEL[t] + 's'} (${byType[t]})`])]
+      .map(([k, label]) => ({ label, activeClass: st.pieceFilter === k ? 'active' : '', select: () => this.setState({ pieceFilter: k }) }));
+
+    // Add-members picker
+    const sq = norm(st.pickSearch).trim();
+    const candidates = (d ? d.customers : []).filter((c) => (!st.pickApprovedOnly || c.status === 'approved'))
+      .filter((c) => !sq || [c.name, c.email, c.company, c.code, c.country].some((v) => norm(v).includes(sq)));
+    const pickCustomers = candidates.slice(0, PICK_LIMIT).map((c) => ({
+      ...c, checked: st.picked.has(c.id), checkedClass: st.picked.has(c.id) ? 'on' : '',
+      sub: [c.company, c.email, c.country].filter(Boolean).join(' · '),
+      statusLabel: c.status === 'approved' ? 'Approved' : c.status.charAt(0).toUpperCase() + c.status.slice(1),
+      statusClass: c.status === 'approved' ? 'st-live' : 'st-paused',
+      toggle: () => this.togglePick(c.id),
+    }));
+
+    // Add-pieces picker
+    const all = (st.allProducts || []).filter((p) => !p.exclusive);
+    const qq = norm(st.pieceQuery).trim();
+    const pickMatches = all.filter((p) => st.pickType === 'all' || p.type === st.pickType)
+      .filter((p) => !qq || [p.sku, pieceTitle(p), p.shape, p.color, p.stoneName, p.metal, p.category && p.category.name].some((v) => norm(v).includes(qq)));
+    const pickProducts = pickMatches.slice(0, PICK_LIMIT).map((p) => ({
+      sku: p.sku, title: `${TYPE_LABEL[p.type]} · ${pieceTitle(p)}${p.status !== 'active' ? ' · hidden' : ''}`, price: money(p.totalPrice),
+      imageUrl: firstImage(p), hasImage: !!firstImage(p),
+      checked: st.pickedPieces.has(p.id), checkedClass: st.pickedPieces.has(p.id) ? 'on' : '',
+      toggle: () => this.togglePiece(p.id),
+    }));
+    const pasteCount = splitSkus(st.pasteSkus).length;
+    const pieceTotal = st.pickedPieces.size + pasteCount;
+
+    const locked = !ready || st.busy;
+    const isMembersTab = !!d && d.canMembers && st.tab === 'members';
+    const isPiecesTab = !!d && d.canPieces && st.tab === 'pieces';
+
+    return {
+      adminName: st.admin ? st.admin.fullName : '',
+      handleLogout: () => this.logoutAdmin && this.logoutAdmin(),
+      newContactCount: st.newContactCount, hasNewContact: st.newContactCount > 0,
+      newInquiryCount: st.newInquiryCount || 0, hasNewInquiry: st.newInquiryCount > 0,
+      loading: st.loading, loaded: st.loaded, errorMessage: st.errorMessage, flash: st.flash, busy: st.busy, locked,
+      showSetup: !!d && !ready, migrationSql: d ? d.migrationSql : '',
+      copyLabel: st.copied ? 'Copied ✓' : 'Copy SQL',
+      copySql: async () => { try { await navigator.clipboard.writeText(d.migrationSql); this.setState({ copied: true }); setTimeout(() => this.setState({ copied: false }), 2500); } catch {} },
+      recheck: async () => {
+        this.setState({ busy: true });
+        try { const r = await this.api('POST', '/api/admin/exclusive/recheck'); this.setState({ busy: false }); if (r.ready) { this.showFlash('All set — the Exclusive Collection is ready to use.'); } else { this.setState({ errorMessage: "The new columns aren't there yet — run the SQL above in Supabase, then check again." }); } await this.load(); }
+        catch (err) { this.setState({ busy: false, errorMessage: err.message }); }
+      },
+
+      statMembers: members.length, statMembersSub: waiting ? `${waiting} waiting for account approval` : 'customers with access',
+      statPieces: pieces.length, statPiecesSub: typeBits.join(' · ') || 'none yet',
+      statHidden: hiddenCount, collectionTitle: labels.title, badgeLabel: labels.badge,
+
+      canMembers: !!(d && d.canMembers), canPieces: !!(d && d.canPieces),
+      isMembersTab, isPiecesTab,
+      membersTabLabel: `Members (${members.length})`, piecesTabLabel: `Pieces (${pieces.length})`,
+      showMembersTab: () => this.setState({ tab: 'members' }), showPiecesTab: () => this.setState({ tab: 'pieces' }),
+
+      memberSearch: st.memberSearch, handleMemberSearch: (e) => this.setState({ memberSearch: e.target.value }),
+      memberRows, hasMemberRows: memberRows.length > 0, noMembers: !!d && memberRows.length === 0,
+      emptyMembersTitle: members.length ? 'No members match that search' : 'No members yet',
+      emptyMembersText: members.length ? 'Try a different name, company or email.' : (ready ? 'Add the customers who should see the collection. They can be told by email.' : 'Run the one-time setup above first.'),
+      canAddFirstMember: ready && !members.length,
+      openAddMembers: () => this.openAddMembers(),
+
+      pieceFilters, pieceSearch: st.pieceSearch, handlePieceSearch: (e) => this.setState({ pieceSearch: e.target.value }),
+      pieceRows, hasPieceRows: pieceRows.length > 0, noPieces: !!d && pieceRows.length === 0,
+      emptyPiecesTitle: pieces.length ? 'No pieces match' : 'No members-only pieces yet',
+      emptyPiecesText: pieces.length ? 'Try a different search or type.' : (ready ? 'Choose pieces from your stock — they leave the public site and become visible to members only.' : 'Run the one-time setup above first.'),
+      canAddFirstPiece: ready && !pieces.length,
+      openAddPieces: () => this.openAddPieces(),
+
+      addMembersOpen: st.addMembersOpen, addPiecesOpen: st.addPiecesOpen, noteOpen: st.noteOpen,
+      closeDialogs: () => this.closeDialogs(), stop: (e) => e.stopPropagation(), addError: st.addError,
+      pickSearch: st.pickSearch, handlePickSearch: (e) => this.setState({ pickSearch: e.target.value }),
+      pickApprovedOnly: st.pickApprovedOnly, togglePickApproved: () => this.setState({ pickApprovedOnly: !st.pickApprovedOnly }),
+      pickCustomers, pickEmpty: pickCustomers.length === 0,
+      pickEmptyText: (d && d.customers.length) ? 'No customers match.' : 'Every customer is already a member.',
+      addNote: st.addNote, handleAddNote: (e) => this.setState({ addNote: e.target.value }),
+      notify: st.notify, toggleNotify: () => this.setState({ notify: !st.notify }),
+      pickCountLabel: st.picked.size ? `${plural(st.picked.size, 'customer', 'customers')} selected` : (candidates.length > PICK_LIMIT ? `Showing ${PICK_LIMIT} of ${candidates.length} — search to narrow down` : ''),
+      cantSaveMembers: st.busy || st.picked.size === 0,
+      saveMembersLabel: st.busy ? 'Adding…' : st.picked.size ? `Add ${plural(st.picked.size, 'member', 'members')}` : 'Add members',
+      saveMembers: () => this.saveMembers(),
+
+      pieceQuery: st.pieceQuery, handlePieceQuery: (e) => this.setState({ pieceQuery: e.target.value }),
+      pickTypeChips: [['all', 'All'], ['diamond', 'Diamonds'], ['jewelry', 'Jewelry'], ['gemstone', 'Gemstones']].map(([k, label]) => ({
+        label, activeClass: st.pickType === k ? 'active' : '', select: () => this.setState({ pickType: k }),
+      })),
+      productsLoading: st.productsLoading,
+      pickProducts, pickProductsEmpty: !st.productsLoading && !!st.allProducts && pickProducts.length === 0,
+      pickProductsMore: pickMatches.length > PICK_LIMIT, pickProductsMoreText: `Showing ${PICK_LIMIT} of ${pickMatches.length} — search to narrow down, or paste SKUs below.`,
+      pasteSkus: st.pasteSkus, handlePasteSkus: (e) => this.setState({ pasteSkus: e.target.value, addError: '' }),
+      pieceCountLabel: pieceTotal ? `${plural(pieceTotal, 'piece', 'pieces')} selected` : '',
+      cantSavePieces: st.busy || pieceTotal === 0,
+      savePiecesLabel: st.busy ? 'Adding…' : pieceTotal ? `Add ${plural(pieceTotal, 'piece', 'pieces')}` : 'Add pieces',
+      savePieces: () => this.savePieces(),
+
+      noteName: st.noteFor ? st.noteFor.name : '', noteText: st.noteText,
+      handleNoteText: (e) => this.setState({ noteText: e.target.value }), saveNote: () => this.saveNote(),
+    };
+  }
+}
+</script>
+</body>
+</html>

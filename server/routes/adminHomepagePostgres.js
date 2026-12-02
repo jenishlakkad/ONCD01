@@ -237,6 +237,8 @@ router.put('/sections/:key', asyncRoute(async (req, res) => {
     }
   });
 
+  // The Exclusive Collection's names come from its section (lib/exclusive.js).
+  if (def.key === 'exclusive') require('../lib/exclusive').resetLabelsCache();
   const action = body.reset === true ? 'Reset homepage section' : wantsContent ? 'Edited homepage section' : 'Toggled homepage section';
   await writeAudit({ actor: req.adminUser.full_name, action, target: def.label, module: 'Homepage' });
   if (!wantsContent) {

@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Private Collection | ONCD</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#15120e">
+<script src="./utils/diamondLoader.js"></script>
+<script src="./utils/offerView.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/classical-bfa1ee02-3acf-47cd-8e53-2a3b514f5f0a/styles.css">
+<script src="./product-media.js"></script>
+<style>
+/* Exclusive Collection — served by the server to members only (app.js). */
+body{margin:0}
+a{color:var(--color-accent);text-decoration:none}
+a:hover{color:var(--color-accent-700)}
+.account-menu-link{display:block;padding:11px 16px;font-size:13px;color:var(--color-text);text-decoration:none;}
+.account-menu-link:hover{background:var(--color-accent-100);}
+.pill-row{background:var(--color-surface);border-radius:999px;padding:6px;display:inline-flex;gap:4px;flex-wrap:wrap;max-width:100%;}
+.pill{border:none;border-radius:999px;padding:10px 18px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;color:var(--color-text);background:transparent;transition:background .2s,color .2s,box-shadow .2s;}
+.pill:hover{background:var(--color-bg);}
+.pill.active{background:#15120e;color:#d9b876;font-weight:600;box-shadow:var(--shadow-sm);}
+.pill-count{opacity:.6;font-size:11px;margin-left:6px;}
+.pill.active .pill-count{opacity:.85;}
+.sort-select-wrap{display:flex;align-items:center;gap:8px;font-size:12.5px;opacity:.85;white-space:nowrap;}
+.sort-select{width:auto;padding:7px 30px 7px 12px;font-size:12.5px;cursor:pointer;}
+.pager{display:flex;align-items:center;justify-content:center;gap:6px;padding:28px 0 8px;flex-wrap:wrap;}
+.pager-btn{padding:7px 14px;font-size:12.5px;}
+.clear-all-link{background:none;border:none;color:var(--color-accent-700);font-size:13px;cursor:pointer;padding:0 2px;text-decoration:underline;}
+
+.pc-hero{position:relative;overflow:hidden;isolation:isolate;background:#15120e;color:#efe7da;padding:34px clamp(20px,6vw,56px) clamp(44px,6vw,72px);}
+.pc-hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(55% 90% at 90% 0%,rgba(217,184,118,.24),transparent 60%),radial-gradient(45% 70% at 0% 100%,rgba(217,184,118,.12),transparent 60%);}
+.pc-hero::after{content:"";position:absolute;left:clamp(20px,6vw,56px);right:clamp(20px,6vw,56px);bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(217,184,118,.6),transparent);}
+.pc-hero a{color:inherit;}
+.pc-hero-inner{max-width:760px;}
+.pc-kicker{display:inline-flex;align-items:center;gap:10px;margin:0 0 14px;font-size:11.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#d9b876;}
+.pc-kicker::before{content:"";width:8px;height:8px;background:#d9b876;transform:rotate(45deg);flex:none;}
+.pc-h1{margin:0;font-size:clamp(32px,5vw,54px);font-weight:400;line-height:1.08;color:#fbf6ec;letter-spacing:.01em;min-height:1.08em;}
+.pc-lead{margin:16px 0 0;font-size:15.5px;line-height:1.7;color:rgba(239,231,218,.76);max-width:620px;}
+.pc-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:22px;}
+.pc-chip{border:1px solid rgba(217,184,118,.38);border-radius:999px;padding:6px 13px;font-size:12px;color:rgba(239,231,218,.88);white-space:nowrap;}
+.pc-chip b{color:#d9b876;font-weight:700;margin-right:5px;}
+.pc-note{font-size:12px;color:rgba(239,231,218,.55);display:inline-flex;align-items:center;gap:7px;}
+.pc-note svg{flex:none;opacity:.85;}
+.pc-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px 20px;flex-wrap:wrap;}
+.pc-tools{display:flex;align-items:center;gap:12px;flex:1 1 380px;justify-content:flex-end;flex-wrap:wrap;min-width:0;}
+.pc-empty{text-align:center;border:1px solid var(--color-divider);border-radius:var(--radius-lg);padding:48px 22px;background:var(--color-surface);}
+.pc-empty h3{margin:4px 0 8px;font-size:22px;}
+.pc-empty p{margin:0 auto;max-width:480px;opacity:.75;font-size:14px;}
+.pc-empty .pc-kicker{color:var(--color-accent-700);}
+.pc-empty .pc-kicker::before{background:var(--color-accent-700);}
+@media (max-width:640px){
+  .pc-tools{flex-basis:100%;justify-content:stretch;}
+  .pill-row{width:100%;}
+  .pill{flex:1 1 auto;padding:9px 12px;}
+}
+</style>
+</helmet>
+
+<div style="background:var(--color-bg);color:var(--color-text);min-height:100vh;display:flex;flex-direction:column;">
+
+  <nav class="nav" style="position:sticky;top:0;background:var(--color-bg);z-index:50;padding:18px clamp(20px,6vw,56px);">
+    <div class="nav-brand" style="letter-spacing:.1em;"><a href="Home.dc.html" class="brand-link" aria-label="ONCD home">ONCD</a></div>
+    <input type="checkbox" class="nav-check" id="navCheck" hidden>
+    <label for="navCheck" class="nav-burger" aria-label="Toggle menu"><span></span><span></span><span></span></label>
+    <button onClick="{{ toggleCart }}" class="nav-cart-mobile" aria-label="Cart">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <sc-if value="{{ hasCartItems }}" hint-placeholder-val="{{ false }}">
+        <span style="position:absolute;top:2px;right:2px;background:var(--color-accent);color:#fff;font-size:10px;border-radius:999px;width:16px;height:16px;display:flex;align-items:center;justify-content:center;">{{ cartCount }}</span>
+      </sc-if>
+    </button>
+    <a href="Home.dc.html">Home</a>
+    <sc-if value="{{ showDiamonds }}" hint-placeholder-val="{{ true }}">
+      <a href="Diamonds.dc.html">Diamonds</a>
+    </sc-if>
+    <sc-if value="{{ showJewelry }}" hint-placeholder-val="{{ true }}">
+      <a href="Jewelry.dc.html">Jewelry</a>
+    </sc-if>
+    <sc-if value="{{ showGemstones }}" hint-placeholder-val="{{ true }}">
+      <a href="Gemstones.dc.html">Gemstones</a>
+    </sc-if>
+    <sc-if value="{{ memberNav }}" hint-placeholder-val="{{ false }}">
+      <a href="{{ memberNavHref }}" class="nav-mb" aria-current="page">{{ memberNavLabel }}</a>
+    </sc-if>
+    <a href="About.dc.html">About</a>
+    <a href="Contact.dc.html">Contact</a>
+    <div style="display:flex;align-items:center;gap:18px;margin-left:28px;">
+      <button onClick="{{ toggleCart }}" class="nav-cart-desktop" aria-label="Cart" style="position:relative;background:none;border:none;cursor:pointer;color:var(--color-text);display:flex;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <sc-if value="{{ hasCartItems }}" hint-placeholder-val="{{ false }}">
+          <span style="position:absolute;top:-8px;right:-10px;background:var(--color-accent);color:#fff;font-size:10px;border-radius:999px;width:16px;height:16px;display:flex;align-items:center;justify-content:center;">{{ cartCount }}</span>
+        </sc-if>
+      </button>
+      <sc-if value="{{ isLoggedIn }}" hint-placeholder-val="{{ false }}">
+        <div style="position:relative;">
+          <button onClick="{{ toggleAccountMenu }}" aria-label="Account menu" style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:999px;background:var(--color-accent-100);color:var(--color-accent-800);border:none;cursor:pointer;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>
+          </button>
+          <sc-if value="{{ accountMenuOpen }}" hint-placeholder-val="{{ false }}">
+            <div onClick="{{ closeAccountMenu }}" style="position:fixed;inset:0;z-index:60;"></div>
+            <div style="position:absolute;top:calc(100% + 10px);right:0;background:var(--color-bg);border:1px solid var(--color-divider);border-radius:var(--radius-md);box-shadow:var(--shadow-lg);width:224px;z-index:61;overflow:hidden;">
+              <div style="padding:14px 16px;border-bottom:1px solid var(--color-divider);">
+                <div style="font-size:13px;font-weight:600;">{{ accountName }}</div>
+                <div style="font-size:11px;opacity:.6;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ accountEmail }}</div>
+              </div>
+              <sc-if value="{{ memberNav }}" hint-placeholder-val="{{ false }}"><a href="{{ memberNavHref }}" class="account-menu-link menu-mb">{{ memberNavLabel }}</a></sc-if>
+              <a href="Dashboard.dc.html?tab=overview" class="account-menu-link">Overview</a>
+              <a href="Dashboard.dc.html?tab=inquiries" class="account-menu-link">Inquiry History</a>
+              <a href="Dashboard.dc.html?tab=saved" class="account-menu-link">Saved Items</a>
+              <a href="Dashboard.dc.html?tab=profile" class="account-menu-link">Company Profile</a>
+              <a href="Dashboard.dc.html?tab=settings" class="account-menu-link">Account Settings</a>
+              <a href="#" onClick="{{ handleLogout }}" class="account-menu-link" style="border-top:1px solid var(--color-divider);color:var(--color-accent-700);">Log Out</a>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{ !isLoggedIn }}" hint-placeholder-val="{{ true }}">
+        <a href="Login.dc.html" class="btn btn-secondary">Login</a>
+        <a href="Register.dc.html" class="btn btn-primary">Register</a>
+      </sc-if>
+    </div>
+  </nav>
+
+  <section class="pc-hero" aria-labelledby="pc-title">
+    <div class="pc-hero-inner">
+      <div style="font-size:12px;opacity:.6;margin-bottom:26px;"><a href="Home.dc.html" style="color:inherit;">Home</a> / {{ navLabel }}</div>
+      <p class="pc-kicker">{{ kicker }}</p>
+      <h1 class="pc-h1" id="pc-title">{{ title }}</h1>
+      <sc-if value="{{ subtitle }}" hint-placeholder-val="{{ true }}"><p class="pc-lead">{{ subtitle }}</p></sc-if>
+      <div class="pc-meta">
+        <sc-for list="{{ heroCounts }}" as="c" hint-placeholder-count="3"><span class="pc-chip"><b>{{ c.n }}</b>{{ c.label }}</span></sc-for>
+        <span class="pc-note"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#d9b876" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Visible only to you and a few private clients</span>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:30px clamp(20px,6vw,56px) 96px;">
+    <div class="pc-toolbar">
+      <div class="pill-row" role="tablist" aria-label="Product type">
+        <sc-for list="{{ typeTabs }}" as="t" hint-placeholder-count="4">
+          <button type="button" role="tab" aria-selected="{{ t.selected }}" class="pill {{ t.activeClass }}" onClick="{{ t.select }}">{{ t.label }}<span class="pill-count">{{ t.count }}</span></button>
+        </sc-for>
+      </div>
+      <div class="pc-tools">
+        <div style="position:relative;flex:1 1 220px;min-width:0;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.5;pointer-events:none;"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input class="input" value="{{ search }}" onChange="{{ handleSearch }}" placeholder="Search SKU, shape, stone, metal…" aria-label="Search the collection" style="padding-left:38px;width:100%;box-sizing:border-box;"/>
+        </div>
+        <div class="sort-select-wrap">
+          <span>Sort by</span>
+          <select class="input sort-select" value="{{ sortBy }}" onChange="{{ handleSort }}" aria-label="Sort">
+            <option value="newest">Newest First</option>
+            <sc-if value="{{ showDiscountSort }}" hint-placeholder-val="{{ false }}"><option value="discount">Biggest Discount</option></sc-if>
+            <sc-if value="{{ showPriceSort }}" hint-placeholder-val="{{ true }}">
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </sc-if>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div style="font-size:13px;opacity:.7;margin:18px 0 20px;"><strong style="color:var(--color-text);">{{ resultCount }}</strong> {{ resultWord }}</div>
+
+    <sc-if value="{{ showLoader }}" hint-placeholder-val="{{ false }}">
+      <oncd-loader label="Loading the collection" style="min-height:40vh;"></oncd-loader>
+    </sc-if>
+    <sc-if value="{{ errorMessage }}" hint-placeholder-val="{{ false }}">
+      <div class="load-state" role="alert">
+        <oncd-loader static size="44"></oncd-loader>
+        <h3>We couldn't load the collection</h3>
+        <p>Please check your internet connection and try again.</p>
+        <div class="load-state-actions"><button type="button" class="btn btn-primary" onClick="{{ retryLoad }}">Try again</button></div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isEmptyCollection }}" hint-placeholder-val="{{ false }}">
+      <div class="pc-empty">
+        <p class="pc-kicker" style="justify-content:center;">{{ kicker }}</p>
+        <h3>New pieces are being selected for you</h3>
+        <p>Our specialists add to this collection regularly. In the meantime, our sales desk can source something specific for you.</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px;">
+          <a href="Contact.dc.html" class="btn btn-primary">Contact the sales desk</a>
+          <a href="Home.dc.html" class="btn btn-secondary">Back to home</a>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isEmptyFilter }}" hint-placeholder-val="{{ false }}">
+      <p style="font-size:13.5px;opacity:.7;padding:28px 0;">Nothing matches that search. <button type="button" class="clear-all-link" onClick="{{ resetFilters }}">Clear the search</button></p>
+    </sc-if>
+
+    <div class="product-grid">
+      <sc-for list="{{ pageItems }}" as="p" hint-placeholder-count="8">
+        <div class="card elev-sm product-card" onClick="{{ p.goToProduct }}" style="cursor:pointer;">
+          <div class="plate product-card-media">
+            <a href="{{ p.href }}" style="display:block;width:100%;height:100%;" aria-label="{{ p.name }}">
+              <product-media media="{{ p.media }}" shape="rect" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media>
+            </a>
+            <button onClick="{{ p.toggleSave }}" class="product-card-save {{ p.savedClass }}" aria-label="Save item" title="Save for later">{{ p.heartGlyph }}</button>
+            <sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if>
+          </div>
+          <div class="product-card-body">
+            <div class="card-kicker product-card-kicker">{{ p.tag }}</div>
+            <a href="{{ p.href }}" style="text-decoration:none;color:inherit;"><div class="card-title product-card-title">{{ p.name }}</div></a>
+            <p class="card-body product-card-spec" style="font-size:12px;opacity:.7;margin:4px 0 0;">{{ p.spec }}</p>
+            <div class="product-card-price-row">
+              <span class="price-group"><span class="product-card-price {{ p.priceClass }}">{{ p.priceLabel }}</span><sc-if value="{{ p.onSale }}" hint-placeholder-val="{{ false }}"><span class="price-was">{{ p.wasLabel }}</span></sc-if></span>
+            </div>
+            <sc-if value="{{ p.hasOfferNote }}" hint-placeholder-val="{{ false }}"><div class="offer-note {{ p.offerNoteClass }}">{{ p.offerNote }}</div></sc-if>
+            <div class="product-card-btns">
+              <button onClick="{{ p.addToCart }}" class="btn {{ p.cartBtnClass }}">{{ p.cartBtnLabel }}</button>
+              <button onClick="{{ p.openInquire }}" class="btn btn-primary">Inquire</button>
+            </div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <sc-if value="{{ hasMultiplePages }}" hint-placeholder-val="{{ false }}">
+      <div class="pager">
+        <button class="btn btn-secondary pager-btn" onClick="{{ prevPage }}" disabled="{{ !canPrevPage }}">‹ Prev</button>
+        <span style="font-size:13px;opacity:.7;padding:0 8px;">Page {{ currentPage }} of {{ totalPages }}</span>
+        <button class="btn btn-secondary pager-btn" onClick="{{ nextPage }}" disabled="{{ !canNextPage }}">Next ›</button>
+      </div>
+    </sc-if>
+  </section>
+
+  <div style="flex:1;"></div>
+  <footer style="background:var(--color-neutral-900);color:var(--color-neutral-300);padding:64px clamp(20px,6vw,56px) 32px;border-top:1px solid rgba(248,244,244,.1);">
+    <div class="site-footer-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:40px;padding-bottom:40px;border-bottom:1px solid rgba(248,244,244,.12);">
+      <div>
+        <div style="font-family:var(--font-heading);font-weight:600;font-size:19px;color:#f8f4f4;letter-spacing:.08em;"><a href="Home.dc.html" class="brand-link" aria-label="ONCD home">ONCD</a></div>
+        <p style="font-size:13px;margin-top:14px;max-width:280px;opacity:.75;">{{ footerTagline }}</p>
+      </div>
+      <div>
+        <h6 style="color:#f8f4f4;opacity:.6;">Shop</h6>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px;font-size:13px;">
+          <sc-if value="{{ showDiamonds }}" hint-placeholder-val="{{ true }}">
+            <a href="Diamonds.dc.html" style="color:var(--color-neutral-300);">Diamonds</a>
+          </sc-if>
+          <sc-if value="{{ showJewelry }}" hint-placeholder-val="{{ true }}">
+            <a href="Jewelry.dc.html" style="color:var(--color-neutral-300);">Jewelry</a>
+          </sc-if>
+          <sc-if value="{{ showGemstones }}" hint-placeholder-val="{{ true }}">
+            <a href="Gemstones.dc.html" style="color:var(--color-neutral-300);">Gemstones</a>
+          </sc-if>
+        </div>
+      </div>
+      <div>
+        <h6 style="color:#f8f4f4;opacity:.6;">Company</h6>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px;font-size:13px;">
+          <a href="About.dc.html" style="color:var(--color-neutral-300);">About Us</a>
+          <a href="Contact.dc.html" style="color:var(--color-neutral-300);">Contact</a>
+          <a href="Register.dc.html" style="color:var(--color-neutral-300);">Trade Registration</a>
+        </div>
+      </div>
+      <div>
+        <h6 style="color:#f8f4f4;opacity:.6;">Legal</h6>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px;font-size:13px;">
+          <a href="PrivacyPolicy.dc.html" style="color:var(--color-neutral-300);">Privacy Policy</a>
+          <a href="TermsAndConditions.dc.html" style="color:var(--color-neutral-300);">Terms &amp; Conditions</a>
+          <a href="CookiePolicy.dc.html" style="color:var(--color-neutral-300);">Cookie Policy</a>
+          <a href="PaymentPolicy.dc.html" style="color:var(--color-neutral-300);">Payment Policy</a>
+          <a href="ShippingPolicy.dc.html" style="color:var(--color-neutral-300);">Shipping &amp; Delivery</a>
+          <a href="RefundPolicy.dc.html" style="color:var(--color-neutral-300);">Refund &amp; Return Policy</a>
+        </div>
+      </div>
+      <div>
+        <h6 style="color:#f8f4f4;opacity:.6;">Reach the Desk</h6>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px;font-size:13px;">
+          <sc-if value="{{ footerEmail }}" hint-placeholder-val="{{ true }}"><a href="mailto:{{ footerEmail }}" style="color:var(--color-neutral-300);">{{ footerEmailUser }}<wbr>{{ footerEmailAt }}</a></sc-if>
+          <sc-if value="{{ footerPhone }}" hint-placeholder-val="{{ true }}"><span>{{ footerPhone }}</span></sc-if>
+          <a href="Contact.dc.html" style="color:var(--color-neutral-300);">Send us a message &rarr;</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom-row" style="display:flex;justify-content:space-between;padding-top:24px;font-size:12px;opacity:.55;">
+      <span>© 2026 ONCD. All rights reserved.</span>
+    </div>
+  </footer>
+
+  <!-- Inquiry Cart: the shared drawer in utils/cartDrawer.js. -->
+
+  <sc-if value="{{ inquiryOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="dialog-backdrop" style="z-index:200;" onClick="{{ closeInquiry }}">
+      <div class="dialog" style="max-width:520px;" onClick="{{ stopInquiry }}">
+        <div class="dialog-title">Inquire About This Item</div>
+        <div style="display:flex;gap:14px;margin:14px 0;">
+          <div style="width:88px;height:88px;flex-shrink:0;border-radius:8px;overflow:hidden;">
+            <product-media media="{{ inquiryMedia }}" shape="rect" placeholder="{{ inquiryTitle }}" style="width:100%;height:100%;"></product-media>
+          </div>
+          <div>
+            <div style="font-size:11px;opacity:.6;">{{ inquirySku }}</div>
+            <div style="font-family:var(--font-heading);font-weight:600;font-size:15px;">{{ inquiryTitle }}</div>
+            <div style="font-size:13px;font-weight:600;color:var(--color-accent-700);margin-top:4px;">{{ inquiryPriceLabel }}</div>
+          </div>
+        </div>
+        <div style="margin:4px 0 14px;">
+          <sc-for list="{{ inquirySpecRows }}" as="row" hint-placeholder-count="3">
+            <div class="spec-row"><span style="opacity:.6;">{{ row.label }}</span><span>{{ row.value }}</span></div>
+          </sc-for>
+        </div>
+        <div class="field">
+          <label>Add a message (optional)</label>
+          <textarea class="input" rows="3" value="{{ inquiryNote }}" onChange="{{ handleInquiryNote }}" placeholder="Any specific questions about this item…"></textarea>
+        </div>
+        <p style="font-size:12px;opacity:.65;margin:16px 0 8px;">Send this inquiry via:</p>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">
+          <a href="{{ inquiryEmailLink }}" class="btn btn-secondary" onClick="{{ inquirySubmitEmail }}">Email</a>
+          <a href="{{ inquiryWaLink }}" target="_blank" class="btn btn-secondary {{ inquiryGateClass }}" onClick="{{ inquirySubmitWa }}">WhatsApp</a>
+          <a href="{{ inquiryLineLink }}" target="_blank" class="btn btn-secondary {{ inquiryGateClass }}" onClick="{{ inquirySubmitLine }}">LINE</a>
+        </div>
+        <sc-if value="{{ inquiryShowGateNote }}" hint-placeholder-val="{{ false }}">
+          <p style="font-size:11.5px;opacity:.6;margin-top:10px;">WhatsApp and LINE are reserved for approved trade accounts — <a href="Login.dc.html">sign in</a> or <a href="Register.dc.html">register</a> to unlock direct chat. Email is always open.</p>
+        </sc-if>
+        <div class="dialog-actions">
+          <button onClick="{{ closeInquiry }}" class="btn btn-ghost">Close</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+// Extra signed-in nav entry the server sends for some accounts (none for
+// most). Painted from the last-seen copy until the live session answers.
+function memberNavVals(customer) {
+  let x = customer && customer.exclusive;
+  if (!x && customer && !customer.id) { try { x = JSON.parse(localStorage.getItem('oncd_nav_extra_v1') || 'null'); } catch { x = null; } }
+  return { memberNav: !!(x && x.href), memberNavHref: (x && x.href) || '#', memberNavLabel: (x && x.label) || '' };
+}
+function splitEmail(email) {
+  const s = String(email || ''); const i = s.lastIndexOf('@');
+  return i > 0 ? { footerEmail: s, footerEmailUser: s.slice(0, i), footerEmailAt: s.slice(i) } : { footerEmail: s, footerEmailUser: s, footerEmailAt: '' };
+}
+function readTypeVisibility() {
+  try {
+    const v = JSON.parse(localStorage.getItem('oncd_type_visibility_v1') || 'null');
+    if (v) return { showDiamonds: v.diamond !== false, showJewelry: v.jewelry !== false, showGemstones: v.gemstone !== false };
+  } catch {}
+  return { showDiamonds: true, showJewelry: true, showGemstones: true };
+}
+function footerTaglineFor(d, j, g) {
+  const parts = [d && 'certified diamonds', j && 'fine jewelry', g && 'rare gemstones'].filter(Boolean);
+  if (!parts.length) return 'Fine pieces for trade and private collectors.';
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0];
+  return `${list.charAt(0).toUpperCase()}${list.slice(1)} for trade and private collectors.`;
+}
+const DETAIL_PAGE = { diamond: 'DiamondProduct.dc.html', jewelry: 'JewelryProduct.dc.html', gemstone: 'GemstoneProduct.dc.html' };
+const TYPE_TABS = [['all', 'All'], ['diamond', 'Diamonds'], ['jewelry', 'Jewelry'], ['gemstone', 'Gemstones']];
+const TYPE_ONE = { diamond: 'Diamond', jewelry: 'Jewelry', gemstone: 'Gemstone' };
+const INFO_CACHE = 'oncd_pc_info_v1';
+
+function cardName(p) {
+  if (p.type === 'diamond') {
+    const grade = [p.color, p.clarity].filter(Boolean).join('/');
+    return `${p.weightCarat ? p.weightCarat + 'ct ' : ''}${p.shape || 'Diamond'}${grade ? ', ' + grade : ''}`;
+  }
+  if (p.type === 'jewelry') return p.stoneName ? `${p.stoneName} ${p.category ? p.category.name.replace(/s$/, '') : 'Piece'}` : (p.category ? p.category.name.replace(/s$/, '') : p.sku);
+  return `${p.stoneName || 'Gemstone'}${p.weightCarat ? ', ' + p.weightCarat + 'ct' : ''}`;
+}
+function cardSpec(p) {
+  if (p.type === 'diamond') return [p.origin, p.certificateAuthority].filter(Boolean).join(' · ');
+  if (p.type === 'jewelry') return [p.subcategory && p.subcategory.name, p.goldPurity, p.metal].filter(Boolean).join(' · ');
+  return [p.origin, p.shape, p.certificateAuthority].filter(Boolean).join(' · ');
+}
+
+class Component extends DCLogic {
+  state = {
+    info: (() => { try { return JSON.parse(sessionStorage.getItem(INFO_CACHE) || 'null'); } catch { return null; } })(),
+    products: [], loading: true, errorMessage: '', type: new URLSearchParams(window.location.search).get('type') || 'all',
+    search: '', sortBy: 'newest', currentPage: 1,
+    cartItems: [], ...readTypeVisibility(),
+    customer: (() => { try { return localStorage.getItem('aurum_session_hint') === '1' ? {} : null; } catch { return null; } })(),
+    accountMenuOpen: false, savedSkus: new Set(),
+    settings: (() => { try { return JSON.parse(localStorage.getItem('oncd_public_settings_v1') || 'null') || {}; } catch { return {}; } })(),
+    inquiryOpen: false, inquiryProduct: null, inquiryNote: '',
+  };
+  pageSize = 24;
+
+  async componentDidMount() {
+    this.loadInfo();
+    this.loadProducts();
+    const cartMod = await import('./utils/cart.js');
+    this.cart = cartMod;
+    this.refreshCart();
+    this._onChange = () => this.refreshCart();
+    window.addEventListener('aurum-cart-change', this._onChange);
+    window.addEventListener('storage', this._onChange);
+    this.filters = await import('./utils/filters.js');
+    this.inquiryHelpers = await import('./utils/inquiryItem.js');
+    this.forceUpdate();
+    import('./utils/productTypes.js').then((m) => m.fetchProductTypeVisibility())
+      .then((v) => this.setState({ showDiamonds: v.diamond, showJewelry: v.jewelry, showGemstones: v.gemstone }));
+    import('./utils/settings.js').then((m) => m.fetchPublicSettings()).then((s) => this.setState({ settings: s }));
+    import('./utils/customerAuth.js').then((m) => {
+      this.logoutCustomer = m.logoutCustomer;
+      m.fetchCustomerSession().then((me) => {
+        this.setState({ customer: me });
+        if (me) import('./utils/savedItems.js').then((sm) => sm.getSavedSkus()).then((skus) => this.setState({ savedSkus: skus }));
+      });
+    });
+  }
+  componentWillUnmount() {
+    window.removeEventListener('aurum-cart-change', this._onChange);
+    window.removeEventListener('storage', this._onChange);
+  }
+
+  // The collection's name and intro. Access can be taken away at any time:
+  // the server then answers "not found" and the visitor goes home.
+  async loadInfo() {
+    try {
+      const res = await fetch('/api/exclusive', { credentials: 'same-origin' });
+      if (res.status === 404 || res.status === 401) {
+        try { sessionStorage.removeItem(INFO_CACHE); localStorage.removeItem('oncd_nav_extra_v1'); } catch {}
+        window.location.replace('Home.dc.html');
+        return;
+      }
+      const json = await res.json();
+      if (!res.ok) return;
+      try { sessionStorage.setItem(INFO_CACHE, JSON.stringify(json.data)); } catch {}
+      document.title = `${json.data.navLabel} | ONCD`;
+      this.setState({ info: json.data });
+    } catch { /* the products request reports connection problems */ }
+  }
+  async loadProducts() {
+    this.setState({ loading: true, errorMessage: '' });
+    try {
+      const res = await fetch('/api/products?collection=exclusive', { credentials: 'same-origin' });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to load the collection.');
+      this.setState({ products: json.data || [], loading: false });
+    } catch (err) {
+      this.setState({ loading: false, errorMessage: err.message });
+    }
+  }
+  refreshCart() {
+    const items = this.cart.getCart().map((it) => ({ ...it, remove: () => { this.cart.removeFromCart(it.sku); this.refreshCart(); } }));
+    this.setState({ cartItems: items });
+  }
+  toggleCart(p) {
+    if (!this.cart) return;
+    if (this.cart.getCart().some((i) => i.sku === p.sku)) { this.cart.removeFromCart(p.sku); this.refreshCart(); }
+    else { this.cart.addToCart({ sku: p.sku, name: p.name, priceLabel: p.cartLabel, qty: 1 }); this.refreshCart(); this.cart.openCartDrawer(); }
+  }
+  toggleSave(p) {
+    import('./utils/savedItems.js').then(async (m) => {
+      const saved = new Set(this.state.savedSkus);
+      if (saved.has(p.sku)) { await m.unsaveItem(p.sku); saved.delete(p.sku); }
+      else { await m.saveItem({ sku: p.sku, name: p.name, priceLabel: p.cartLabel, productType: p.raw.type }); saved.add(p.sku); }
+      this.setState({ savedSkus: saved });
+    });
+  }
+
+  renderVals() {
+    const st = this.state;
+    const info = st.info || { kicker: '', title: '', subtitle: '', navLabel: '', counts: null };
+    const typeOn = { diamond: st.showDiamonds, jewelry: st.showJewelry, gemstone: st.showGemstones };
+    const all = st.products.filter((p) => typeOn[p.type] !== false);
+    const countOf = (t) => (t === 'all' ? all.length : all.filter((p) => p.type === t).length);
+    const tabs = TYPE_TABS.filter(([k]) => k === 'all' || countOf(k) > 0);
+    const type = tabs.some(([k]) => k === st.type) ? st.type : 'all';
+
+    const filtered = all.filter((p) => {
+      if (type !== 'all' && p.type !== type) return false;
+      if (this.filters && !this.filters.searchMatch(p, st.search, [
+        (x) => x.sku, (x) => x.shape, (x) => x.color, (x) => x.clarity, (x) => x.stoneName, (x) => x.metal,
+        (x) => x.category && x.category.name, (x) => x.subcategory && x.subcategory.name, (x) => x.origin,
+      ])) return false;
+      return true;
+    });
+    const sorted = filtered.slice();
+    if (st.sortBy === 'discount') sorted.sort((a, b) => window.oncdOffer(b).discountRank - window.oncdOffer(a).discountRank);
+    if (st.sortBy === 'price-asc' || st.sortBy === 'price-desc') {
+      const dir = st.sortBy === 'price-asc' ? 1 : -1;
+      sorted.sort((a, b) => {
+        const av = window.oncdOffer(a).sortPrice; const bv = window.oncdOffer(b).sortPrice;
+        if (av === Infinity || bv === Infinity) return av - bv;
+        return (av - bv) * dir;
+      });
+    }
+    const items = sorted.map((p) => {
+      const o = window.oncdOffer(p);
+      const name = cardName(p);
+      const href = `${DETAIL_PAGE[p.type]}?sku=${encodeURIComponent(p.sku)}`;
+      const inCart = st.cartItems.some((i) => i.sku === p.sku);
+      const saved = st.savedSkus.has(p.sku);
+      const item = {
+        sku: p.sku, name, tag: `${TYPE_ONE[p.type] || ''} · ${p.sku}`, spec: cardSpec(p), href, raw: p,
+        media: JSON.stringify(p.media || []), placeholder: `${p.shape || p.stoneName || ''} ${TYPE_ONE[p.type] || ''}`.trim(),
+        priceLabel: o.nowLabel, cartLabel: o.cartLabel, wasLabel: o.wasLabel, onSale: o.onSale, priceClass: o.priceClass,
+        hasOffer: o.hasOffer, offerBadge: o.badge, hasOfferNote: !!o.note, offerNote: o.note, offerNoteClass: o.endingSoon ? 'soon' : '',
+        savedClass: saved ? 'saved' : '', heartGlyph: saved ? '♥' : '♡',
+        cartBtnClass: inCart ? 'btn-added' : 'btn-primary', cartBtnLabel: inCart ? '✓ In Cart' : '+ Cart',
+      };
+      item.addToCart = (e) => { e.preventDefault(); e.stopPropagation(); this.toggleCart(item); };
+      item.toggleSave = (e) => { e.preventDefault(); e.stopPropagation(); this.toggleSave(item); };
+      item.openInquire = (e) => { e.preventDefault(); e.stopPropagation(); this.setState({ inquiryOpen: true, inquiryProduct: p, inquiryNote: '' }); };
+      item.goToProduct = () => { window.location.href = href; };
+      return item;
+    });
+    const totalPages = Math.max(1, Math.ceil(items.length / this.pageSize));
+    const currentPage = Math.min(st.currentPage, totalPages);
+    const counts = info.counts || { diamond: countOf('diamond'), jewelry: countOf('jewelry'), gemstone: countOf('gemstone') };
+    const heroCounts = ['diamond', 'jewelry', 'gemstone'].filter((t) => typeOn[t] !== false && counts[t] > 0).map((t) => ({
+      n: counts[t], label: t === 'jewelry' ? (counts[t] === 1 ? 'jewelry piece' : 'jewelry pieces') : `${t}${counts[t] === 1 ? '' : 's'}`,
+    }));
+    const loaded = !st.loading && !st.errorMessage;
+    const onSaleCount = all.filter((p) => p.offer).length;
+
+    return {
+      kicker: info.kicker, title: info.title, subtitle: info.subtitle, navLabel: info.navLabel, heroCounts,
+      typeTabs: tabs.map(([k, label]) => ({
+        label, count: countOf(k), activeClass: k === type ? 'active' : '', selected: k === type ? 'true' : 'false',
+        select: () => this.setState({ type: k, currentPage: 1 }),
+      })),
+      search: st.search, handleSearch: (e) => this.setState({ search: e.target.value, currentPage: 1 }),
+      resetFilters: () => this.setState({ search: '', type: 'all', currentPage: 1 }),
+      sortBy: st.sortBy, handleSort: (e) => this.setState({ sortBy: e.target.value, currentPage: 1 }),
+      showPriceSort: all.some((p) => p.priceVisible), showDiscountSort: onSaleCount > 0,
+      resultCount: items.length, resultWord: items.length === 1 ? 'piece' : 'pieces',
+      showLoader: st.loading && !st.products.length, errorMessage: st.errorMessage, retryLoad: () => this.loadProducts(),
+      isEmptyCollection: loaded && all.length === 0,
+      isEmptyFilter: loaded && all.length > 0 && items.length === 0,
+      pageItems: items.slice((currentPage - 1) * this.pageSize, currentPage * this.pageSize),
+      hasMultiplePages: totalPages > 1, currentPage, totalPages,
+      canPrevPage: currentPage > 1, canNextPage: currentPage < totalPages,
+      prevPage: () => { this.setState({ currentPage: Math.max(1, currentPage - 1) }); window.scrollTo({ top: 0, behavior: 'smooth' }); },
+      nextPage: () => { this.setState({ currentPage: Math.min(totalPages, currentPage + 1) }); window.scrollTo({ top: 0, behavior: 'smooth' }); },
+
+      showDiamonds: st.showDiamonds, showJewelry: st.showJewelry, showGemstones: st.showGemstones,
+      footerTagline: footerTaglineFor(st.showDiamonds, st.showJewelry, st.showGemstones),
+      ...splitEmail(st.settings.supportEmail || st.settings.inquiryEmail || ''),
+      footerPhone: st.settings.whatsapp || '',
+      isLoggedIn: !!st.customer,
+      ...memberNavVals(st.customer),
+      handleLogout: (e) => { e.preventDefault(); this.logoutCustomer && this.logoutCustomer(); },
+      accountMenuOpen: st.accountMenuOpen,
+      toggleAccountMenu: (e) => { e.preventDefault(); e.stopPropagation(); this.setState({ accountMenuOpen: !st.accountMenuOpen }); },
+      closeAccountMenu: () => this.setState({ accountMenuOpen: false }),
+      accountName: (st.customer && st.customer.full_name) || '',
+      accountEmail: (st.customer && st.customer.email) || '',
+      cartItems: st.cartItems, hasCartItems: st.cartItems.length > 0,
+      cartCount: st.cartItems.reduce((n, i) => n + i.qty, 0),
+      toggleCart: () => { if (this.cart) this.cart.openCartDrawer(); },
+      ...this.buildInquiryVals(this.cart),
+    };
+  }
+
+  buildInquiryVals(cart) {
+    const ih = this.inquiryHelpers;
+    const iq = this.state.inquiryProduct;
+    const iqApproved = !!(this.state.customer && this.state.customer.status === 'approved');
+    const iqTitle = iq && ih ? ih.inquiryTitle(iq) : (iq ? iq.sku : '');
+    const iqPriceLabel = iq && ih ? ih.inquiryPriceLabel(iq) : '';
+    const iqSpecRows = iq && ih ? ih.inquirySpecRows(iq) : [];
+    const iqMsg = iq && ih ? ih.inquiryMessage(iq, this.state.inquiryNote, this.state.customer) : '';
+    const iqItems = iq ? [{ sku: iq.sku, name: iqTitle, qty: 1, priceLabel: iqPriceLabel }] : [];
+    return {
+      inquiryOpen: this.state.inquiryOpen,
+      inquirySku: iq ? iq.sku : '',
+      inquiryTitle: iqTitle,
+      inquiryPriceLabel: iqPriceLabel,
+      inquiryMedia: iq ? JSON.stringify(iq.media || []) : '[]',
+      inquirySpecRows: iqSpecRows,
+      inquiryNote: this.state.inquiryNote,
+      handleInquiryNote: (e) => this.setState({ inquiryNote: e.target.value }),
+      closeInquiry: () => this.setState({ inquiryOpen: false }),
+      stopInquiry: (e) => e.stopPropagation(),
+      inquiryEmailLink: cart ? cart.channelLink('email', iqMsg, this.state.settings) : '#',
+      inquiryWaLink: iqApproved && cart ? cart.channelLink('whatsapp', iqMsg, this.state.settings) : '#',
+      inquiryLineLink: iqApproved && cart ? cart.channelLink('line', iqMsg, this.state.settings) : '#',
+      inquiryGateClass: iqApproved ? '' : 'inquire-disabled',
+      inquiryShowGateNote: !!iq && !iqApproved,
+      inquirySubmitEmail: () => cart && cart.submitInquiry(iqItems, 'email'),
+      inquirySubmitWa: (e) => { if (!iqApproved) { e.preventDefault(); return; } cart && cart.submitInquiry(iqItems, 'whatsapp'); },
+      inquirySubmitLine: (e) => { if (!iqApproved) { e.preventDefault(); return; } cart && cart.submitInquiry(iqItems, 'line'); },
+    };
+  }
+}
+
+</script>
+</body>
+</html>

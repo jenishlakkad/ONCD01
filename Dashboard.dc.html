@@ -70,6 +70,9 @@ a:hover{color:var(--color-accent-700)}
 
 /* ── Overview ──────────────────────────────────────────────────────── */
 .ov-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;padding:28px 30px;border-radius:var(--radius-lg);background:linear-gradient(120deg,var(--color-accent-100),color-mix(in srgb, var(--color-accent-100) 35%, var(--color-bg)));border:1px solid color-mix(in srgb, var(--color-accent) 18%, transparent);}
+.pill-mb{background:#1d1a16;color:#d9b876;border:1px solid rgba(217,184,118,.55);}
+.btn-mb{background:#1d1a16;color:#d9b876;border:1px solid #1d1a16;}
+.btn-mb:hover{background:#2a251e;color:#e9cf98;border-color:#2a251e;}
 .ov-hero h1{font-size:clamp(26px,3.4vw,34px);margin:6px 0 0;}
 .ov-hero p{margin:8px 0 0;font-size:14px;}
 .ov-hero-actions{display:flex;gap:10px;flex-wrap:wrap;}
@@ -400,6 +403,9 @@ a.inq-item-title:hover{color:var(--color-accent-700);}
     <sc-if value="{{ showGemstones }}" hint-placeholder-val="{{ true }}">
       <a href="Gemstones.dc.html">Gemstones</a>
     </sc-if>
+    <sc-if value="{{ memberNav }}" hint-placeholder-val="{{ false }}">
+      <a href="{{ memberNavHref }}" class="nav-mb">{{ memberNavLabel }}</a>
+    </sc-if>
     <a href="About.dc.html">About</a>
     <a href="Contact.dc.html">Contact</a>
     <div style="display:flex;align-items:center;gap:18px;margin-left:28px;">
@@ -418,6 +424,7 @@ a.inq-item-title:hover{color:var(--color-accent-700);}
               <div style="font-size:13px;font-weight:600;">{{ accountName }}</div>
               <div style="font-size:11px;opacity:.6;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ accountEmail }}</div>
             </div>
+            <sc-if value="{{ memberNav }}" hint-placeholder-val="{{ false }}"><a href="{{ memberNavHref }}" class="account-menu-link menu-mb">{{ memberNavLabel }}</a></sc-if>
             <sc-for list="{{ navTabs }}" as="t" hint-placeholder-count="5">
               <a href="{{ t.href }}" onClick="{{ t.goFromMenu }}" class="account-menu-link">{{ t.label }}</a>
             </sc-for>
@@ -497,10 +504,12 @@ a.inq-item-title:hover{color:var(--color-accent-700);}
             <p class="muted hero-meta"><span>{{ companyLine }}</span><span class="nowrap">Customer ID <strong class="cust-id">{{ customerId }}</strong></span><span class="nowrap">Member since {{ memberSince }}</span></p>
             <div style="display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;">
               <span class="pill pill-approved">Approved trade account</span>
+              <sc-if value="{{ memberNav }}" hint-placeholder-val="{{ false }}"><span class="pill pill-mb">{{ memberPill }}</span></sc-if>
               <span class="sync-note muted"><span class="sync-dot {{ syncDotClass }}"></span>{{ syncLabel }}</span>
             </div>
           </div>
           <div class="ov-hero-actions">
+            <sc-if value="{{ memberNav }}" hint-placeholder-val="{{ false }}"><a href="{{ memberNavHref }}" class="btn btn-mb">{{ memberNavLabel }} <span aria-hidden="true">→</span></a></sc-if>
             <a href="{{ browseHref }}" class="btn btn-primary">Browse catalog</a>
             <a href="{{ deskPrimaryHref }}" target="_blank" rel="noopener" class="btn btn-secondary">Message sales desk</a>
           </div>
@@ -595,7 +604,7 @@ a.inq-item-title:hover{color:var(--color-accent-700);}
           <div class="rail" onScroll="{{ railSync }}">
             <sc-for list="{{ savedPreview }}" as="p" hint-placeholder-count="4">
               <a href="{{ p.href }}" class="pcard {{ p.goneClass }}">
-                <div class="pcard-media"><product-media media="{{ p.media }}" shape="rect" fit="cover" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media><sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if></div>
+                <div class="pcard-media"><product-media media="{{ p.media }}" shape="rect" fit="cover" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media><sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if><sc-if value="{{ p.hasMb }}" hint-placeholder-val="{{ false }}"><span class="mb-badge">{{ p.mbBadge }}</span></sc-if></div>
                 <div class="pcard-body"><div class="pcard-kicker">{{ p.typeLabel }}</div><div class="pcard-title">{{ p.title }}</div><div class="pcard-price {{ p.priceClass }}">{{ p.priceLabel }}<sc-if value="{{ p.onSale }}" hint-placeholder-val="{{ false }}"><s class="price-was" style="margin-left:6px;">{{ p.wasLabel }}</s></sc-if></div></div>
               </a>
             </sc-for>
@@ -609,7 +618,7 @@ a.inq-item-title:hover{color:var(--color-accent-700);}
           <div class="rail" onScroll="{{ railSync }}">
             <sc-for list="{{ recentlyViewed }}" as="p" hint-placeholder-count="4">
               <a href="{{ p.href }}" class="pcard">
-                <div class="pcard-media"><product-media media="{{ p.media }}" shape="rect" fit="cover" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media><sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if></div>
+                <div class="pcard-media"><product-media media="{{ p.media }}" shape="rect" fit="cover" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media><sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if><sc-if value="{{ p.hasMb }}" hint-placeholder-val="{{ false }}"><span class="mb-badge">{{ p.mbBadge }}</span></sc-if></div>
                 <div class="pcard-body"><div class="pcard-kicker">{{ p.typeLabel }}</div><div class="pcard-title">{{ p.title }}</div><div class="pcard-price {{ p.priceClass }}">{{ p.priceLabel }}<sc-if value="{{ p.onSale }}" hint-placeholder-val="{{ false }}"><s class="price-was" style="margin-left:6px;">{{ p.wasLabel }}</s></sc-if></div></div>
               </a>
             </sc-for>
@@ -623,7 +632,7 @@ a.inq-item-title:hover{color:var(--color-accent-700);}
           <div class="rail" onScroll="{{ railSync }}">
             <sc-for list="{{ recommended }}" as="p" hint-placeholder-count="4">
               <a href="{{ p.href }}" class="pcard">
-                <div class="pcard-media"><product-media media="{{ p.media }}" shape="rect" fit="cover" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media><sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if></div>
+                <div class="pcard-media"><product-media media="{{ p.media }}" shape="rect" fit="cover" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media><sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if><sc-if value="{{ p.hasMb }}" hint-placeholder-val="{{ false }}"><span class="mb-badge">{{ p.mbBadge }}</span></sc-if></div>
                 <div class="pcard-body"><div class="pcard-kicker">{{ p.typeLabel }}</div><div class="pcard-title">{{ p.title }}</div><div class="pcard-price {{ p.priceClass }}">{{ p.priceLabel }}<sc-if value="{{ p.onSale }}" hint-placeholder-val="{{ false }}"><s class="price-was" style="margin-left:6px;">{{ p.wasLabel }}</s></sc-if></div><div class="pcard-reason muted">{{ p.reason }}</div></div>
               </a>
             </sc-for>
@@ -849,7 +858,7 @@ a.inq-item-title:hover{color:var(--color-accent-700);}
               <div class="pcard {{ p.goneClass }}">
                 <button class="pcard-x" onClick="{{ p.remove }}" aria-label="Remove from saved items" title="Remove"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
                 <sc-if value="{{ p.priceChanged }}" hint-placeholder-val="{{ false }}"><span class="pill pill-new pcard-flag">{{ p.priceFlag }}</span></sc-if>
-                <a href="{{ p.href }}" class="pcard-media" style="display:block;"><product-media media="{{ p.media }}" shape="rect" fit="cover" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media><sc-if value="{{ p.showRibbon }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if></a>
+                <a href="{{ p.href }}" class="pcard-media" style="display:block;"><product-media media="{{ p.media }}" shape="rect" fit="cover" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media><sc-if value="{{ p.showRibbon }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if><sc-if value="{{ p.hasMb }}" hint-placeholder-val="{{ false }}"><span class="mb-badge">{{ p.mbBadge }}</span></sc-if></a>
                 <div class="pcard-body">
                   <div class="pcard-kicker">{{ p.typeLabel }}</div>
                   <a href="{{ p.href }}" class="pcard-title" style="color:var(--color-text);">{{ p.title }}</a>
@@ -1087,6 +1096,13 @@ a.inq-item-title:hover{color:var(--color-accent-700);}
 
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
+// Extra signed-in nav entry the server sends for some accounts (none for
+// most). Painted from the last-seen copy until the live session answers.
+function memberNavVals(customer) {
+  let x = customer && customer.exclusive;
+  if (!x && customer && !customer.id) { try { x = JSON.parse(localStorage.getItem('oncd_nav_extra_v1') || 'null'); } catch { x = null; } }
+  return { memberNav: !!(x && x.href), memberNavHref: (x && x.href) || '#', memberNavLabel: (x && x.label) || '' };
+}
 // Footer email split at the @ (rendered with a <wbr> between) so a narrow
 // footer column wraps it as "name" / "@domain" instead of mid-word.
 function splitEmail(email) {
@@ -1783,6 +1799,7 @@ class Component extends DCLogic {
       sku: p.sku, product: p,
       title: this.cardTitle(p), priceLabel: this.priceLabelFor(p), spec: this.specFor(p),
       cartLabel: o.cartLabel, hasOffer: o.hasOffer, offerBadge: o.badge, onSale: o.onSale, wasLabel: o.wasLabel, priceClass: o.priceClass,
+      hasMb: !!p.memberBadge, mbBadge: p.memberBadge || '',
       typeLabel: TYPE_LABEL[p.type] || '',
       href: `${DETAIL_PAGE[p.type] || 'Home.dc.html'}?sku=${encodeURIComponent(p.sku)}`,
       media: JSON.stringify(p.media || []),
@@ -2074,6 +2091,7 @@ class Component extends DCLogic {
       ready: !!st.data && !st.blockedMessage, showSkeleton: !st.data && !st.loadError && !st.blockedMessage,
       isBlocked: !!st.blockedMessage, blockedMessage: st.blockedMessage,
       loadError: st.loadError, retryLoad: () => { this.setState({ loadError: '' }); this.load(); },
+      ...memberNavVals(me), memberPill: me.exclusive ? `${me.exclusive.label} member` : '',
       navTabs, initials, accountName: me.full_name || '', accountEmail: me.email || '', companyName: me.company_name || me.business_type || 'Trade account',
       accountMenuOpen: st.accountMenuOpen,
       toggleAccountMenu: (e) => { e.preventDefault(); e.stopPropagation(); this.setState({ accountMenuOpen: !st.accountMenuOpen }); },

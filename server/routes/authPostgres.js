@@ -8,6 +8,7 @@ const { siteOrigin } = require('../lib/messaging');
 const { asyncRoute, ApiError } = require('../middleware/errorHandler');
 const requireCustomer = require('../middleware/requireCustomerPostgres');
 const { customerCode } = require('../lib/customerCode');
+const { customerView } = require('../lib/exclusive');
 
 // Customer accounts: registration (with email verification), login, profile
 // and password reset/change.
@@ -178,7 +179,7 @@ router.post('/login', asyncRoute(async (req, res) => {
     throw new ApiError(403, 'This account is not eligible to log in.');
   }
   req.session.customerId = Number(customer.id);
-  res.json({ data: publicCustomer(customer) });
+  res.json({ data: await customerView(publicCustomer(customer)) });
 }));
 
 router.post('/logout', (req, res) => {
@@ -186,9 +187,11 @@ router.post('/logout', (req, res) => {
   res.json({ data: { loggedOut: true } });
 });
 
-router.get('/me', requireCustomer, (req, res) => {
-  res.json({ data: req.customer });
-});
+router.get('/me', requireCustomer, asyncRoute(async (req, res) => {
+  // Never cached: membership (lib/exclusive.js) can change at any time.
+  res.set('Cache-Control', 'no-store');
+  res.json({ data: await customerView(req.customer) });
+}));
 
 router.put('/profile', requireCustomer, asyncRoute(async (req, res) => {
   const b = req.body || {};
@@ -210,7 +213,7 @@ router.put('/profile', requireCustomer, asyncRoute(async (req, res) => {
     ]
   );
   const updated = await db.get('SELECT * FROM customers WHERE id = $1', [req.customer.id]);
-  res.json({ data: publicCustomer(updated) });
+  res.json({ data: await customerView(publicCustomer(updated)) });
 }));
 
 router.post('/change-password/request', requireCustomer, asyncRoute(async (req, res) => {

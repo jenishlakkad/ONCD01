@@ -3,10 +3,20 @@ const db = require('../db/postgres');
 const { loadTypeVisibility, hrefAllowed } = require('../lib/productTypeVisibility');
 const { asyncRoute, ApiError } = require('../middleware/errorHandler');
 const { toPublicMediaUrl } = require('../lib/mediaUrl');
-const { PUBLIC_FROM, PUBLIC_WHERE, loadPriceContext, serializePublicRows } = require('../lib/publicProducts');
+const { PUBLIC_FROM, publicWhere, loadPriceContext, serializePublicRows } = require('../lib/publicProducts');
+const { isMemberId, sessionCustomerId, onlyExclusiveSql, collectionLabels } = require('../lib/exclusive');
 const { getMergedSections, isExpired } = require('../lib/homepageSections');
 
 const router = express.Router();
+
+// Per-visitor answers (signed-in state, prices, the Exclusive Collection):
+// never stored by a shared cache.
+router.use((req, res, next) => { res.set('Cache-Control', 'private, no-store'); next(); });
+
+// The members-only section (lib/exclusive.js). It is removed from every
+// answer a non-member gets — not merely switched off — so nothing in the
+// homepage data hints that it exists.
+const MEMBER_SECTION = 'exclusive';
 
 const PRODUCT_TYPES = ['diamond', 'jewelry', 'gemstone'];
 // Sections that only ever show one catalog, and sections whose admin
@@ -43,7 +53,7 @@ async function serializeAll(req, rowLists, priceContext) {
 router.get('/', asyncRoute(async (req, res) => {
   // Independent reads, run together — each is a full network round trip to
   // the database, so running them one after another multiplied page latency.
-  const [slides, { sections: allSections }, blockRows, collections, whyUs, vis] = await Promise.all([
+  const [slides, { sections: mergedSections }, blockRows, collections, whyUs, vis, member] = await Promise.all([
     db.all(
       `SELECT id, title, kicker, sub, cta, href, image_url AS "imageUrl", sort_order AS "sortOrder"
        FROM homepage_slides WHERE enabled = true ORDER BY sort_order`
@@ -53,7 +63,9 @@ router.get('/', asyncRoute(async (req, res) => {
     db.all(`SELECT key, title, description, href, image_url AS "imageUrl" FROM homepage_collections ORDER BY sort_order`),
     db.all(`SELECT title, description FROM why_us_bullets WHERE page = 'home' AND enabled = true ORDER BY sort_order`),
     loadTypeVisibility(),
+    isMemberId(sessionCustomerId(req)),
   ]);
+  const allSections = member ? mergedSections : mergedSections.filter((s) => s.key !== MEMBER_SECTION);
   // Nothing on the homepage may lead into a catalog switched off in
   // Admin > Product Types: slides, blocks, collection cards and section
   // buttons pointing at one are dropped, and sections that only ever show
@@ -91,7 +103,11 @@ router.get('/', asyncRoute(async (req, res) => {
 // section's admin settings — a few KB instead of downloading the whole
 // catalog to the browser. Disabled sections are skipped entirely.
 router.get('/feed', asyncRoute(async (req, res) => {
-  const { sections } = await getMergedSections();
+  const [{ sections }, visibleWhere, exclusiveWhere, member] = await Promise.all([
+    getMergedSections(), publicWhere(req), onlyExclusiveSql(req), isMemberId(sessionCustomerId(req)),
+  ]);
+  // Every list and count below sees exactly what THIS visitor may see.
+  const PUBLIC_WHERE = visibleWhere;
   const cfg = {};
   for (const s of sections) cfg[s.key] = s;
   const on = (key) => cfg[key] && cfg[key].enabled;
@@ -174,11 +190,23 @@ router.get('/feed', asyncRoute(async (req, res) => {
       WHERE ${PUBLIC_WHERE} AND p.type = 'diamond' AND ${HAS_MEDIA}
       ORDER BY p.shape, p.created_at DESC, p.id DESC)`);
   }
+  // Members only: the newest Exclusive Collection pieces (the condition is
+  // empty for everyone else, and the key is left out of their answer).
+  if (member && on(MEMBER_SECTION)) {
+    const s = cfg[MEMBER_SECTION].settings;
+    parts.push(`(SELECT p.*, 'exclusive'::text AS list_name,
+        ROW_NUMBER() OVER (ORDER BY ${photoFirst(s.photosOnly)}p.created_at DESC, p.id DESC)::int AS list_pos
+      ${PUBLIC_FROM} WHERE ${PUBLIC_WHERE}${exclusiveWhere}
+      ORDER BY list_pos LIMIT ${P(s.rows * MAX_COLUMNS)})`);
+  }
+  const memberCountsP = member
+    ? db.all(`SELECT p.type, COUNT(*)::int AS n ${PUBLIC_FROM} WHERE ${PUBLIC_WHERE}${exclusiveWhere} GROUP BY p.type`)
+    : Promise.resolve(null);
   const listsP = parts.length
     ? db.all(`${ctes.length ? 'WITH ' + ctes.join(', ') + ' ' : ''}${parts.join(' UNION ALL ')}`, params)
     : Promise.resolve([]);
 
-  const [countRows, listRows, priceContext] = await Promise.all([countsP, listsP, priceContextP]);
+  const [countRows, listRows, priceContext, memberCounts] = await Promise.all([countsP, listsP, priceContextP, memberCountsP]);
   const list = (name) => listRows.filter((r) => r.list_name === name);
   const byPos = (a, b) => a.list_pos - b.list_pos;
   const featuredRows = list('featured').sort(byPos);
@@ -186,8 +214,9 @@ router.get('/feed', asyncRoute(async (req, res) => {
   const requestedRows = list('requested').sort(byPos);
   const gemRows = list('gems').sort(byPos);
   const shapeReps = list('shapes').sort((a, b) => byPos(a, b) || a.shape.localeCompare(b.shape));
+  const exclusiveRows = list('exclusive').sort(byPos);
 
-  const products = await serializeAll(req, [featuredRows, arrivalRows, requestedRows, gemRows, shapeReps], priceContext);
+  const products = await serializeAll(req, [featuredRows, arrivalRows, requestedRows, gemRows, shapeReps, exclusiveRows], priceContext);
 
   const byType = { diamond: 0, jewelry: 0, gemstone: 0 };
   const diamondShapeCount = new Map();
@@ -204,6 +233,19 @@ router.get('/feed', asyncRoute(async (req, res) => {
 
   const shapeTiles = shapeReps.map((r) => ({ name: r.shape, count: diamondShapeCount.get(r.shape) || 0, sku: r.sku }));
 
+  // Only a member's answer has this key at all.
+  let exclusive;
+  if (memberCounts) {
+    const byTypeX = { diamond: 0, jewelry: 0, gemstone: 0 };
+    for (const r of memberCounts) byTypeX[r.type] = r.n;
+    const labels = await collectionLabels();
+    exclusive = {
+      skus: exclusiveRows.map((r) => r.sku),
+      counts: { ...byTypeX, total: byTypeX.diamond + byTypeX.jewelry + byTypeX.gemstone },
+      href: labels.href,
+    };
+  }
+
   res.json({
     data: {
       products,
@@ -214,6 +256,7 @@ router.get('/feed', asyncRoute(async (req, res) => {
       shapeTiles,
       counts: { byType },
       newSince,
+      ...(exclusive ? { exclusive } : {}),
     },
   });
 }));
@@ -262,6 +305,7 @@ router.get('/personal', asyncRoute(async (req, res) => {
   const seedSkus = [...new Set([...viewed, ...cart, ...saved])];
   if (!seedSkus.length) return res.json({ data: { products: {}, recentlyViewed: [], recommended: [] } });
 
+  const PUBLIC_WHERE = await publicWhere(req);
   const [{ sections }, seedRows, priceContext] = await Promise.all([
     getMergedSections(),
     db.all(`SELECT p.* ${PUBLIC_FROM} WHERE ${PUBLIC_WHERE} AND p.sku = ANY($1)`, [seedSkus]),

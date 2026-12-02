@@ -55,6 +55,9 @@ a:hover{color:var(--color-accent-700)}
     <sc-if value="{{ showGemstones }}" hint-placeholder-val="{{ true }}">
       <a href="Gemstones.dc.html">Gemstones</a>
     </sc-if>
+    <sc-if value="{{ memberNav }}" hint-placeholder-val="{{ false }}">
+      <a href="{{ memberNavHref }}" class="nav-mb">{{ memberNavLabel }}</a>
+    </sc-if>
     <a href="About.dc.html">About</a>
     <a href="Contact.dc.html">Contact</a>
     <div style="display:flex;align-items:center;gap:18px;margin-left:28px;">
@@ -76,6 +79,7 @@ a:hover{color:var(--color-accent-700)}
                 <div style="font-size:13px;font-weight:600;">{{ accountName }}</div>
                 <div style="font-size:11px;opacity:.6;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ accountEmail }}</div>
               </div>
+              <sc-if value="{{ memberNav }}" hint-placeholder-val="{{ false }}"><a href="{{ memberNavHref }}" class="account-menu-link menu-mb">{{ memberNavLabel }}</a></sc-if>
               <a href="Dashboard.dc.html?tab=overview" class="account-menu-link">Overview</a>
               <a href="Dashboard.dc.html?tab=inquiries" class="account-menu-link">Inquiry History</a>
               <a href="Dashboard.dc.html?tab=saved" class="account-menu-link">Saved Items</a>
@@ -198,6 +202,13 @@ a:hover{color:var(--color-accent-700)}
 
 </x-dc>
 <script type="text/x-dc" data-dc-script>
+// Extra signed-in nav entry the server sends for some accounts (none for
+// most). Painted from the last-seen copy until the live session answers.
+function memberNavVals(customer) {
+  let x = customer && customer.exclusive;
+  if (!x && customer && !customer.id) { try { x = JSON.parse(localStorage.getItem('oncd_nav_extra_v1') || 'null'); } catch { x = null; } }
+  return { memberNav: !!(x && x.href), memberNavHref: (x && x.href) || '#', memberNavLabel: (x && x.label) || '' };
+}
 // Footer email split at the @ (rendered with a <wbr> between) so a narrow
 // footer column wraps it as "name" / "@domain" instead of mid-word.
 function splitEmail(email) {
@@ -265,6 +276,7 @@ class Component extends DCLogic {
       ...splitEmail(this.state.settings.supportEmail || this.state.settings.inquiryEmail || ''),
       footerPhone: this.state.settings.whatsapp || '',
       isLoggedIn: !!this.state.customer,
+      ...memberNavVals(this.state.customer),
       handleLogout: (e) => { e.preventDefault(); this.logoutCustomer && this.logoutCustomer(); },
       accountMenuOpen: this.state.accountMenuOpen,
       toggleAccountMenu: (e) => { e.preventDefault(); e.stopPropagation(); this.setState({ accountMenuOpen: !this.state.accountMenuOpen }); },

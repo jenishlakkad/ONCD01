@@ -29,6 +29,7 @@ const PRICE_VIS = [
   { code: 'contact', label: 'Contact for Price' },
   { code: 'approved', label: 'Approved Customers Only' },
 ];
+const { getExclusiveSchema } = require('./exclusive');
 const EXAMPLE_SKU = 'EXAMPLE-DELETE-ME';
 // The product's own discount: stored code <-> spreadsheet label. Blank = no
 // own discount (the product follows any running sale).
@@ -47,6 +48,8 @@ const TAIL = [
   col('status', 'Status', 'enum', { values: STATUS_VALUES, default: 'active' }),
   col('visibility', 'Visibility', 'enum', { values: VISIBILITY_VALUES, default: 'visible' }),
   col('featured', 'Featured on Homepage', 'bool', { aliases: ['Featured'] }),
+  // Members-only piece (lib/exclusive.js).
+  col('exclusive', 'Exclusive Collection', 'bool', { aliases: ['Exclusive', 'Members Only'] }),
 ];
 // The Offer group — same on every type, right after the prices.
 const OFFER = [
@@ -135,6 +138,7 @@ const NOTES = {
   status: `Optional. New products default to "active"; blank leaves an existing product as it is. One of: ${STATUS_VALUES.join(', ')}.`,
   visibility: `Optional. New products default to "visible"; blank leaves an existing product as it is. One of: ${VISIBILITY_VALUES.join(', ')} ("draft" keeps it off the storefront).`,
   featured: 'Optional, defaults to No. "Yes" shows the piece in the homepage Featured section.',
+  exclusive: 'Optional, defaults to No. "Yes" makes the piece members-only: only customers you give Exclusive access (Admin > Exclusive Collection) can see it — everyone else never sees it anywhere.',
   origin: `Optional, defaults to "Natural". One of: ${ORIGIN_VALUES.join(', ')}.`,
   total_price: 'Plain number, e.g. 4800 or 4800.50 — currency symbols and commas are removed automatically.',
   price_per_carat: 'Plain number, e.g. 4800 — currency symbols and commas are removed automatically.',
@@ -155,7 +159,7 @@ const EXAMPLE_ROWS = {
     Measurements: '6.80 x 6.85 x 4.20 mm', 'Certificate Authority': 'GIA', 'Certificate Number': '2201456789',
     'Certificate Website': 'https://www.gia.edu/report-check?reportno=', 'Price Per Carat': '4800', 'Total Price': '5760',
     'Discount Type': 'Percent Off', 'Discount Value': '10', 'Offer Label': 'Festive Offer', 'Offer Starts': '', 'Offer Ends': '2026-12-31',
-    Status: 'active', Visibility: 'visible', 'Featured on Homepage': 'No',
+    Status: 'active', Visibility: 'visible', 'Featured on Homepage': 'No', 'Exclusive Collection': 'No',
   },
   jewelry: {
     SKU: EXAMPLE_SKU, Category: 'Gold Jewelry', Subcategory: 'Rings', 'Price Visibility': '', Metal: '18K Gold', 'Gold Purity': '18K',
@@ -163,13 +167,13 @@ const EXAMPLE_ROWS = {
     'Certificate Verify URL': 'https://www.igi.org/Verify-Your-Report/?r=', 'Stone Weight (ct)': '0.50', 'Stone Color': 'F', 'Stone Shape': 'Round',
     'Stone Clarity': 'VS1', 'Stone Measurements': '5.10 x 5.12 x 3.10 mm', 'Total Price': '3200',
     'Yellow Gold Price': '3200', 'Rose Gold Price': '3250', 'White Gold Price': '', 'Silver Price': '',
-    Status: 'active', Visibility: 'visible', 'Featured on Homepage': 'No',
+    Status: 'active', Visibility: 'visible', 'Featured on Homepage': 'No', 'Exclusive Collection': 'No',
   },
   gemstone: {
     SKU: EXAMPLE_SKU, Category: 'Ruby', 'Price Visibility': '', 'Stone Name': 'Ruby', Origin: 'Natural', 'Weight (ct)': '2.10',
     Color: 'Red', 'Shape / Cut': 'Oval', Clarity: 'Eye Clean', Measurements: '8.10 x 6.20 x 4.10 mm',
     'Certificate Authority': 'GRS', 'Certificate Number': 'GRS2024-1234', 'Certificate Website': 'https://www.grs-gemresearch.ch',
-    'Price Per Carat': '900', 'Total Price': '1890', Status: 'active', Visibility: 'visible', 'Featured on Homepage': 'No',
+    'Price Per Carat': '900', 'Total Price': '1890', Status: 'active', Visibility: 'visible', 'Featured on Homepage': 'No', 'Exclusive Collection': 'No',
   },
 };
 
@@ -574,12 +578,18 @@ function validateRow(type, row, ctx) {
     }
   }
 
+  // Before the Exclusive Collection SQL has run there is no column to write.
+  if (!ctx.exclusiveReady && fields.exclusive !== undefined) {
+    if (fields.exclusive === true) warnings.push('Exclusive Collection was ignored: it needs a one-time database update first (Admin > Exclusive Collection shows the SQL).');
+    delete fields.exclusive;
+  }
+
   if (errors.length) return { ok: false, sku, errors, warnings };
 
   if (!existing) {
     for (const c of COLUMN_DEFS[type]) { // defaults for columns the file left out
       if (c.kind === 'enum' && fields[c.key] === undefined) fields[c.key] = c.default;
-      if (c.kind === 'bool' && fields[c.key] === undefined) fields[c.key] = false;
+      if (c.kind === 'bool' && fields[c.key] === undefined && (c.key !== 'exclusive' || ctx.exclusiveReady)) fields[c.key] = false;
     }
     return { ok: true, sku, action: 'create', fields, variants, errors, warnings };
   }
@@ -621,13 +631,13 @@ async function importWorkbook(type, buffer) {
     else if (!present.includes(c)) present.push(c);
   }
 
-  const [categories, subcategories, attrs, existingRows, offersSchema] = await Promise.all([
-    typeCategories(type), allSubcategories(), attributeLists(), db.all('SELECT * FROM products'), getOffersSchema(),
+  const [categories, subcategories, attrs, existingRows, offersSchema, exclusiveSchema] = await Promise.all([
+    typeCategories(type), allSubcategories(), attributeLists(), db.all('SELECT * FROM products'), getOffersSchema(), getExclusiveSchema(),
   ]);
   const existingBySku = new Map(existingRows.map((r) => [String(r.sku).toLowerCase(), r]));
   const sameType = existingRows.filter((r) => r.type === type).map((r) => r.id);
   const variants = type === 'jewelry' ? await variantsByProduct(sameType) : new Map();
-  const ctx = { present, categories, subcategories, attrs, existingBySku, variants, seenSkus: new Map(), offersReady: offersSchema.productColumns };
+  const ctx = { present, categories, subcategories, attrs, existingBySku, variants, seenSkus: new Map(), offersReady: offersSchema.productColumns, exclusiveReady: exclusiveSchema.products };
 
   const results = parsed.rows.map((r) => {
     const values = new Map();

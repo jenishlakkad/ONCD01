@@ -251,6 +251,26 @@ async function accountApprovedEmail({ name, origin, customerCode }) {
   };
 }
 
+// To a customer just given Exclusive Collection access (lib/exclusive.js).
+// Names and intro are the collection's own (its homepage section text).
+async function exclusiveInviteEmail({ name, origin, labels }) {
+  const brand = await getBrand();
+  const url = `${origin}/${labels.href}`;
+  const body = [
+    kicker(labels.kicker || 'Members only'), h1(`You're invited to ${esc(labels.title)}`), p(esc(greeting(name))),
+    p(`We've opened ${esc(labels.title)} to you: a private selection of diamonds, jewelry and gemstones that we keep off the public catalog and show only to a small circle of clients.`),
+    labels.subtitle ? p(esc(labels.subtitle), `color:${C.muted};`) : '',
+    p('Sign in as usual and you will find it in the menu, on the homepage and marked on each piece. Inquiries work exactly as they do for the rest of our stock.'),
+    button(labels.ctaLabel || 'View the collection', url),
+    small(`This invitation is personal to your account. Questions? Just reply to this email${brand.phone ? ` or message us on WhatsApp at ${esc(brand.phone)}` : ''}.`),
+  ].join('');
+  return {
+    subject: `${labels.title} — your private access at ${brand.name}`,
+    html: layout({ brand, origin, preheader: `A private selection, open to you only. Sign in to view ${labels.title}.`, body }),
+    text: textOf(brand, [greeting(name), '', `We've opened ${labels.title} to you: a private selection we show only to a small circle of clients.`, '', `View it: ${url}`]),
+  };
+}
+
 async function accountRejectedEmail({ name, origin }) {
   const brand = await getBrand();
   const body = [
@@ -378,6 +398,6 @@ async function customerReplyDeskEmail({ kind, who, company, email, code, label, 
 }
 
 module.exports = {
-  getBrand, otpEmail, passwordChangedEmail, registrationReceivedEmail, accountApprovedEmail, accountRejectedEmail,
+  getBrand, otpEmail, passwordChangedEmail, registrationReceivedEmail, accountApprovedEmail, accountRejectedEmail, exclusiveInviteEmail,
   newApplicationDeskEmail, contactDeskEmail, contactAckEmail, contactReplyEmail, inquiryReplyEmail, customerReplyDeskEmail,
 };
