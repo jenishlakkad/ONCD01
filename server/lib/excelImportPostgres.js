@@ -200,6 +200,10 @@ async function attributeLists() {
   }
   const out = { shape: [], color: [], certification: [] };
   for (const r of rows) if (out[r.attribute_type]) out[r.attribute_type].push(r.name);
+  // Values merged into an entry are recognised as typed (kept as they are).
+  try {
+    for (const al of await require('./attributeAliases').loadAliases()) if (out[al.type]) out[al.type].push(al.alias);
+  } catch (_) { /* merges not set up */ }
   return out;
 }
 

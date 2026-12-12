@@ -194,16 +194,66 @@ a:hover{color:var(--color-accent-700)}
 .trust-badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.04em;color:var(--color-text);}
 .trust-badge svg{color:var(--color-accent-700);flex-shrink:0;}
 
-/* ── Shop by shape ───────────────────────────────────────────────────── */
-.shape-track{gap:18px;padding:4px 2px 8px;}
-@media (min-width:1024px){.shape-track{justify-content:center;flex-wrap:wrap;gap:24px 26px;overflow:visible;}}
-.shape-tile{flex:0 0 96px;scroll-snap-align:start;text-decoration:none;color:inherit;text-align:center;}
-@media (min-width:768px){.shape-tile{flex-basis:112px;}}
-.shape-tile-img{aspect-ratio:1;border-radius:50%;overflow:hidden;margin:0;border:1px solid var(--color-divider);background:var(--color-surface);transition:border-color .25s,transform .25s,box-shadow .25s;}
-.shape-tile:hover .shape-tile-img{border-color:var(--color-accent);transform:translateY(-4px);box-shadow:var(--shadow-md);}
-.shape-tile:hover{color:var(--color-accent-800);}
-.shape-tile-label{display:block;margin-top:12px;font-size:13px;font-weight:600;}
-.shape-tile-count{display:block;font-size:11px;opacity:.6;margin-top:1px;}
+/* ── Shop by shape: every shape on the admin list; a slider when they
+   don't all fit (arrows, drag/swipe, faded edges, progress, autoplay) ── */
+.shape-wrap{position:relative;--tile:104px;--fl:0px;--fr:0px;}
+@media (min-width:768px){.shape-wrap{--tile:118px;}}
+@media (min-width:1280px){.shape-wrap{--tile:128px;}}
+.shape-track{gap:20px;padding:10px 4px 12px;justify-content:center;scroll-behavior:smooth;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%);
+          mask-image:linear-gradient(to right,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%);}
+@media (min-width:1024px){.shape-track{gap:30px;}}
+.shape-wrap.is-slider .shape-track{justify-content:flex-start;cursor:grab;}
+.shape-wrap.is-slider.can-prev{--fl:72px;}
+.shape-wrap.is-slider.can-next{--fr:72px;}
+.shape-wrap.dragging .shape-track{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto;}
+.shape-wrap.dragging .shape-tile{pointer-events:none;}
+.shape-tile{flex:0 0 var(--tile);scroll-snap-align:start;text-decoration:none;color:inherit;text-align:center;-webkit-user-drag:none;user-select:none;outline:none;}
+.shape-ring{position:relative;display:block;padding:5px;border-radius:50%;transition:transform .45s cubic-bezier(.2,.8,.2,1);}
+.shape-ring::before{content:"";position:absolute;inset:0;border-radius:50%;opacity:0;
+  background:conic-gradient(from 0deg,#d9b876,rgba(217,184,118,0) 28%,#b8913f 52%,rgba(184,145,63,0) 76%,#d9b876);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px));
+          mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px));
+  transition:opacity .35s;animation:shapeSpin 4s linear infinite;animation-play-state:paused;}
+.shape-ring::after{content:"";position:absolute;inset:8%;border-radius:50%;z-index:-1;opacity:0;transition:opacity .35s;
+  box-shadow:0 18px 34px -10px rgba(120,86,30,.45);}
+@keyframes shapeSpin{to{transform:rotate(360deg);}}
+.shape-tile-img{position:relative;aspect-ratio:1;border-radius:50%;overflow:hidden;margin:0;border:1px solid var(--color-divider);background:var(--color-surface);transition:border-color .35s;}
+.shape-tile-img product-media,.shape-tile-img .shape-icon{display:block;width:100%;height:100%;transition:transform .7s cubic-bezier(.2,.8,.2,1);}
+.shape-tile-img .shape-icon{object-fit:cover;}
+.shape-tile:hover .shape-ring,.shape-tile:focus-visible .shape-ring{transform:translateY(-6px);}
+.shape-tile:hover .shape-ring::before,.shape-tile:focus-visible .shape-ring::before{opacity:1;animation-play-state:running;}
+.shape-tile:hover .shape-ring::after,.shape-tile:focus-visible .shape-ring::after{opacity:1;}
+.shape-tile:hover .shape-tile-img,.shape-tile:focus-visible .shape-tile-img{border-color:transparent;}
+.shape-tile:hover .shape-tile-img product-media,.shape-tile:hover .shape-tile-img .shape-icon{transform:scale(1.09);}
+.shape-tile:active .shape-ring{transform:translateY(-2px) scale(.97);}
+.shape-tile:hover,.shape-tile:focus-visible{color:var(--color-accent-800);}
+.shape-tile-label{display:block;margin-top:12px;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.shape-tile-count{display:block;font-size:11.5px;opacity:.6;margin-top:2px;}
+.shape-tile-count.req{opacity:1;color:var(--color-accent-700);font-style:italic;}
+/* Staggered entrance as the section scrolls into view. */
+.shape-wrap.anim .shape-tile{opacity:0;transform:translateY(22px) scale(.92);}
+.shape-wrap.anim.is-in .shape-tile{opacity:1;transform:none;
+  transition:opacity .6s ease,transform .75s cubic-bezier(.2,.8,.2,1);}
+/* Arrows (pointer devices) */
+.shape-arrow{position:absolute;top:calc(10px + var(--tile) / 2);z-index:3;width:46px;height:46px;margin-top:-23px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;border:1px solid var(--color-divider);background:rgba(255,255,255,.94);
+  color:var(--color-text);cursor:pointer;box-shadow:0 8px 22px -8px rgba(40,30,10,.35);
+  transition:opacity .3s,transform .3s,background .2s,color .2s;opacity:0;pointer-events:none;}
+.shape-arrow.prev{left:-6px;transform:translateX(8px);}
+.shape-arrow.next{right:-6px;transform:translateX(-8px);}
+.shape-wrap.can-prev .shape-arrow.prev,.shape-wrap.can-next .shape-arrow.next{opacity:1;pointer-events:auto;transform:none;}
+.shape-arrow:hover{background:var(--color-accent);border-color:var(--color-accent);color:#fff;}
+.shape-arrow:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px;}
+/* Progress */
+.shape-progress{position:relative;height:2px;max-width:220px;margin:18px auto 0;background:var(--color-divider);border-radius:2px;overflow:hidden;}
+.shape-progress span{position:absolute;top:0;bottom:0;left:0;border-radius:2px;background:linear-gradient(90deg,var(--color-accent-300),var(--color-accent));transition:left .35s ease,width .35s ease;}
+@media (hover:none){.shape-arrow{display:none;}}
+@media (prefers-reduced-motion:reduce){
+  .shape-ring,.shape-tile-img product-media,.shape-tile-img .shape-icon{transition:none;}
+  .shape-ring::before{animation:none;}
+  .shape-track{scroll-behavior:auto;}
+}
 
 /* ── Collections ─────────────────────────────────────────────────────── */
 .col-grid{display:grid;grid-template-columns:1fr;gap:16px;}
@@ -373,7 +423,8 @@ a:hover{color:var(--color-accent-700)}
     padding-left:clamp(16px,5vw,32px);padding-right:clamp(16px,5vw,32px);
     scroll-padding-left:clamp(16px,5vw,32px);
   }
-  .shape-tile{flex-basis:88px;}
+  .shape-wrap{--tile:92px;}
+  .shape-track{gap:14px;}
   .shape-tile-label{margin-top:10px;font-size:12.5px;}
   /* Swiping is the gesture here; the arrow pair only wrapped under the title. */
   .rank-nav{display:none;}
@@ -687,22 +738,30 @@ a:hover{color:var(--color-accent-700)}
             <h2 class="sec-title" id="shape-heading">{{ sec.title }}</h2>
           </div>
         </div>
-        <div class="rail shape-track">
-          <sc-if value="{{ feedLoading }}" hint-placeholder-val="{{ false }}">
-            <sc-for list="{{ skeletonShapes }}" as="k" hint-placeholder-count="0">
-              <div class="shape-tile" aria-hidden="true"><div class="shape-tile-img skel"></div><span class="skel" style="display:block;height:10px;border-radius:5px;margin:14px 18px 0;"></span></div>
+        <div class="shape-wrap {{ shapeWrapClass }}" ref="{{ shapeWrapRef }}" role="region" aria-roledescription="carousel" aria-label="Diamond shapes">
+          <button type="button" class="shape-arrow prev" onClick="{{ shapePrev }}" aria-label="Previous shapes" tabindex="{{ shapePrevTab }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg></button>
+          <div class="rail shape-track" ref="{{ shapeRef }}" onPointerDown="{{ shapeDragStart }}" onPointerEnter="{{ shapeHoverIn }}" onPointerLeave="{{ shapeHoverOut }}" onFocus="{{ shapeHoverIn }}" onBlur="{{ shapeHoverOut }}">
+            <sc-if value="{{ feedLoading }}" hint-placeholder-val="{{ false }}">
+              <sc-for list="{{ skeletonShapes }}" as="k" hint-placeholder-count="0">
+                <div class="shape-tile" aria-hidden="true"><span class="shape-ring"><div class="shape-tile-img skel"></div></span><span class="skel" style="display:block;height:10px;border-radius:5px;margin:14px 18px 0;"></span></div>
+              </sc-for>
+            </sc-if>
+            <sc-for list="{{ shapeTiles }}" as="sh" hint-placeholder-count="8">
+              <a href="{{ sh.href }}" class="shape-tile" style="transition-delay:{{ sh.delay }};" draggable="false" onClick="{{ sh.onClick }}" aria-label="{{ sh.aria }}">
+                <span class="shape-ring"><div class="shape-tile-img">
+                  <sc-if value="{{ sh.hasMedia }}" hint-placeholder-val="{{ true }}"><product-media media="{{ sh.media }}" shape="rect" fit="cover" placeholder="{{ sh.name }}"></product-media></sc-if>
+                  <sc-if value="{{ !sh.hasMedia }}" hint-placeholder-val="{{ false }}"><img class="shape-icon" src="{{ sh.icon }}" alt="" draggable="false"/></sc-if>
+                </div></span>
+                <span class="shape-tile-label">{{ sh.name }}</span>
+                <sc-if value="{{ sh.showCount }}" hint-placeholder-val="{{ true }}"><span class="shape-tile-count {{ sh.countClass }}">{{ sh.countLabel }}</span></sc-if>
+              </a>
             </sc-for>
-          </sc-if>
-          <sc-for list="{{ shapeTiles }}" as="sh" hint-placeholder-count="8">
-            <a href="{{ sh.href }}" class="shape-tile">
-              <div class="shape-tile-img">
-                <product-media media="{{ sh.media }}" shape="rect" fit="cover" placeholder="{{ sh.name }}" style="width:100%;height:100%;"></product-media>
-              </div>
-              <span class="shape-tile-label">{{ sh.name }}</span>
-              <sc-if value="{{ sh.showCount }}" hint-placeholder-val="{{ true }}"><span class="shape-tile-count">{{ sh.countLabel }}</span></sc-if>
-            </a>
-          </sc-for>
+          </div>
+          <button type="button" class="shape-arrow next" onClick="{{ shapeNext }}" aria-label="More shapes" tabindex="{{ shapeNextTab }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button>
         </div>
+        <sc-if value="{{ shapeSlider }}" hint-placeholder-val="{{ false }}">
+          <div class="shape-progress" aria-hidden="true"><span style="left:{{ shapeBarLeft }};width:{{ shapeBarWidth }};"></span></div>
+        </sc-if>
       </section>
     </sc-if>
 
@@ -1248,8 +1307,11 @@ class Component extends DCLogic {
     inquiryOpen: false, inquiryProduct: null, inquiryNote: '', showScrollTop: false,
     newsletterEmail: '', newsletterStatus: 'idle', newsletterError: '',
     announcementDismissed: (() => { try { return localStorage.getItem(ANNOUNCE_DISMISS_KEY) || ''; } catch { return ''; } })(),
+    shapeUi: { slider: false, canPrev: false, canNext: false, barLeft: 0, barWidth: 1, inView: false, dragging: false },
   };
   favRef = React.createRef();
+  shapeRef = React.createRef();
+  shapeWrapRef = React.createRef();
   reducedMotion = typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   async componentDidMount() {
@@ -1279,6 +1341,7 @@ class Component extends DCLogic {
     import('./utils/seo.js').then((m) => m.applySeo('home'));
     import('./utils/settings.js').then((m) => m.fetchPublicSettings()).then((s) => this.setState({ settings: s }));
     import('./utils/inquiryItem.js').then((m) => { this.inquiryHelpers = m; this.forceUpdate(); });
+    import('./utils/shapeIcon.js').then((m) => { this.shapeIcons = m; this.forceUpdate(); });
 
     // Independent requests, each rendering its part of the page as soon as
     // it lands instead of the whole page waiting on the slowest one.
@@ -1321,6 +1384,7 @@ class Component extends DCLogic {
     window.removeEventListener('scroll', this._onScroll);
     window.removeEventListener('resize', this._onResize);
     clearInterval(this._heroTimer);
+    this.unbindShapeTrack();
   }
 
   // Recently viewed + recommendations are built from SKUs this browser
@@ -1407,6 +1471,124 @@ class Component extends DCLogic {
   openInquiry(p) { this.setState({ inquiryOpen: true, inquiryProduct: p, inquiryNote: '' }); }
   closeInquiry() { this.setState({ inquiryOpen: false }); }
   favScroll(dir) { const el = this.favRef.current; if (el) el.scrollBy({ left: dir * 300, behavior: 'smooth' }); }
+
+  // ---- Shop by Shape slider ----
+  // The track is wired up once it exists (the section renders after the
+  // homepage data arrives) and re-measured on scroll/resize; arrows, faded
+  // edges, the progress bar and autoplay all follow from that measurement.
+  componentDidUpdate() { this.bindShapeTrack(); }
+  bindShapeTrack() {
+    const el = this.shapeRef.current;
+    if (el === this._shapeEl) return;
+    this.unbindShapeTrack();
+    this._shapeEl = el;
+    if (!el) return;
+    this._onShapeScroll = () => {
+      if (this._shapeRaf) return;
+      this._shapeRaf = requestAnimationFrame(() => { this._shapeRaf = 0; this.measureShapes(); });
+    };
+    el.addEventListener('scroll', this._onShapeScroll, { passive: true });
+    window.addEventListener('resize', this._onShapeScroll);
+    if (window.ResizeObserver) { this._shapeRO = new ResizeObserver(this._onShapeScroll); this._shapeRO.observe(el); }
+    const wrap = this.shapeWrapRef.current;
+    if (wrap && window.IntersectionObserver) {
+      this._shapeIO = new IntersectionObserver((entries) => {
+        const vis = entries.some((x) => x.isIntersecting);
+        this._shapeVisible = vis;
+        if (vis && !this.state.shapeUi.inView) this.setShapeUi({ inView: true });
+      }, { threshold: 0.25 });
+      this._shapeIO.observe(wrap);
+    } else {
+      this._shapeVisible = true;
+      this.setShapeUi({ inView: true });
+    }
+    this.measureShapes();
+    clearInterval(this._shapeTimer);
+    this._shapeTimer = setInterval(() => this.shapeAutoplay(), 3400);
+  }
+  unbindShapeTrack() {
+    const el = this._shapeEl;
+    if (el) el.removeEventListener('scroll', this._onShapeScroll);
+    window.removeEventListener('resize', this._onShapeScroll);
+    if (this._shapeRO) this._shapeRO.disconnect();
+    if (this._shapeIO) this._shapeIO.disconnect();
+    clearInterval(this._shapeTimer);
+    this._shapeRO = null; this._shapeIO = null; this._shapeEl = null;
+  }
+  setShapeUi(patch) {
+    const cur = this.state.shapeUi;
+    if (Object.keys(patch).every((k) => cur[k] === patch[k])) return;
+    this.setState({ shapeUi: { ...cur, ...patch } });
+  }
+  measureShapes() {
+    const el = this._shapeEl;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    const slider = max > 4;
+    const x = Math.max(0, Math.min(max, el.scrollLeft));
+    const barWidth = slider ? Math.max(0.12, el.clientWidth / el.scrollWidth) : 1;
+    this.setShapeUi({
+      slider, canPrev: slider && x > 4, canNext: slider && x < max - 4,
+      barWidth: Math.round(barWidth * 1000) / 1000,
+      barLeft: slider ? Math.round(((x / max) * (1 - barWidth)) * 1000) / 1000 : 0,
+    });
+  }
+  shapeStepSize() {
+    const el = this._shapeEl;
+    const tile = el && el.querySelector('.shape-tile');
+    if (!tile) return 240;
+    const gap = parseFloat(getComputedStyle(el).columnGap) || 20;
+    const per = tile.getBoundingClientRect().width + gap;
+    // Move by most of a screenful, whole tiles at a time.
+    return per * Math.max(1, Math.floor((el.clientWidth * 0.8) / per));
+  }
+  shapeStep(dir) {
+    const el = this._shapeEl;
+    if (!el) return;
+    this._shapeIdleUntil = Date.now() + 8000; // a manual move pauses autoplay a while
+    el.scrollBy({ left: dir * this.shapeStepSize(), behavior: this.reducedMotion ? 'auto' : 'smooth' });
+  }
+  shapeAutoplay() {
+    const el = this._shapeEl;
+    const cfg = this.sectionMap().shapePicker;
+    if (!el || !this.state.shapeUi.slider || this.reducedMotion) return;
+    if (cfg && cfg.settings.autoplay === false) return;
+    if (this._shapeHover || this.state.shapeUi.dragging || !this._shapeVisible || document.hidden) return;
+    if (this._shapeIdleUntil && Date.now() < this._shapeIdleUntil) return;
+    const max = el.scrollWidth - el.clientWidth;
+    if (el.scrollLeft >= max - 4) el.scrollTo({ left: 0, behavior: 'smooth' });
+    else {
+      const tile = el.querySelector('.shape-tile');
+      const gap = parseFloat(getComputedStyle(el).columnGap) || 20;
+      el.scrollBy({ left: tile ? tile.getBoundingClientRect().width + gap : 140, behavior: 'smooth' });
+    }
+  }
+  // Mouse drag-to-scroll (touch already swipes natively). A drag never
+  // counts as a click on the tile it ends on.
+  shapeDragStart(e) {
+    const el = this._shapeEl;
+    if (!el || e.pointerType !== 'mouse' || e.button !== 0 || !this.state.shapeUi.slider) return;
+    const startX = e.clientX;
+    const startLeft = el.scrollLeft;
+    let moved = false;
+    this._shapeDragged = false;
+    const move = (ev) => {
+      const dx = ev.clientX - startX;
+      if (!moved && Math.abs(dx) > 6) { moved = true; this._shapeDragged = true; this.setShapeUi({ dragging: true }); }
+      if (moved) { ev.preventDefault(); el.scrollLeft = startLeft - dx; }
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+      this._shapeIdleUntil = Date.now() + 8000;
+      if (moved) this.setShapeUi({ dragging: false });
+      setTimeout(() => { this._shapeDragged = false; }, 0);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+  }
 
   async submitNewsletter(e) {
     e.preventDefault();
@@ -1521,14 +1703,26 @@ class Component extends DCLogic {
 
     // Shapes
     const shapeCfg = cfg.shapePicker;
-    const shapeTiles = (feed ? feed.shapeTiles : []).map((t) => {
-      const rep = product(t.sku);
+    const shapeTiles = (feed ? feed.shapeTiles : []).map((t, i) => {
+      const rep = t.sku ? product(t.sku) : null;
+      // The admin-chosen photo, else the stone's first photo; a drawn outline
+      // of the shape when there's no photographed stone at all.
+      const photo = (t.media || (rep && rep.media) || []).filter((m) => m.kind === 'image').slice(0, 1);
+      const inStock = t.count > 0;
       return {
-        name: t.name, href: `Diamonds.dc.html?shape=${encodeURIComponent(t.name)}`,
-        media: JSON.stringify((rep && rep.media) || []),
-        showCount: !!(shapeCfg && shapeCfg.settings.showCounts), countLabel: `${t.count} available`,
+        name: t.name, index: i, delay: `${Math.min(i, 12) * 55}ms`,
+        href: inStock ? `Diamonds.dc.html?shape=${encodeURIComponent(t.name)}` : `Contact.dc.html?subject=${encodeURIComponent(t.name + ' diamonds — availability')}`,
+        media: JSON.stringify(photo), hasMedia: photo.length > 0,
+        icon: !photo.length && this.shapeIcons ? this.shapeIcons.shapeIconDataUri(t.name) : '',
+        showCount: !!(shapeCfg && shapeCfg.settings.showCounts),
+        countLabel: inStock ? `${t.count} available` : 'On request', countClass: inStock ? '' : 'req',
+        aria: inStock ? `${t.name} diamonds, ${t.count} available` : `${t.name} diamonds, available on request`,
+        onClick: (e) => { if (this._shapeDragged) { e.preventDefault(); this._shapeDragged = false; } },
       };
     });
+    const ss = this.state.shapeUi;
+    const shapeWrapClass = [ss.slider && 'is-slider', ss.slider && ss.canPrev && 'can-prev', ss.slider && ss.canNext && 'can-next',
+      !this.reducedMotion && 'anim', (ss.inView || this.reducedMotion) && 'is-in', ss.dragging && 'dragging'].filter(Boolean).join(' ');
 
     // Collections (a switched-off product type's tile is dropped, matching
     // how the nav and footer already hide it)
@@ -1677,6 +1871,12 @@ class Component extends DCLogic {
       flowSections, showEndSpacer: lastKey !== 'newsletter' && lastKey !== 'tradeCta',
       feedLoading,
       skeletonShapes: [1, 2, 3, 4, 5, 6, 7, 8],
+      shapeRef: this.shapeRef, shapeWrapRef: this.shapeWrapRef, shapeWrapClass,
+      shapeSlider: ss.slider, shapeBarLeft: `${(ss.barLeft * 100).toFixed(2)}%`, shapeBarWidth: `${(ss.barWidth * 100).toFixed(2)}%`,
+      shapePrev: () => this.shapeStep(-1), shapeNext: () => this.shapeStep(1),
+      shapePrevTab: ss.slider && ss.canPrev ? '0' : '-1', shapeNextTab: ss.slider && ss.canNext ? '0' : '-1',
+      shapeDragStart: (e) => this.shapeDragStart(e),
+      shapeHoverIn: () => { this._shapeHover = true; }, shapeHoverOut: () => { this._shapeHover = false; },
       skeletonCards: Array.from({ length: cols }, (_, i) => i),
 
       welcomeGreeting: `${(cfg.welcomeBar && cfg.welcomeBar.title) || 'Welcome back'}${firstName ? ', ' + firstName : ''}`,

@@ -26,6 +26,132 @@ a:hover{color:var(--color-accent-700)}
 .adm-td{padding:12px 14px;border-bottom:1px solid var(--color-divider);font-size:13.5px;}
 .drag-handle{cursor:grab;opacity:.4;font-size:14px;user-select:none;touch-action:none;}
 .drag-handle[data-disabled="true"]{cursor:default;opacity:.15;}
+.cnt-sub{display:block;font-size:11.5px;opacity:.6;margin-top:2px;}
+.hp-chip{display:inline-block;margin-top:4px;font-size:10.5px;font-weight:600;letter-spacing:.04em;border-radius:999px;padding:2px 8px;background:var(--color-accent-100);color:var(--color-accent-800);}
+.hp-chip.off{background:var(--color-surface);color:color-mix(in srgb, var(--color-text) 60%, transparent);border:1px solid var(--color-divider);}
+.notice-ok{font-size:12.5px;padding:9px 12px;border-radius:var(--radius-md);margin:0 0 14px;background:#e3f1e6;color:#25653a;}
+/* Values used by products but missing from the list */
+.unl{margin-top:22px;border:1px dashed color-mix(in srgb, var(--color-accent) 45%, transparent);border-radius:var(--radius-md);padding:16px 18px;background:color-mix(in srgb, var(--color-accent-100) 45%, var(--color-bg));}
+.unl h5{margin:0 0 4px;font-size:14.5px;}
+.unl p{margin:0 0 12px;font-size:12.5px;opacity:.75;max-width:760px;}
+.unl-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.unl-chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--color-divider);background:var(--color-bg);border-radius:999px;padding:4px 4px 4px 12px;font-size:12.5px;}
+.unl-chip .c{font-size:11px;opacity:.6;}
+.unl-chip button{border:none;background:var(--color-accent);color:#fff;border-radius:999px;font:inherit;font-size:11.5px;font-weight:600;padding:4px 10px;cursor:pointer;}
+.unl-chip button:hover{background:var(--color-accent-700);}
+.unl-chip button:disabled{opacity:.5;cursor:default;}
+/* Edit Shape — homepage preview */
+.dialog.wide{max-width:860px !important;width:100%;max-height:90vh;overflow:auto;}
+.chk{display:flex;gap:9px;align-items:flex-start;font-size:13px;cursor:pointer;margin-top:10px;}
+.chk input{margin:2px 0 0;accent-color:var(--color-accent);flex:none;}
+.hint{font-size:11.5px;opacity:.62;margin:4px 0 0 25px;line-height:1.45;}
+.hp-box{margin-top:18px;border:1px solid var(--color-divider);border-radius:12px;padding:16px;background:var(--color-surface);}
+.hp-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+.hp-head h5{margin:0;font-size:14.5px;color:var(--color-accent-700);}
+.switch-row{display:inline-flex;align-items:center;gap:10px;font-size:13px;cursor:pointer;}
+.switch{position:relative;width:42px;height:23px;border-radius:999px;border:none;cursor:pointer;flex:none;transition:background .2s;}
+.switch span{position:absolute;top:2px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s;}
+.hp-grid{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:start;}
+@media (max-width:720px){.hp-grid{grid-template-columns:minmax(0,1fr);}}
+.hp-prev{text-align:center;background:var(--color-bg);border:1px solid var(--color-divider);border-radius:12px;padding:18px 12px 16px;}
+.hp-prev-k{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;opacity:.55;margin-bottom:12px;}
+.hp-circle{width:128px;height:128px;margin:0 auto;border-radius:50%;overflow:hidden;border:1px solid var(--color-divider);background:#f6f1e7;box-shadow:0 14px 28px -14px rgba(120,86,30,.5);}
+.hp-circle img{width:100%;height:100%;object-fit:cover;display:block;}
+.hp-prev-name{margin-top:12px;font-weight:600;font-size:13.5px;}
+.hp-prev-count{font-size:11.5px;opacity:.6;}
+.hp-prev-count.req{opacity:1;color:var(--color-accent-700);font-style:italic;}
+.hp-prev-note{font-size:11.5px;margin-top:10px;line-height:1.45;opacity:.7;}
+.hp-prev.off .hp-circle{filter:grayscale(1);opacity:.45;}
+.mode-row{display:flex;flex-direction:column;gap:6px;}
+.mode{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--color-divider);border-radius:10px;padding:10px 12px;cursor:pointer;background:var(--color-bg);font-size:13px;}
+.mode:has(input:checked){border-color:var(--color-accent);background:var(--color-accent-100);}
+.mode input{margin:2px 0 0;accent-color:var(--color-accent);}
+.mode small{display:block;opacity:.65;font-size:11.5px;margin-top:2px;}
+.pick-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 8px;}
+.pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;max-height:300px;overflow:auto;padding:2px;}
+.pk{position:relative;border:1.5px solid var(--color-divider);border-radius:10px;background:var(--color-bg);padding:6px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:border-color .15s,box-shadow .15s;}
+.pk:hover{border-color:var(--color-accent-300);}
+.pk.dim .pk-img{opacity:.55;}
+.pk.on{border-color:var(--color-accent);box-shadow:0 0 0 2px color-mix(in srgb, var(--color-accent) 30%, transparent);}
+.pk-img{aspect-ratio:1;border-radius:7px;overflow:hidden;background:var(--color-surface);}
+.pk-img img{width:100%;height:100%;object-fit:cover;display:block;}
+.pk-sku{font-size:11px;font-weight:700;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pk-sub{font-size:10.5px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pk-flag{position:absolute;top:10px;left:10px;font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:2px 7px;background:rgba(29,26,22,.85);color:#d9b876;}
+.pk-check{position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:50%;background:var(--color-accent);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;}
+.photo-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+.ph{width:58px;height:58px;border-radius:50%;overflow:hidden;border:2px solid var(--color-divider);padding:0;cursor:pointer;background:none;}
+.ph.on{border-color:var(--color-accent);box-shadow:0 0 0 2px color-mix(in srgb, var(--color-accent) 30%, transparent);}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;}
+.warn{font-size:12px;padding:8px 10px;border-radius:8px;background:#fff7e6;border:1px solid #f0d9a8;margin-top:10px;}
+.muted{opacity:.65;}
+/* Merges */
+.unl-chip .mg-btn{background:transparent;color:var(--color-accent-800);border:1px solid color-mix(in srgb, var(--color-accent) 55%, transparent);}
+.unl-chip .mg-btn:hover{background:var(--color-accent-100);}
+.adm-td.name-cell{min-width:200px;}
+/* Values merged into this entry: one tidy pill each — never wraps; long
+   names shorten with "…" (full name on hover). */
+.mg-head{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;opacity:.5;margin:10px 0 5px;}
+.mg-list{display:flex;flex-direction:column;align-items:flex-start;gap:5px;}
+.mg-chip{display:inline-flex;align-items:center;gap:7px;max-width:300px;white-space:nowrap;font-size:12px;line-height:1;
+  border-radius:999px;padding:3px 3px 3px 9px;background:var(--color-bg);border:1px solid color-mix(in srgb, var(--color-accent) 35%, var(--color-divider));
+  box-shadow:0 1px 2px rgba(40,30,10,.05);transition:border-color .15s,background .15s;}
+.mg-chip:hover{border-color:var(--color-accent);background:color-mix(in srgb, var(--color-accent-100) 45%, var(--color-bg));}
+.mg-chip.part{border-style:dashed;}
+.mg-ico{flex:none;color:var(--color-accent-700);}
+.mg-chip .mg-edit{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:none;background:none;padding:2px 0;
+  font:inherit;font-weight:500;color:var(--color-text);cursor:pointer;text-align:left;}
+.mg-chip .mg-edit:hover{color:var(--color-accent-800);text-decoration:underline;text-underline-offset:3px;}
+.mg-chip .mg-n{flex:none;font-size:11px;font-weight:700;color:var(--color-accent-800);background:var(--color-accent-100);border-radius:999px;padding:4px 8px;}
+.mg-chip .mg-x{flex:none;width:22px;height:22px;border:none;border-radius:50%;background:none;cursor:pointer;padding:0;
+  font-size:15px;line-height:22px;text-align:center;color:inherit;opacity:.45;transition:opacity .15s,background .15s,color .15s;}
+.mg-chip .mg-x:hover{opacity:1;background:#fbe9e5;color:#8d2c1a;}
+.mg-targets{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;max-height:280px;overflow:auto;margin-top:10px;padding:2px;}
+.mg-t{display:flex;align-items:center;gap:8px;border:1px solid var(--color-divider);border-radius:9px;padding:8px 10px;cursor:pointer;font-size:13px;background:var(--color-bg);}
+.mg-t:has(input:checked){border-color:var(--color-accent);background:var(--color-accent-100);}
+.mg-t input{margin:0;accent-color:var(--color-accent);}
+.mg-t .tag-s{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--color-accent-800);}
+.mg-t .off{margin-left:auto;font-size:10.5px;opacity:.55;}
+.mg-explain{font-size:13px;line-height:1.55;margin:6px 0 0;}
+.mg-result{margin-top:12px;font-size:13px;padding:10px 12px;border-radius:9px;background:var(--color-surface);border:1px solid var(--color-divider);}
+.mg-dialog{max-width:940px !important;width:100%;max-height:92vh;overflow:auto;}
+.mg-step{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:700;margin:18px 0 8px;}
+.mg-num{width:22px;height:22px;border-radius:50%;background:var(--color-accent);color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex:none;}
+.mg-modes{flex-direction:row;flex-wrap:wrap;}
+.mg-modes .mode{flex:1 1 260px;}
+.mg-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;}
+.chips{display:flex;gap:6px;flex-wrap:wrap;}
+.chip{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;border:1px solid var(--color-divider);background:var(--color-bg);font:inherit;font-size:12.5px;cursor:pointer;color:var(--color-text);}
+.chip.active{background:var(--color-text);border-color:var(--color-text);color:var(--color-bg);}
+.mg-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;margin:10px 0 6px;}
+.mg-bar-actions{display:flex;gap:14px;}
+.link-btn{background:none;border:none;padding:0;font:inherit;font-size:12.5px;color:var(--color-accent-700);cursor:pointer;text-decoration:underline;}
+.mg-list-wrap{border:1px solid var(--color-divider);border-radius:10px;max-height:min(42vh,380px);overflow:auto;background:var(--color-bg);}
+.mg-row{display:grid;grid-template-columns:auto 44px minmax(0,1fr) auto auto auto;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--color-divider);cursor:pointer;font-size:13px;}
+.mg-row:last-child{border-bottom:none;}
+.mg-row:hover{background:var(--color-surface);}
+.mg-row.on{background:color-mix(in srgb, var(--color-accent-100) 60%, var(--color-bg));}
+.mg-row.locked{cursor:default;}
+.mg-row input{margin:0;width:16px;height:16px;accent-color:var(--color-accent);}
+.mg-thumb{width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--color-surface);border:1px solid var(--color-divider);display:block;}
+.mg-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.mg-main{display:flex;flex-direction:column;min-width:0;}
+.mg-sku{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mg-type{font-weight:500;font-size:11px;opacity:.55;margin-left:7px;}
+.mg-spec{font-size:12px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mg-price{font-size:12.5px;font-weight:600;white-space:nowrap;}
+.st-pill{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 8px;white-space:nowrap;}
+.st-live{background:#e3f1e6;color:#25653a;}
+.st-off{background:#f3efe6;color:#7a6a45;}
+.st-mem{background:#1d1a16;color:#d9b876;}
+.mg-view{font-size:14px;text-decoration:none;color:var(--color-accent-700);padding:2px 6px;border-radius:6px;}
+.mg-view:hover{background:var(--color-accent-100);}
+@media (max-width:640px){
+  .mg-row{grid-template-columns:auto 40px minmax(0,1fr) auto;}
+  .mg-row .mg-price,.mg-row .mg-view{display:none;}
+}
+.setup-box{border:1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);background:var(--color-accent-100);border-radius:10px;padding:12px 14px;margin-top:12px;font-size:12.5px;}
+.setup-box pre{max-height:170px;overflow:auto;background:var(--color-bg);border:1px solid var(--color-divider);border-radius:6px;padding:8px;font-size:11px;margin:8px 0;white-space:pre;}
 </style>
 </helmet>
 
@@ -74,6 +200,7 @@ a:hover{color:var(--color-accent-700)}
     <sc-if value="{{ errorMessage }}" hint-placeholder-val="{{ false }}">
       <p style="font-size:13px;color:var(--color-accent-700);margin-bottom:16px;">{{ errorMessage }}</p>
     </sc-if>
+    <sc-if value="{{ flash }}" hint-placeholder-val="{{ false }}"><div class="notice-ok" role="status">{{ flash }}</div></sc-if>
 
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
       <div class="seg">
@@ -104,8 +231,22 @@ a:hover{color:var(--color-accent-700)}
             <td class="adm-td">
               <span class="drag-handle" data-disabled="{{ r.dragDisabled }}" onPointerDown="{{ r.dragStart }}" title="Drag to reorder">⠿</span>
             </td>
-            <td class="adm-td">{{ r.name }}</td>
-            <td class="adm-td">{{ r.productCount }}</td>
+            <td class="adm-td name-cell">{{ r.name }}<sc-if value="{{ r.hpChip }}" hint-placeholder-val="{{ false }}"><br/><span class="hp-chip {{ r.hpChipClass }}">{{ r.hpChip }}</span></sc-if>
+              <sc-if value="{{ r.hasMerged }}" hint-placeholder-val="{{ false }}">
+                <div class="mg-head">Merged in</div>
+                <div class="mg-list">
+                  <sc-for list="{{ r.merged }}" as="m" hint-placeholder-count="1">
+                    <span class="mg-chip {{ m.partClass }}">
+                      <svg class="mg-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3v6a6 6 0 0 0 6 6h6"/><path d="m15 11 4 4-4 4"/></svg>
+                      <button type="button" class="mg-edit" onClick="{{ m.edit }}" title="{{ m.editTitle }}">{{ m.alias }}</button>
+                      <span class="mg-n" title="{{ m.countTitle }}">{{ m.countLabel }}</span>
+                      <button type="button" class="mg-x" onClick="{{ m.unmerge }}" aria-label="{{ m.unmergeLabel }}" title="Un-merge">×</button>
+                    </span>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </td>
+            <td class="adm-td">{{ r.totalCount }}<sc-if value="{{ r.breakdown }}" hint-placeholder-val="{{ false }}"><span class="cnt-sub">{{ r.breakdown }}</span></sc-if></td>
             <td class="adm-td"><span class="tag {{ r.statusTagClass }}">{{ r.statusLabel }}</span></td>
             <td class="adm-td">
               <div style="display:flex;gap:6px;">
@@ -119,14 +260,170 @@ a:hover{color:var(--color-accent-700)}
       </tbody>
     </table></div>
 
+    <sc-if value="{{ hasUnlisted }}" hint-placeholder-val="{{ false }}">
+      <div class="unl">
+        <h5>{{ unlistedTitle }}</h5>
+        <p>{{ unlistedText }}</p>
+        <p style="margin-top:-6px;"><strong>Merge</strong> shows a value under an existing {{ typeWord }} (e.g. “Cushion Modified Brilliant” under Cushion) without changing the products. <strong>+ Add</strong> makes it its own entry.</p>
+        <div class="unl-chips">
+          <sc-for list="{{ unlistedRows }}" as="u" hint-placeholder-count="4">
+            <span class="unl-chip"><span>{{ u.name }}</span><span class="c">{{ u.countLabel }}</span><button type="button" class="mg-btn" onClick="{{ u.merge }}" disabled="{{ u.busy }}" title="{{ u.mergeTitle }}">Merge</button><button type="button" onClick="{{ u.add }}" disabled="{{ u.busy }}">+ Add</button></span>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ mergeOpen }}" hint-placeholder-val="{{ false }}">
+      <div class="dialog-backdrop" style="z-index:100;" onClick="{{ closeMerge }}">
+        <div class="dialog mg-dialog" onClick="{{ stop }}" role="dialog" aria-modal="true" aria-label="{{ mergeTitle }}">
+          <div class="mg-top">
+            <div style="min-width:0;">
+              <div class="dialog-title" style="margin:0;">{{ mergeTitle }}</div>
+              <p class="mg-explain">{{ mergeExplain }}</p>
+            </div>
+          </div>
+          <sc-if value="{{ mergeNeedsSetup }}" hint-placeholder-val="{{ false }}">
+            <div class="setup-box">
+              <strong>One-time setup:</strong> run this once in the Supabase SQL Editor (it only adds a small new table — nothing existing changes), then click “Check again”.
+              <pre>{{ mergeSql }}</pre>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" style="font-size:12px;padding:6px 12px;" onClick="{{ copyMergeSql }}">{{ copyMergeLabel }}</button>
+                <button type="button" class="btn btn-secondary" style="font-size:12px;padding:6px 12px;" onClick="{{ recheckMerges }}">I've run it — check again</button>
+              </div>
+            </div>
+          </sc-if>
+
+          <div class="mg-step"><span class="mg-num">1</span>Which stones</div>
+          <div class="mode-row mg-modes" role="radiogroup" aria-label="Which stones to merge">
+            <label class="mode"><input type="radio" name="mgMode" checked="{{ mgIsAll }}" onChange="{{ mgSetAll }}"/><span>{{ mgAllLabel }}<small>Stones added later with this {{ typeWord }} are included automatically.</small></span></label>
+            <label class="mode"><input type="radio" name="mgMode" checked="{{ mgIsPick }}" onChange="{{ mgSetPick }}"/><span>Only the stones I tick<small>Pick them below — the rest stay listed as “missing”.</small></span></label>
+          </div>
+          <sc-if value="{{ mgNeedsIdsSetup }}" hint-placeholder-val="{{ false }}">
+            <div class="setup-box">
+              Ticking individual stones needs one more small database update. Run this in the Supabase SQL Editor, then click “Check again”.
+              <pre>{{ mgIdsSql }}</pre>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" style="font-size:12px;padding:6px 12px;" onClick="{{ copyIdsSql }}">{{ copyIdsLabel }}</button>
+                <button type="button" class="btn btn-secondary" style="font-size:12px;padding:6px 12px;" onClick="{{ recheckMerges }}">I've run it — check again</button>
+              </div>
+            </div>
+          </sc-if>
+
+          <div class="mg-tools">
+            <input class="input" value="{{ mgSearch }}" onChange="{{ mgSetSearch }}" placeholder="Search SKU, carat, colour, clarity, cert…" aria-label="Search stones" style="flex:1 1 220px;min-width:0;"/>
+            <div class="chips" role="group" aria-label="Filter stones">
+              <sc-for list="{{ mgFilters }}" as="f" hint-placeholder-count="3"><button type="button" class="chip {{ f.activeClass }}" onClick="{{ f.select }}">{{ f.label }}</button></sc-for>
+            </div>
+          </div>
+          <div class="mg-bar">
+            <span><strong>{{ mgTickedCount }}</strong> of {{ mgTotal }} {{ mgTickedWord }}</span>
+            <sc-if value="{{ mgIsPick }}" hint-placeholder-val="{{ false }}">
+              <span class="mg-bar-actions"><button type="button" class="link-btn" onClick="{{ mgTickShown }}">Tick all shown</button><button type="button" class="link-btn" onClick="{{ mgUntickShown }}">Untick all shown</button></span>
+            </sc-if>
+          </div>
+          <sc-if value="{{ mgLoading }}" hint-placeholder-val="{{ false }}"><oncd-loader label="Loading stones" style="min-height:160px;"></oncd-loader></sc-if>
+          <sc-if value="{{ mgLoadError }}" hint-placeholder-val="{{ false }}"><p class="warn">{{ mgLoadError }}</p></sc-if>
+          <div class="mg-list-wrap">
+            <sc-for list="{{ mgStones }}" as="st" hint-placeholder-count="4">
+              <label class="mg-row {{ st.rowClass }}">
+                <input type="checkbox" checked="{{ st.checked }}" onChange="{{ st.toggle }}" aria-label="{{ st.aria }}"/>
+                <span class="mg-thumb"><sc-if value="{{ st.photo }}" hint-placeholder-val="{{ true }}"><img src="{{ st.photo }}" alt="" loading="lazy"/></sc-if></span>
+                <span class="mg-main">
+                  <span class="mg-sku">{{ st.sku }}<span class="mg-type">{{ st.typeLabel }}</span></span>
+                  <span class="mg-spec">{{ st.spec }}</span>
+                </span>
+                <span class="mg-price">{{ st.price }}</span>
+                <span class="st-pill {{ st.statusClass }}">{{ st.status }}</span>
+                <a class="mg-view" href="{{ st.href }}" target="_blank" rel="noopener" onClick="{{ st.stopClick }}" title="Open on the site" aria-label="Open {{ st.sku }} on the site">↗</a>
+              </label>
+            </sc-for>
+            <sc-if value="{{ mgNoStones }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size:12.5px;padding:14px;">{{ mgNoStonesText }}</p></sc-if>
+          </div>
+
+          <div class="mg-step"><span class="mg-num">2</span>Show them under</div>
+          <div class="mg-targets" role="radiogroup" aria-label="Merge into">
+            <sc-for list="{{ mergeTargets }}" as="t" hint-placeholder-count="6">
+              <label class="mg-t"><input type="radio" name="mgTarget" checked="{{ t.checked }}" onChange="{{ t.select }}"/><span>{{ t.name }}</span><sc-if value="{{ t.suggested }}" hint-placeholder-val="{{ false }}"><span class="tag-s">Suggested</span></sc-if><sc-if value="{{ t.disabled }}" hint-placeholder-val="{{ false }}"><span class="off">disabled</span></sc-if></label>
+            </sc-for>
+          </div>
+          <sc-if value="{{ mergeResult }}" hint-placeholder-val="{{ false }}"><div class="mg-result">{{ mergeResult }}</div></sc-if>
+          <sc-if value="{{ mergeError }}" hint-placeholder-val="{{ false }}"><p style="font-size:13px;color:var(--color-accent-700);margin-top:12px;">{{ mergeError }}</p></sc-if>
+          <div class="dialog-actions">
+            <sc-if value="{{ mgIsEdit }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn btn-ghost" style="margin-right:auto;color:#8d2c1a;" onClick="{{ mgUnmerge }}">Un-merge</button></sc-if>
+            <button onClick="{{ closeMerge }}" class="btn btn-secondary">Cancel</button>
+            <button onClick="{{ saveMerge }}" class="btn btn-primary" disabled="{{ mergeDisabled }}">{{ mergeCta }}</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
     <sc-if value="{{ dialogOpen }}" hint-placeholder-val="{{ false }}">
       <div class="dialog-backdrop" style="z-index:100;" onClick="{{ closeDialog }}">
-        <div class="dialog" style="max-width:420px;" onClick="{{ stop }}">
+        <div class="dialog {{ dialogClass }}" style="max-width:420px;" onClick="{{ stop }}" role="dialog" aria-modal="true" aria-label="{{ dialogTitle }}">
           <div class="dialog-title">{{ dialogTitle }}</div>
           <div class="field" style="margin-top:10px;">
             <label>Name</label>
             <input class="input" value="{{ form.name }}" onChange="{{ setFormName }}" placeholder="e.g. Marquise"/>
           </div>
+          <sc-if value="{{ showRename }}" hint-placeholder-val="{{ false }}">
+            <label class="chk"><input type="checkbox" checked="{{ form.renameProducts }}" onChange="{{ toggleRename }}"/><span>{{ renameLabel }}</span></label>
+            <p class="hint">{{ renameHint }}</p>
+          </sc-if>
+
+          <sc-if value="{{ isShapeEdit }}" hint-placeholder-val="{{ false }}">
+            <div class="hp-box">
+              <div class="hp-head">
+                <h5>Homepage · “Shop Diamonds by Shape”</h5>
+                <span class="switch-row" onClick="{{ toggleHpShown }}"><button type="button" class="switch" style="background:{{ hpSwitchBg }};" aria-pressed="{{ hpShownPressed }}" aria-label="Show this shape on the homepage"><span style="left:{{ hpSwitchKnob }};"></span></button>Show on the homepage</span>
+              </div>
+              <sc-if value="{{ hpLoading }}" hint-placeholder-val="{{ false }}"><oncd-loader label="Loading stones" style="min-height:140px;"></oncd-loader></sc-if>
+              <sc-if value="{{ hpError }}" hint-placeholder-val="{{ false }}"><p class="warn">{{ hpError }}</p></sc-if>
+              <sc-if value="{{ hpReady }}" hint-placeholder-val="{{ false }}">
+                <div class="hp-grid">
+                  <div class="hp-prev {{ hpPrevClass }}">
+                    <div class="hp-prev-k">Live preview</div>
+                    <div class="hp-circle"><img src="{{ hpPrevImg }}" alt=""/></div>
+                    <div class="hp-prev-name">{{ hpPrevName }}</div>
+                    <div class="hp-prev-count {{ hpPrevCountClass }}">{{ hpPrevCount }}</div>
+                    <div class="hp-prev-note">{{ hpPrevNote }}</div>
+                  </div>
+                  <div style="min-width:0;">
+                    <div class="mode-row" role="radiogroup" aria-label="Preview stone">
+                      <label class="mode"><input type="radio" name="hpmode" checked="{{ hpIsAuto }}" onChange="{{ hpSetAuto }}"/><span>Automatic<small>{{ hpAutoText }}</small></span></label>
+                      <label class="mode"><input type="radio" name="hpmode" checked="{{ hpIsPick }}" onChange="{{ hpSetPick }}"/><span>Choose the stone<small>Pick the diamond (and its photo) that best shows off this shape.</small></span></label>
+                    </div>
+                    <sc-if value="{{ hpIsPick }}" hint-placeholder-val="{{ false }}">
+                      <div class="pick-tools">
+                        <input class="input" value="{{ hpSearch }}" onChange="{{ hpSetSearch }}" placeholder="Search SKU, carat, colour…" style="flex:1 1 180px;min-width:0;" aria-label="Search stones"/>
+                        <label class="chk" style="margin:0;"><input type="checkbox" checked="{{ hpAll }}" onChange="{{ hpToggleAll }}"/><span>{{ hpAllLabel }}</span></label>
+                      </div>
+                      <div class="pick-grid">
+                        <sc-for list="{{ hpCandidates }}" as="c" hint-placeholder-count="6">
+                          <button type="button" class="pk {{ c.onClass }}" onClick="{{ c.select }}" title="{{ c.title }}">
+                            <div class="pk-img"><sc-if value="{{ c.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ c.img }}" alt="" loading="lazy"/></sc-if></div>
+                            <div class="pk-sku">{{ c.sku }}</div>
+                            <div class="pk-sub">{{ c.sub }}</div>
+                            <sc-if value="{{ c.flag }}" hint-placeholder-val="{{ false }}"><span class="pk-flag">{{ c.flag }}</span></sc-if>
+                            <sc-if value="{{ c.on }}" hint-placeholder-val="{{ false }}"><span class="pk-check">✓</span></sc-if>
+                          </button>
+                        </sc-for>
+                      </div>
+                      <sc-if value="{{ hpNoCandidates }}" hint-placeholder-val="{{ false }}"><p class="muted" style="font-size:12.5px;margin:10px 0 0;">{{ hpNoCandidatesText }}</p></sc-if>
+                      <sc-if value="{{ hpHasPhotos }}" hint-placeholder-val="{{ false }}">
+                        <div style="font-size:12px;font-weight:600;margin-top:14px;">Which photo</div>
+                        <div class="photo-strip">
+                          <sc-for list="{{ hpPhotos }}" as="ph" hint-placeholder-count="3">
+                            <button type="button" class="ph {{ ph.onClass }}" onClick="{{ ph.select }}" aria-label="{{ ph.label }}"><img src="{{ ph.url }}" alt=""/></button>
+                          </sc-for>
+                        </div>
+                      </sc-if>
+                      <sc-if value="{{ hpPickWarn }}" hint-placeholder-val="{{ false }}"><p class="warn">{{ hpPickWarn }}</p></sc-if>
+                    </sc-if>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
           <sc-if value="{{ dialogError }}" hint-placeholder-val="{{ false }}">
             <p style="font-size:13px;color:var(--color-accent-700);margin-top:12px;">{{ dialogError }}</p>
           </sc-if>
@@ -148,8 +445,11 @@ class Component extends DCLogic {
     activeType: 'shape', search: '',
     attributes: [],
     dialogOpen: false, editingId: null,
-    form: { name: '' }, dialogError: '', saving: false,
-    draggingId: null,
+    form: { name: '', renameProducts: true }, dialogError: '', saving: false,
+    draggingId: null, unlisted: { shape: [], color: [], certification: [] }, addingUnlisted: '', flash: '',
+    editRow: null,
+    merges: { ready: true, productIds: true, migrationSql: '', productIdsSql: '' }, merge: null, mergeTarget: null, mergeError: '', mergeBusy: false, mergeCopied: false, idsCopied: false,
+    hp: { loading: false, error: '', data: null, hidden: false, mode: 'auto', sku: '', mediaId: null, search: '', all: false },
   };
 
   async componentDidMount() {
@@ -160,6 +460,7 @@ class Component extends DCLogic {
     this.setState({ admin: me });
     import('./utils/contactBadge.js').then((m) => m.fetchInboxCounts().then((c) => this.setState({ newContactCount: c.contact, newInquiryCount: c.inquiries })));
     this.filters = await import('./utils/filters.js');
+    import('./utils/shapeIcon.js').then((m) => { this.shapeIcons = m; this.forceUpdate(); });
     this.loadAll();
   }
 
@@ -168,7 +469,7 @@ class Component extends DCLogic {
       const res = await fetch('/api/admin/attributes', { credentials: 'same-origin' });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to load attributes.');
-      this.setState({ attributes: json.data, errorMessage: '' });
+      this.setState({ attributes: json.data, unlisted: json.unlisted || { shape: [], color: [], certification: [] }, merges: json.merges || { ready: true, productIds: true, migrationSql: '', productIdsSql: '' }, errorMessage: '' });
     } catch (err) {
       this.setState({ errorMessage: err.message });
     }
@@ -179,10 +480,156 @@ class Component extends DCLogic {
   handleSearch(e) { this.setState({ search: e.target.value }); }
 
   openAdd() {
-    this.setState({ dialogOpen: true, editingId: null, form: { name: '' }, dialogError: '' });
+    this.setState({ dialogOpen: true, editingId: null, editRow: null, form: { name: '', renameProducts: true }, dialogError: '' });
   }
   openEdit(row) {
-    this.setState({ dialogOpen: true, editingId: row.id, form: { name: row.name }, dialogError: '' });
+    const isShape = row.attributeType === 'shape';
+    const hp = row.homepage || { hidden: false, sku: '', mediaId: null };
+    this.setState({
+      dialogOpen: true, editingId: row.id, editRow: row, form: { name: row.name, renameProducts: true }, dialogError: '',
+      hp: { loading: isShape, error: '', data: null, hidden: !!hp.hidden, mode: hp.sku ? 'pick' : 'auto', sku: hp.sku || '', mediaId: hp.mediaId || null, search: '', all: false },
+    });
+    if (isShape) this.loadPreviewOptions(row.id, false);
+  }
+  // Stones for the Edit Shape dialog's homepage preview picker.
+  async loadPreviewOptions(id, all) {
+    this.setState({ hp: { ...this.state.hp, loading: true, error: '', all } });
+    try {
+      const res = await fetch(`/api/admin/attributes/${id}/preview-options${all ? '?all=1' : ''}`, { credentials: 'same-origin' });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Could not load the stones.');
+      if (this.state.editingId !== id) return;
+      this.setState({ hp: { ...this.state.hp, loading: false, data: json.data } });
+    } catch (err) {
+      this.setState({ hp: { ...this.state.hp, loading: false, error: err.message } });
+    }
+  }
+  setHp(patch) { this.setState({ hp: { ...this.state.hp, ...patch } }); }
+  async addUnlisted(type, name) {
+    this.setState({ addingUnlisted: name, errorMessage: '' });
+    try {
+      const res = await fetch('/api/admin/attributes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ attributeType: type, name }) });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Could not add it.');
+      this.showFlash(`Added "${name}" — it now appears in the filters${type === 'shape' ? ' and on the homepage shape slider' : ''}.`);
+      await this.loadAll();
+    } catch (err) {
+      this.setState({ errorMessage: err.message });
+    }
+    this.setState({ addingUnlisted: '' });
+  }
+  // ── Merges ──
+  // The closest existing entry for a value: one whose name appears as a
+  // whole word in it ("Cushion" in "Cushion Modified Brilliant"), else one
+  // sharing a long prefix ("Hexagon" / "Hexagonal").
+  suggestTarget(value, rows) {
+    const v = value.toLowerCase();
+    let best = null; let bestScore = 0;
+    for (const r of rows) {
+      const n = r.name.toLowerCase();
+      let score = 0;
+      if (new RegExp(`(^|[^a-z])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z]|$)`).test(v)) score = 10 + n.length;
+      else {
+        let k = 0; while (k < n.length && k < v.length && n[k] === v[k]) k++;
+        if (k >= 5) score = k;
+      }
+      if (r.enabled) score += 0.5;
+      if (score > bestScore) { bestScore = score; best = r; }
+    }
+    return bestScore >= 5 ? best : null;
+  }
+  // Opens the merge dialog for a value — new, or editing its existing merge
+  // (from the "missing" panel, or a merged chip in the table).
+  openMerge(u, opts = {}) {
+    const rows = this.state.attributes.filter((a) => a.attributeType === this.state.activeType);
+    const sug = opts.targetId ? rows.find((r) => r.id === opts.targetId) : this.suggestTarget(u.name, rows);
+    this.setState({
+      merge: {
+        name: u.name, type: this.state.activeType, suggestedId: sug ? sug.id : null, editId: opts.editId || null,
+        loading: true, loadError: '', products: [], mode: 'all', ticked: new Set(), search: '', filter: 'all',
+      },
+      mergeTarget: sug ? sug.id : null, mergeError: '',
+    });
+    this.loadMergeStones(u.name);
+  }
+  async loadMergeStones(value) {
+    try {
+      const res = await fetch(`/api/admin/attributes/value-products?type=${encodeURIComponent(this.state.activeType)}&value=${encodeURIComponent(value)}`, { credentials: 'same-origin' });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Could not load the stones.');
+      const m = this.state.merge;
+      if (!m || m.name !== value) return;
+      const d = json.data;
+      const all = new Set(d.products.map((p) => p.id));
+      const ex = d.merge;
+      this.setState({
+        merge: {
+          ...m, loading: false, products: d.products,
+          editId: ex ? ex.id : m.editId,
+          mode: ex && ex.productIds ? 'pick' : 'all',
+          // A new merge starts with every stone ticked; editing shows what's merged.
+          ticked: ex && ex.productIds ? new Set(ex.productIds.filter((id) => all.has(id))) : all,
+        },
+        ...(ex ? { mergeTarget: ex.attributeId } : {}),
+      });
+    } catch (err) {
+      const m = this.state.merge;
+      if (m) this.setState({ merge: { ...m, loading: false, loadError: err.message } });
+    }
+  }
+  setMerge(patch) { this.setState({ merge: { ...this.state.merge, ...patch }, mergeError: '' }); }
+  toggleStone(id) {
+    const m = this.state.merge;
+    const ticked = new Set(m.mode === 'all' ? m.products.map((p) => p.id) : m.ticked);
+    if (ticked.has(id)) ticked.delete(id); else ticked.add(id);
+    // Unticking anything means "only the stones I tick".
+    this.setMerge({ ticked, mode: ticked.size === m.products.length && m.mode === 'all' ? 'all' : 'pick' });
+  }
+  async saveMerge() {
+    const m = this.state.merge; const id = this.state.mergeTarget;
+    if (!m || !id) return;
+    if (m.mode === 'pick' && !m.ticked.size) { this.setState({ mergeError: 'Tick at least one stone, or choose “All stones”.' }); return; }
+    this.setState({ mergeBusy: true, mergeError: '' });
+    const productIds = m.mode === 'pick' ? [...m.ticked] : null;
+    try {
+      const res = m.editId
+        ? await fetch(`/api/admin/attributes/aliases/${m.editId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ attributeId: id, productIds }) })
+        : await fetch(`/api/admin/attributes/${id}/aliases`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ alias: m.name, productIds }) });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Could not merge.');
+      const n = json.data.productCount;
+      this.setState({ merge: null, mergeBusy: false });
+      this.showFlash(`${m.editId ? 'Updated' : 'Merged'} — ${json.data.partial ? `${n} picked` : `all ${n}`} “${m.name}” product${n === 1 ? ' now shows' : 's now show'} under ${json.data.into}. Their own value is unchanged.`);
+      this.loadAll();
+    } catch (err) {
+      this.setState({ mergeBusy: false, mergeError: err.message });
+    }
+  }
+  async unmerge(row, m) {
+    if (!window.confirm(`Un-merge “${m.alias}” from ${row.name}?\n\nIts ${m.productCount} product${m.productCount === 1 ? '' : 's'} will no longer show under ${row.name}. Nothing on the products changes.`)) return;
+    try {
+      const res = await fetch(`/api/admin/attributes/aliases/${m.id}`, { method: 'DELETE', credentials: 'same-origin' });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Could not un-merge.');
+      this.showFlash(`“${m.alias}” is no longer shown under ${row.name}.`);
+      this.loadAll();
+    } catch (err) {
+      this.setState({ errorMessage: err.message });
+    }
+  }
+  async recheckMerges() {
+    try {
+      const res = await fetch('/api/admin/attributes/merges/recheck', { method: 'POST', credentials: 'same-origin' });
+      const json = await res.json();
+      if (json.data && json.data.ready) { this.setState({ merges: { ready: true, migrationSql: '' }, mergeError: '' }); }
+      else this.setState({ mergeError: 'The new table isn\'t there yet — run the SQL above in Supabase, then check again.' });
+    } catch (err) { this.setState({ mergeError: err.message }); }
+  }
+
+  showFlash(msg) {
+    clearTimeout(this._flashTimer);
+    this.setState({ flash: msg });
+    this._flashTimer = setTimeout(() => this.setState({ flash: '' }), 6000);
   }
   closeDialog() { this.setState({ dialogOpen: false }); }
   setFormName(e) { this.setState({ form: { ...this.state.form, name: e.target.value } }); }
@@ -195,11 +642,23 @@ class Component extends DCLogic {
       const { editingId } = this.state;
       const url = editingId ? `/api/admin/attributes/${editingId}` : '/api/admin/attributes';
       const method = editingId ? 'PUT' : 'POST';
+      const row = this.state.editRow;
       const body = editingId ? { name } : { attributeType: this.state.activeType, name };
+      if (editingId && row && name !== row.name && row.productCount > 0) body.renameProducts = !!this.state.form.renameProducts;
+      const hp = this.state.hp;
+      // The homepage choice is only sent once the picker loaded (so a failed
+      // load can never wipe a stone chosen earlier).
+      if (editingId && row && row.attributeType === 'shape' && hp.data) {
+        const pickOk = hp.mode === 'pick' && hp.sku;
+        if (hp.mode === 'pick' && !hp.sku) { this.setState({ saving: false, dialogError: 'Choose a stone, or switch back to Automatic.' }); return; }
+        body.homepage = { hidden: hp.hidden, sku: pickOk ? hp.sku : '', mediaId: pickOk ? hp.mediaId : null };
+      }
       const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(body) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Save failed.');
       this.setState({ dialogOpen: false, saving: false });
+      if (json.data && json.data.productsRenamed) this.showFlash(`Saved — also renamed on ${json.data.productsRenamed} product${json.data.productsRenamed === 1 ? '' : 's'}.`);
+      else this.showFlash('Saved.');
       this.loadAll();
     } catch (err) {
       this.setState({ saving: false, dialogError: err.message });
@@ -298,8 +757,25 @@ class Component extends DCLogic {
     const filteredRows = rows.filter((r) => !this.filters || this.filters.searchMatch(r, this.state.search, [(x) => x.name]));
     const canReorder = this.canReorder();
     const draggingId = this.state.draggingId;
+    const TYPE_WORD = { diamond: ['diamond', 'diamonds'], jewelry: ['jewelry', 'jewelry'], gemstone: ['gemstone', 'gemstones'] };
+    const breakdownOf = (byType) => {
+      const parts = ['diamond', 'jewelry', 'gemstone'].filter((t) => byType && byType[t]).map((t) => `${byType[t]} ${TYPE_WORD[t][byType[t] === 1 ? 0 : 1]}`);
+      return parts.length > 1 ? parts.join(' · ') : (parts[0] || '');
+    };
     const visibleRows = filteredRows.map((r) => ({
       id: r.id, name: r.name, productCount: r.productCount || 0,
+      totalCount: (r.productCount || 0) + (r.mergedCount || 0),
+      breakdown: [breakdownOf(r.byType), r.mergedCount ? `+ ${r.mergedCount} merged` : ''].filter(Boolean).join(' · '),
+      hasMerged: !!(r.merged && r.merged.length),
+      merged: (r.merged || []).map((m) => ({
+        ...m, unmerge: () => this.unmerge(r, m), unmergeLabel: `Un-merge ${m.alias} from ${r.name}`,
+        countLabel: m.partial ? `${m.productCount}/${m.valueTotal}` : String(m.productCount), partClass: m.partial ? 'part' : '',
+        countTitle: m.partial ? `${m.productCount} of its ${m.valueTotal} products are merged` : `All ${m.productCount} products are merged`,
+        editTitle: `“${m.alias}” — shown as ${r.name}; each product keeps “${m.alias}”. Click to see or change which stones.`,
+        edit: () => this.openMerge({ name: m.alias }, { editId: m.id, targetId: r.id }),
+      })),
+      hpChip: r.homepage ? (r.homepage.hidden ? 'Hidden on homepage' : r.homepage.sku ? `Homepage: ${r.homepage.sku}` : '') : '',
+      hpChipClass: r.homepage && r.homepage.hidden ? 'off' : '',
       enabled: !!r.enabled,
       statusLabel: r.enabled ? 'Enabled' : 'Disabled',
       statusTagClass: r.enabled ? 'tag-accent' : 'tag-neutral',
@@ -312,6 +788,85 @@ class Component extends DCLogic {
       rowOpacity: r.id === draggingId ? 0.6 : 1,
       rowTransform: r.id === draggingId ? 'scale(1.01)' : 'none',
     }));
+
+    // Values products use that aren't on this list.
+    const unl = (this.state.unlisted[activeType] || []);
+    const unlistedRows = unl.map((u) => ({
+      name: u.name,
+      countLabel: u.partialMerge ? `${u.productCount} not merged · ${u.partialMerge.merged} in ${u.partialMerge.into}` : `${u.productCount} product${u.productCount === 1 ? '' : 's'}`,
+      busy: !!this.state.addingUnlisted, add: () => this.addUnlisted(activeType, u.name),
+      merge: () => this.openMerge(u, u.partialMerge ? { editId: u.partialMerge.aliasId, targetId: u.partialMerge.attributeId } : {}),
+      mergeTitle: u.partialMerge ? `${u.partialMerge.merged} of these are already merged into ${u.partialMerge.into} — open to change` : `Show “${u.name}” under an existing ${typeLabel.toLowerCase()}`,
+    }));
+    // Merge dialog
+    const mg = this.state.merge;
+    const mgRows = rows.slice().sort((a, b) => (b.id === (mg && mg.suggestedId)) - (a.id === (mg && mg.suggestedId)) || (b.enabled - a.enabled));
+    const mgTarget = mg ? rows.find((r) => r.id === this.state.mergeTarget) : null;
+    const mgReady = this.state.merges.ready;
+    const mgProducts = mg ? mg.products : [];
+    const mgTicked = mg ? (mg.mode === 'all' ? new Set(mgProducts.map((p) => p.id)) : mg.ticked) : new Set();
+    const mgQ = mg ? mg.search.trim().toLowerCase() : '';
+    const TYPE_ONE = { diamond: 'Diamond', jewelry: 'Jewelry', gemstone: 'Gemstone' };
+    const DETAIL = { diamond: 'DiamondProduct.dc.html', jewelry: 'JewelryProduct.dc.html', gemstone: 'GemstoneProduct.dc.html' };
+    const money0 = (n) => (n == null ? '—' : '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 }));
+    const specOf = (p) => [p.weightCarat ? `${p.weightCarat}ct` : '', p.stoneName, p.color, p.clarity,
+      [p.certificateAuthority, p.certificateNumber].filter(Boolean).join(' '), p.origin, p.type === 'jewelry' ? p.metal || p.category : ''].filter(Boolean).join(' · ');
+    const typesIn = [...new Set(mgProducts.map((p) => p.type))];
+    const mgFilterDefs = [['all', `All ${mgProducts.length}`]]
+      .concat(typesIn.length > 1 ? typesIn.map((t) => [t, `${TYPE_ONE[t]} ${mgProducts.filter((p) => p.type === t).length}`]) : [])
+      .concat([['live', `On the site ${mgProducts.filter((p) => p.live).length}`], ['photo', `With photo ${mgProducts.filter((p) => p.photo).length}`]]);
+    if (mg && mg.mode === 'pick') mgFilterDefs.push(['ticked', `Ticked ${mgTicked.size}`]);
+    const mgShown = mgProducts.filter((p) => {
+      const f = mg ? mg.filter : 'all';
+      if (f === 'live' && !p.live) return false;
+      if (f === 'photo' && !p.photo) return false;
+      if (f === 'ticked' && !mgTicked.has(p.id)) return false;
+      if (['diamond', 'jewelry', 'gemstone'].includes(f) && p.type !== f) return false;
+      return !mgQ || [p.sku, specOf(p), p.category].some((v) => String(v || '').toLowerCase().includes(mgQ));
+    });
+    const mgCount = mg ? (mg.mode === 'all' ? mgProducts.length : mgTicked.size) : 0;
+    // What the target counts today, minus this value's stones if they are
+    // already merged into it (editing), so the preview doesn't double count.
+    const mgTargetNow = mgTarget ? (mgTarget.productCount || 0) + (mgTarget.mergedCount || 0)
+      - ((mgTarget.merged || []).find((x) => mg && x.alias === mg.name) || { productCount: 0 }).productCount : 0;
+    const idsReady = this.state.merges.productIds;
+    const unlistedTotal = unl.reduce((n, u) => n + u.productCount, 0);
+
+    // Edit Shape — homepage preview
+    const er = this.state.editRow;
+    const hp = this.state.hp;
+    const d = hp.data;
+    const isShapeEdit = !!(er && er.attributeType === 'shape');
+    const products = d ? d.products : [];
+    const chosen = hp.sku ? products.find((p) => p.sku === hp.sku) : null;
+    const auto = d && d.autoSku ? products.find((p) => p.sku === d.autoSku) : null;
+    const usePick = hp.mode === 'pick' && chosen;
+    const showStone = usePick ? chosen : (hp.mode === 'auto' ? auto : null);
+    const chosenPhoto = usePick ? (chosen.photos.find((ph) => ph.id === hp.mediaId) || chosen.photos[0]) : (showStone && showStone.photos[0]);
+    const pickVisible = usePick && chosen.live && !chosen.exclusive && chosen.photos.length;
+    const previewName = (this.state.form.name || '').trim() || (er ? er.name : '');
+    const liveCount = d ? d.liveCount : 0;
+    const q = (hp.search || '').trim().toLowerCase();
+    // Best candidates first: this shape, then visible stones with photos.
+    const rank = (p) => (p.shape === (er && er.name) ? 0 : 4) + (p.photos.length ? 0 : 2) + (p.live && !p.exclusive ? 0 : 1);
+    const candidates = products.filter((p) => !q || [p.sku, p.weightCarat, p.color, p.clarity, p.shape].some((v) => String(v || '').toLowerCase().includes(q)))
+      .map((p, i) => ({ p, i })).sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i).map((x) => x.p);
+    const priceOf = (n) => (n == null ? '' : '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 }));
+    const hpCandidates = candidates.slice(0, 120).map((p) => ({
+      sku: p.sku, img: p.photos[0] ? p.photos[0].url : '', hasImg: !!p.photos[0],
+      sub: [p.weightCarat ? `${p.weightCarat}ct` : '', p.color, hp.all && p.shape !== (er && er.name) ? p.shape : '', priceOf(p.totalPrice)].filter(Boolean).join(' · '),
+      title: `${p.sku}${p.photos.length ? '' : ' — no photo'}`,
+      flag: !p.live ? 'Hidden' : p.exclusive ? 'Members' : !p.photos.length ? 'No photo' : '',
+      on: hp.sku === p.sku, onClass: (hp.sku === p.sku ? 'on' : '') + (!p.photos.length || !p.live ? ' dim' : ''),
+      select: () => this.setHp({ sku: p.sku, mediaId: p.photos[0] ? p.photos[0].id : null }),
+    }));
+    let pickWarn = '';
+    if (usePick && !chosen.photos.length) pickWarn = 'This stone has no photo yet — the homepage will use the automatic choice (or the drawn outline) until it gets one.';
+    else if (usePick && !chosen.live) pickWarn = 'This stone is hidden or a draft, so visitors will see the automatic choice instead until it is active and visible.';
+    else if (usePick && chosen.exclusive) pickWarn = 'This is a members-only stone: Exclusive members see it here, everyone else sees the automatic choice.';
+    const icon = this.shapeIcons ? this.shapeIcons.shapeIconDataUri(previewName) : '';
+    const previewImg = (usePick ? (pickVisible ? chosenPhoto && chosenPhoto.url : (auto && auto.photos[0] && auto.photos[0].url)) : (chosenPhoto && chosenPhoto.url)) || icon;
+    const renamed = !!(er && (this.state.form.name || '').trim() && (this.state.form.name || '').trim() !== er.name);
 
     let reorderHint = '';
     if (!canReorder && this.state.search.trim()) reorderHint = 'Clear the search box to drag-reorder.';
@@ -339,6 +894,87 @@ class Component extends DCLogic {
 
       addLabel: typeLabel, addButtonLabel: `+ Add ${typeLabel}`,
       openAdd: () => this.openAdd(),
+
+      flash: this.state.flash,
+      typeWord: typeLabel.toLowerCase(),
+      mergeOpen: !!mg, closeMerge: () => this.setState({ merge: null }),
+      mergeTitle: mg ? (mg.editId ? `Merged: “${mg.name}”` : `Merge “${mg.name}”`) : '',
+      mergeExplain: mg ? `The stones you choose are shown under the ${typeLabel.toLowerCase()} you pick — in the storefront filters${activeType === 'shape' ? ', the homepage shape tile and its count' : ''} — while each one keeps “${mg.name}” on its own page and in your data. You can change or un-merge it at any time.` : '',
+      mgIsEdit: !!(mg && mg.editId),
+      mgUnmerge: () => { const row = rows.find((r) => r.id === this.state.mergeTarget); const mm = row && (row.merged || []).find((x) => x.alias === mg.name); if (row && mm) { this.setState({ merge: null }); this.unmerge(row, mm); } },
+      mgIsAll: !!mg && mg.mode === 'all', mgIsPick: !!mg && mg.mode === 'pick',
+      mgAllLabel: `All ${mgProducts.length} stone${mgProducts.length === 1 ? '' : 's'} with “${mg ? mg.name : ''}”`,
+      mgSetAll: () => this.setMerge({ mode: 'all' }),
+      mgSetPick: () => this.setMerge({ mode: 'pick', ticked: mg.mode === 'all' ? new Set(mgProducts.map((p) => p.id)) : mg.ticked }),
+      mgNeedsIdsSetup: !!mg && mgReady && !idsReady && mg.mode === 'pick',
+      mgIdsSql: this.state.merges.productIdsSql,
+      copyIdsLabel: this.state.idsCopied ? 'Copied ✓' : 'Copy SQL',
+      copyIdsSql: async () => { try { await navigator.clipboard.writeText(this.state.merges.productIdsSql); this.setState({ idsCopied: true }); setTimeout(() => this.setState({ idsCopied: false }), 2500); } catch {} },
+      mgSearch: mg ? mg.search : '', mgSetSearch: (e) => this.setMerge({ search: e.target.value }),
+      mgFilters: mgFilterDefs.map(([k, label]) => ({ label, activeClass: mg && mg.filter === k ? 'active' : '', select: () => this.setMerge({ filter: k }) })),
+      mgTickedCount: mgCount, mgTotal: mgProducts.length, mgTickedWord: mg && mg.mode === 'all' ? 'stones will be merged' : 'stones ticked',
+      mgTickShown: () => { const t = new Set(mg.ticked); mgShown.forEach((p) => t.add(p.id)); this.setMerge({ ticked: t }); },
+      mgUntickShown: () => { const t = new Set(mg.ticked); mgShown.forEach((p) => t.delete(p.id)); this.setMerge({ ticked: t }); },
+      mgLoading: !!mg && mg.loading, mgLoadError: mg ? mg.loadError : '',
+      mgStones: mgShown.slice(0, 400).map((p) => {
+        const on = mgTicked.has(p.id);
+        return {
+          sku: p.sku, typeLabel: TYPE_ONE[p.type] || p.type, spec: specOf(p) || '—', price: money0(p.totalPrice), photo: p.photo,
+          status: p.exclusive ? 'Members' : p.live ? 'On site' : p.status !== 'active' ? 'Hidden' : 'Draft',
+          statusClass: p.exclusive ? 'st-mem' : p.live ? 'st-live' : 'st-off',
+          checked: on, rowClass: on ? 'on' : '', aria: `${on ? 'Untick' : 'Tick'} ${p.sku}`,
+          toggle: () => this.toggleStone(p.id),
+          href: `${DETAIL[p.type] || 'Home.dc.html'}?sku=${encodeURIComponent(p.sku)}`,
+          stopClick: (e) => e.stopPropagation(),
+        };
+      }),
+      mgNoStones: !!mg && !mg.loading && mgShown.length === 0,
+      mgNoStonesText: mgProducts.length ? 'No stones match.' : 'No products carry this value any more.',
+      mergeNeedsSetup: !!mg && !mgReady, mergeSql: this.state.merges.migrationSql,
+      copyMergeLabel: this.state.mergeCopied ? 'Copied ✓' : 'Copy SQL',
+      copyMergeSql: async () => { try { await navigator.clipboard.writeText(this.state.merges.migrationSql); this.setState({ mergeCopied: true }); setTimeout(() => this.setState({ mergeCopied: false }), 2500); } catch {} },
+      recheckMerges: () => this.recheckMerges(),
+      mergeTargets: mgRows.map((r) => ({
+        name: r.name, checked: this.state.mergeTarget === r.id, suggested: !!mg && r.id === mg.suggestedId, disabled: !r.enabled,
+        select: () => this.setState({ mergeTarget: r.id, mergeError: '' }),
+      })),
+      mergeResult: mg && mgTarget && !mg.loading ? `${mgTarget.name} will then show ${mgTargetNow + mgCount} products (${mgTargetNow} + ${mgCount} “${mg.name}”).` : '',
+      mergeError: this.state.mergeError,
+      mergeDisabled: !mg || mg.loading || !mgTarget || !mgReady || (mg.mode === 'pick' && (!idsReady || !mgTicked.size)) || this.state.mergeBusy,
+      mergeCta: this.state.mergeBusy ? 'Saving…' : !mgTarget ? 'Choose where to show it'
+        : mg && mg.editId ? 'Save changes' : `Merge ${mgCount} into ${mgTarget.name}`,
+      saveMerge: () => this.saveMerge(),
+      hasUnlisted: unlistedRows.length > 0, unlistedRows,
+      unlistedTitle: `${unlistedRows.length} ${typeLabel.toLowerCase()} value${unlistedRows.length === 1 ? '' : 's'} used by products but missing from this list`,
+      unlistedText: `${unlistedTotal} product${unlistedTotal === 1 ? '' : 's'} carry these values, but because they aren't on the list they can't be picked in the storefront filters${activeType === 'shape' ? ' or the homepage shape slider' : ''}. Add the ones you want customers to browse by (spelling variations are best fixed on the products instead).`,
+
+      dialogClass: isShapeEdit ? 'wide' : '',
+      showRename: renamed && er.productCount > 0,
+      renameLabel: er ? `Also rename it on the ${er.productCount} product${er.productCount === 1 ? '' : 's'} that use “${er.name}”` : '',
+      renameHint: er ? `Recommended. Unticked, those products keep “${er.name}” and drop out of this ${typeLabel.toLowerCase()}'s filter${er.attributeType === 'shape' ? ' and homepage tile' : ''}.` : '',
+      toggleRename: () => this.setState({ form: { ...this.state.form, renameProducts: !this.state.form.renameProducts } }),
+      isShapeEdit,
+      hpLoading: isShapeEdit && hp.loading, hpError: isShapeEdit ? hp.error : '', hpReady: isShapeEdit && !!d,
+      toggleHpShown: () => this.setHp({ hidden: !hp.hidden }),
+      hpSwitchBg: hp.hidden ? 'var(--color-divider)' : 'var(--color-accent)', hpSwitchKnob: hp.hidden ? '2px' : '21px', hpShownPressed: hp.hidden ? 'false' : 'true',
+      hpPrevClass: hp.hidden || (er && !er.enabled) ? 'off' : '',
+      hpPrevImg: previewImg, hpPrevName: previewName,
+      hpPrevCount: liveCount ? `${liveCount} available` : 'On request', hpPrevCountClass: liveCount ? '' : 'req',
+      hpPrevNote: er && !er.enabled ? 'This shape is disabled, so it isn\'t shown anywhere.' : hp.hidden ? 'Hidden from the homepage (still in the Diamonds filter).' : !previewImg || previewImg === icon ? 'No photographed stone yet — the homepage draws the shape.' : usePick ? (pickVisible ? 'Your chosen stone.' : 'Visitors see the automatic choice until your stone can be shown (see below).') : 'Chosen automatically.',
+      hpIsAuto: hp.mode === 'auto', hpIsPick: hp.mode === 'pick',
+      hpSetAuto: () => this.setHp({ mode: 'auto' }), hpSetPick: () => this.setHp({ mode: 'pick' }),
+      hpAutoText: auto ? `Newest in-stock diamond with a photo — currently ${auto.sku}.` : 'No in-stock diamond of this shape has a photo yet, so the homepage draws the shape.',
+      hpSearch: hp.search, hpSetSearch: (e) => this.setHp({ search: e.target.value }),
+      hpAll: hp.all, hpAllLabel: `Show all diamonds, not only ${er ? er.name : ''}`,
+      hpToggleAll: () => er && this.loadPreviewOptions(er.id, !hp.all),
+      hpCandidates, hpNoCandidates: !!d && hpCandidates.length === 0,
+      hpNoCandidatesText: products.length ? 'No stones match that search.' : `No diamonds use this shape yet — tick “Show all diamonds” to pick any stone.`,
+      hpHasPhotos: !!(usePick && chosen.photos.length > 1),
+      hpPhotos: usePick ? chosen.photos.map((ph, i) => ({
+        url: ph.url, label: `Photo ${i + 1}`, onClass: (chosenPhoto && chosenPhoto.id === ph.id) ? 'on' : '',
+        select: () => this.setHp({ mediaId: ph.id }),
+      })) : [],
+      hpPickWarn: pickWarn,
 
       dialogOpen: this.state.dialogOpen,
       dialogTitle: (this.state.editingId ? 'Edit ' : 'Add ') + typeLabel,

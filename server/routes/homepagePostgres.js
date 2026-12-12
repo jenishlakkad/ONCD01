@@ -5,7 +5,8 @@ const { asyncRoute, ApiError } = require('../middleware/errorHandler');
 const { toPublicMediaUrl } = require('../lib/mediaUrl');
 const { PUBLIC_FROM, publicWhere, loadPriceContext, serializePublicRows } = require('../lib/publicProducts');
 const { isMemberId, sessionCustomerId, onlyExclusiveSql, collectionLabels } = require('../lib/exclusive');
-const { getMergedSections, isExpired } = require('../lib/homepageSections');
+const { loadAliases } = require('../lib/attributeAliases');
+const { getMergedSections, isExpired, stripHidden } = require('../lib/homepageSections');
 
 const router = express.Router();
 
@@ -65,7 +66,8 @@ router.get('/', asyncRoute(async (req, res) => {
     loadTypeVisibility(),
     isMemberId(sessionCustomerId(req)),
   ]);
-  const allSections = member ? mergedSections : mergedSections.filter((s) => s.key !== MEMBER_SECTION);
+  // Hidden settings (e.g. which stone previews each shape) stay server-side.
+  const allSections = (member ? mergedSections : mergedSections.filter((s) => s.key !== MEMBER_SECTION)).map(stripHidden);
   // Nothing on the homepage may lead into a catalog switched off in
   // Admin > Product Types: slides, blocks, collection cards and section
   // buttons pointing at one are dropped, and sections that only ever show
@@ -180,15 +182,48 @@ router.get('/feed', asyncRoute(async (req, res) => {
       ${PUBLIC_FROM} WHERE ${PUBLIC_WHERE} AND p.type = 'gemstone'
       ORDER BY list_pos LIMIT ${P(s.rows * MAX_COLUMNS)})`);
   }
-  // One representative in-stock diamond (with a photo) per shape on the
-  // admin-managed shape list — the same list the Diamonds filter uses, so
-  // every tile's ?shape= link lands on a value that filter actually matches.
-  // list_pos carries the shape's own sort order.
-  if (on('shapePicker')) {
-    parts.push(`(SELECT DISTINCT ON (p.shape) p.*, 'shapes'::text AS list_name, a.sort_order::int AS list_pos
-      ${PUBLIC_FROM} JOIN product_attributes a ON a.attribute_type = 'shape' AND a.enabled = TRUE AND a.name = p.shape
+  // Shop by Shape: EVERY enabled shape on the admin-managed list (the same
+  // list the Diamonds filter uses, so each tile's ?shape= link lands on a
+  // value that filter matches), in its admin order. Each tile shows the
+  // stone the admin picked for it (Attributes > Shapes > Edit) when this
+  // visitor may see it, otherwise the newest in-stock diamond of that shape
+  // with a photo; the storefront draws the shape itself when there's none.
+  let shapeAttrsP = Promise.resolve([]);
+  let pickMediaP = Promise.resolve([]);
+  const shapeCfg = on('shapePicker') ? cfg.shapePicker.settings : null;
+  const shapeTileCfg = (shapeCfg && shapeCfg.tiles) || {};
+  // Values merged into a shape (lib/attributeAliases.js) count as that shape.
+  const shapeAliases = shapeCfg ? (await loadAliases()).filter((a) => a.type === 'shape') : [];
+  if (shapeCfg) {
+    shapeAttrsP = db.all(
+      `SELECT id, name FROM product_attributes WHERE attribute_type = 'shape' AND enabled = TRUE ORDER BY sort_order, name`
+    );
+    // One stone per shape entry (list_pos = the entry's id): the newest with
+    // a photo, preferring stones that carry the entry's own name over merged
+    // ones.
+    // (A merge of only some stones lists their ids; NULL = all.)
+    const aliasRowsSql = shapeAliases.map((al) => `SELECT ${Number(al.attributeId)}::bigint, ${P(al.alias)}::text, ${al.productIds ? `${P(al.productIds.map(String))}::bigint[]` : 'NULL::bigint[]'}`);
+    const match = aliasRowsSql.length
+      ? `(SELECT a.id, a.name AS canon, a.name AS val, NULL::bigint[] AS ids FROM product_attributes a WHERE a.attribute_type = 'shape' AND a.enabled = TRUE
+          UNION ALL SELECT a.id, a.name, x.val, x.ids FROM (${aliasRowsSql.join(' UNION ALL ')}) AS x(aid, val, ids)
+          JOIN product_attributes a ON a.id = x.aid AND a.enabled = TRUE)`
+      : `(SELECT a.id, a.name AS canon, a.name AS val, NULL::bigint[] AS ids FROM product_attributes a WHERE a.attribute_type = 'shape' AND a.enabled = TRUE)`;
+    parts.push(`(SELECT DISTINCT ON (sm.id) p.*, 'shapes'::text AS list_name, sm.id::int AS list_pos
+      ${PUBLIC_FROM} JOIN ${match} sm ON sm.val = p.shape AND (sm.ids IS NULL OR p.id = ANY(sm.ids))
       WHERE ${PUBLIC_WHERE} AND p.type = 'diamond' AND ${HAS_MEDIA}
-      ORDER BY p.shape, p.created_at DESC, p.id DESC)`);
+      ORDER BY sm.id, (p.shape = sm.canon) DESC, p.created_at DESC, p.id DESC)`);
+    const picked = Object.values(shapeTileCfg).filter((t) => t.sku && !t.hidden);
+    if (picked.length) {
+      parts.push(`(SELECT p.*, 'shapepick'::text AS list_name, 0 AS list_pos
+        ${PUBLIC_FROM} WHERE ${PUBLIC_WHERE} AND p.sku = ANY(${P([...new Set(picked.map((t) => t.sku))])}))`);
+      const mediaIds = picked.map((t) => t.mediaId).filter(Boolean).map(String);
+      if (mediaIds.length) {
+        pickMediaP = db.all(
+          `SELECT id, product_id, kind, url, sort_order AS "sortOrder", crop FROM product_media WHERE id = ANY($1::bigint[]) AND kind = 'image'`,
+          [mediaIds]
+        );
+      }
+    }
   }
   // Members only: the newest Exclusive Collection pieces (the condition is
   // empty for everyone else, and the key is left out of their answer).
@@ -206,17 +241,23 @@ router.get('/feed', asyncRoute(async (req, res) => {
     ? db.all(`${ctes.length ? 'WITH ' + ctes.join(', ') + ' ' : ''}${parts.join(' UNION ALL ')}`, params)
     : Promise.resolve([]);
 
-  const [countRows, listRows, priceContext, memberCounts] = await Promise.all([countsP, listsP, priceContextP, memberCountsP]);
+  // Picked-stone merges are counted per stone (visible to this visitor).
+  const pickedAliasIds = shapeAliases.filter((a) => a.productIds).flatMap((a) => a.productIds);
+  const pickedVisibleP = pickedAliasIds.length
+    ? db.all(`SELECT p.id, p.shape ${PUBLIC_FROM} WHERE ${PUBLIC_WHERE} AND p.type = 'diamond' AND p.id = ANY($1::bigint[])`, [pickedAliasIds.map(String)])
+    : Promise.resolve([]);
+  const [countRows, listRows, priceContext, memberCounts, shapeAttrs, pickMedia, pickedVisible] = await Promise.all([countsP, listsP, priceContextP, memberCountsP, shapeAttrsP, pickMediaP, pickedVisibleP]);
   const list = (name) => listRows.filter((r) => r.list_name === name);
   const byPos = (a, b) => a.list_pos - b.list_pos;
   const featuredRows = list('featured').sort(byPos);
   const arrivalRows = list('arrivals').sort((a, b) => (new Date(b.created_at) - new Date(a.created_at)) || (Number(b.id) - Number(a.id)));
   const requestedRows = list('requested').sort(byPos);
   const gemRows = list('gems').sort(byPos);
-  const shapeReps = list('shapes').sort((a, b) => byPos(a, b) || a.shape.localeCompare(b.shape));
+  const shapeReps = list('shapes');
   const exclusiveRows = list('exclusive').sort(byPos);
+  const shapePicks = list('shapepick');
 
-  const products = await serializeAll(req, [featuredRows, arrivalRows, requestedRows, gemRows, shapeReps, exclusiveRows], priceContext);
+  const products = await serializeAll(req, [featuredRows, arrivalRows, requestedRows, gemRows, shapeReps, exclusiveRows, shapePicks], priceContext);
 
   const byType = { diamond: 0, jewelry: 0, gemstone: 0 };
   const diamondShapeCount = new Map();
@@ -231,7 +272,27 @@ router.get('/feed', asyncRoute(async (req, res) => {
   const newArrivals = { all: arrivalRows.slice(0, arrivalsPerType).map((r) => r.sku) };
   for (const t of PRODUCT_TYPES) newArrivals[t] = arrivalRows.filter((r) => r.type === t).map((r) => r.sku);
 
-  const shapeTiles = shapeReps.map((r) => ({ name: r.shape, count: diamondShapeCount.get(r.shape) || 0, sku: r.sku }));
+  const repByShape = new Map(shapeReps.map((r) => [r.list_pos, r])); // by shape entry id
+  const pickBySku = new Map(shapePicks.map((r) => [r.sku, r]));
+  const mediaById = new Map(pickMedia.map((m) => [Number(m.id), m]));
+  const hideEmpty = !!shapeCfg && shapeCfg.emptyShapes === 'hide';
+  const shapeTiles = shapeAttrs.map((a) => {
+    const t = shapeTileCfg[String(a.id)] || {};
+    if (t.hidden) return null;
+    const count = (diamondShapeCount.get(a.name) || 0)
+      + shapeAliases.filter((al) => al.attributeId === Number(a.id)).reduce((n, al) => n + (al.productIds
+        ? pickedVisible.filter((p) => p.shape === al.alias && al.productIds.includes(Number(p.id))).length
+        : (diamondShapeCount.get(al.alias) || 0)), 0);
+    if (!count && hideEmpty) return null;
+    const picked = t.sku ? pickBySku.get(t.sku) : null;
+    const rep = picked || repByShape.get(Number(a.id)) || null;
+    // The admin's chosen photo of the chosen stone, when it still belongs to it.
+    const m = picked && t.mediaId ? mediaById.get(t.mediaId) : null;
+    const media = m && Number(m.product_id) === Number(picked.id)
+      ? [{ id: Number(m.id), kind: 'image', url: toPublicMediaUrl(m.url), sortOrder: m.sortOrder, crop: m.crop ? JSON.parse(m.crop) : null }]
+      : null;
+    return { name: a.name, count, sku: rep ? rep.sku : null, ...(media ? { media } : {}) };
+  }).filter(Boolean);
 
   // Only a member's answer has this key at all.
   let exclusive;

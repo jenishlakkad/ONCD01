@@ -227,7 +227,13 @@ function footerTaglineFor(d, j, g) {
   return `${list.charAt(0).toUpperCase()}${list.slice(1)} for trade and private collectors.`;
 }
 class Component extends DCLogic {
-  get emptyForm() { return { fullName: '', email: '', phone: '', subject: '', message: '' }; }
+  // ?subject= pre-fills the subject (e.g. a homepage shape tile marked
+  // "On request" opens this form already about that shape).
+  get emptyForm() {
+    let subject = '';
+    try { subject = (new URLSearchParams(window.location.search).get('subject') || '').slice(0, 120); } catch {}
+    return { fullName: '', email: '', phone: '', subject, message: '' };
+  }
 
   state = {
     submitted: false, ...readTypeVisibility(),

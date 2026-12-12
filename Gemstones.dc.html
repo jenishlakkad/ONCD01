@@ -442,6 +442,17 @@ a:hover{color:var(--color-accent-700)}
 
 </x-dc>
 <script type="text/x-dc" data-dc-script>
+// A filter choice (a list entry from Admin > Attributes) matches its own
+// value and every product value merged into it (e.g. "Cushion" also finds
+// "Cushion Modified Brilliant"). The product itself keeps its own value.
+function attrIs(attrs, selected, value, productId) {
+  if (value === selected) return true;
+  const a = (attrs || []).find((x) => x.name === selected);
+  if (!a) return false;
+  if (productId != null && a.aliasIds && a.aliasIds.includes(Number(productId))) return true;
+  const v = String(value || '').toLowerCase();
+  return !!(a.aliases && v && a.aliases.some((x) => x.toLowerCase() === v));
+}
 // Extra signed-in nav entry the server sends for some accounts (none for
 // most). Painted from the last-seen copy until the live session answers.
 function memberNavVals(customer) {
@@ -634,9 +645,9 @@ class Component extends DCLogic {
       if (this.state.filter === 'nat' && p.origin !== 'Natural') return false;
       if (this.state.filter === 'lab' && p.origin !== 'Lab Created') return false;
       if (this.state.stoneType !== 'Any' && p.stoneName !== this.state.stoneType) return false;
-      if (this.state.gemColor !== 'Any' && p.color !== this.state.gemColor) return false;
-      if (this.state.gemShape !== 'Any' && p.shape !== this.state.gemShape) return false;
-      if (this.state.gemCert !== 'Any' && p.certificateAuthority !== this.state.gemCert) return false;
+      if (this.state.gemColor !== 'Any' && !attrIs(this.state.colorAttrs, this.state.gemColor, p.color, p.id)) return false;
+      if (this.state.gemShape !== 'Any' && !attrIs(this.state.shapeAttrs, this.state.gemShape, p.shape, p.id)) return false;
+      if (this.state.gemCert !== 'Any' && !attrIs(this.state.certAttrs, this.state.gemCert, p.certificateAuthority, p.id)) return false;
       if (this.filters && !this.filters.searchMatch(p, this.state.search, [
         (x) => x.sku, (x) => x.stoneName, (x) => x.color, (x) => x.shape, (x) => x.origin,
       ])) return false;

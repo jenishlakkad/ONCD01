@@ -1,6 +1,7 @@
 const express = require('express');
 const db = require('../db/postgres');
 const { asyncRoute, ApiError } = require('../middleware/errorHandler');
+const { aliasesByAttribute } = require('../lib/attributeAliases');
 
 // PostgreSQL counterpart to server/routes/attributes.js (SQLite). Parallel/
 // isolated file only — NOT mounted in app.js. Read-only, no writes.
@@ -24,7 +25,16 @@ router.get('/', asyncRoute(async (req, res) => {
       );
   // product_attributes.id is BIGINT -> pg returns it as a string; Number(...)
   // keeps the response shape identical to the SQLite version.
-  res.json({ data: rows.map((r) => ({ ...r, id: Number(r.id) })) });
+  // Merged into this entry (lib/attributeAliases.js), which the storefront
+  // filters match as this entry: `aliases` = whole values, `aliasIds` =
+  // individually picked products.
+  const aliases = await aliasesByAttribute();
+  res.json({
+    data: rows.map((r) => {
+      const a = aliases.get(Number(r.id)) || { values: [], ids: [] };
+      return { ...r, id: Number(r.id), aliases: a.values, aliasIds: a.ids };
+    }),
+  });
 }));
 
 module.exports = router;

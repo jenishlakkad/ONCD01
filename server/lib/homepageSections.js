@@ -119,13 +119,22 @@ const SECTIONS = [
   },
   {
     key: 'shapePicker', label: 'Shop by Shape', defaultEnabled: true,
-    description: 'Round photo tiles for each diamond shape in stock — each opens the Diamonds page already filtered to that shape.',
+    description: 'Round tiles for every enabled shape in Attributes > Shapes, in that order — each opens the Diamonds page filtered to that shape. Choose each shape\'s preview stone (or hide a shape here) with Edit in Attributes > Shapes. More shapes than fit on screen become a swipeable slider.',
     text: {
       kicker: { label: 'Small heading', default: 'Start Your Search', maxLength: 60 },
       title: { label: 'Heading', default: 'Shop Diamonds by Shape', maxLength: 90 },
     },
     settings: [
       { name: 'showCounts', type: 'toggle', label: 'Show stock count under each shape', default: true },
+      {
+        name: 'emptyShapes', type: 'select', label: 'Shapes with no diamonds in stock', default: 'show',
+        options: [{ value: 'show', label: 'Show them, marked "On request"' }, { value: 'hide', label: 'Hide them' }],
+      },
+      { name: 'autoplay', type: 'toggle', label: 'Slide on its own when there are more shapes than fit on screen', default: true },
+      // Per-shape preview stone / photo / hidden flag, keyed by attribute id.
+      // Edited in Admin > Attributes (not in the section form), and never
+      // sent to the storefront as-is (see stripHidden()).
+      { name: 'tiles', type: 'tileMap', hidden: true, default: {} },
     ],
   },
   {
@@ -301,7 +310,11 @@ const TEXT_FIELDS = [
 
 function settingDefaults(def) {
   const out = {};
-  for (const s of def.settings) out[s.name] = Array.isArray(s.default) ? s.default.map((it) => ({ ...it })) : s.default;
+  for (const s of def.settings) {
+    if (Array.isArray(s.default)) out[s.name] = s.default.map((it) => ({ ...it }));
+    else if (s.default && typeof s.default === 'object') out[s.name] = { ...s.default };
+    else out[s.name] = s.default;
+  }
   return out;
 }
 
@@ -321,12 +334,16 @@ function cleanString(value, maxLength) {
 // section's descriptors. Unknown keys are dropped; out-of-range or invalid
 // values fall back to the default rather than erroring, so a stale admin
 // tab can never write something the storefront can't render.
-function sanitizeSettings(def, input) {
+// Hidden settings (managed by another admin screen) are only read back
+// from the database (includeHidden); a section-form save never writes them.
+function sanitizeSettings(def, input, { includeHidden = false } = {}) {
   const src = input && typeof input === 'object' ? input : {};
   const out = {};
   for (const s of def.settings) {
     const raw = src[s.name];
     if (raw === undefined) continue;
+    if (s.hidden && !includeHidden) continue;
+    if (s.type === 'tileMap') { out[s.name] = sanitizeTileMap(raw); continue; }
     if (s.type === 'toggle') out[s.name] = raw === true || raw === 'true' || raw === 1;
     else if (s.type === 'number') {
       const n = Math.round(Number(raw));
@@ -354,6 +371,31 @@ function sanitizeSettings(def, input) {
     }
   }
   return out;
+}
+
+// { "<attribute id>": { sku, mediaId, hidden } } — anything else is dropped.
+function sanitizeTileMap(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  for (const [key, v] of Object.entries(raw).slice(0, 500)) {
+    if (!/^\d+$/.test(key) || !v || typeof v !== 'object') continue;
+    const sku = cleanString(v.sku, 80);
+    const mediaId = Number.isSafeInteger(Number(v.mediaId)) && Number(v.mediaId) > 0 ? Number(v.mediaId) : null;
+    const hidden = v.hidden === true;
+    if (!sku && !hidden) continue;
+    out[key] = { sku, mediaId: sku ? mediaId : null, hidden };
+  }
+  return out;
+}
+
+// A merged section without its hidden settings — for the storefront and the
+// section editor.
+function stripHidden(section) {
+  const def = SECTION_BY_KEY.get(section.key);
+  if (!def || !def.settings.some((x) => x.hidden)) return section;
+  const settings = { ...section.settings };
+  for (const x of def.settings) if (x.hidden) delete settings[x.name];
+  return { ...section, settings };
 }
 
 function sanitizeText(def, input) {
@@ -413,7 +455,7 @@ function flowOrder(rows) {
 }
 
 function mergeSection(def, row) {
-  const settings = { ...settingDefaults(def), ...sanitizeSettings(def, row && row.settings) };
+  const settings = { ...settingDefaults(def), ...sanitizeSettings(def, row && row.settings, { includeHidden: true }) };
   const merged = {
     key: def.key,
     enabled: def.togglable === false ? true : (row ? !!row.enabled : def.defaultEnabled),
@@ -440,7 +482,7 @@ async function getMergedSections(options) {
 // field descriptors the editor form is built from.
 function describeForAdmin(def, merged) {
   return {
-    ...merged,
+    ...stripHidden(merged),
     label: def.label,
     description: def.description,
     audience: def.audience || '',
@@ -450,7 +492,7 @@ function describeForAdmin(def, merged) {
     textFields: TEXT_FIELDS.filter(([field]) => def.text[field]).map(([field]) => ({
       name: field, label: def.text[field].label, default: def.text[field].default, maxLength: def.text[field].maxLength,
     })),
-    settingsFields: def.settings,
+    settingsFields: def.settings.filter((x) => !x.hidden),
   };
 }
 
@@ -468,5 +510,6 @@ module.exports = {
   mergeSection,
   getMergedSections,
   describeForAdmin,
+  stripHidden,
   isExpired,
 };
