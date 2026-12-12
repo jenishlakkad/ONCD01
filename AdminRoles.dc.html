@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#201d18">
 <script src="./utils/diamondLoader.js"></script>
+<script src="./utils/adminShell.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -24,36 +25,67 @@ a:hover{color:var(--color-accent-700)}
 .side-item.active{background:var(--color-accent-900);color:var(--color-accent-300);}
 .adm-th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb, var(--color-text) 55%, transparent);padding:10px 14px;border-bottom:1px solid var(--color-divider);}
 .adm-td{padding:12px 14px;border-bottom:1px solid var(--color-divider);font-size:13.5px;}
+.role-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:0 0 26px;}
+.role-card{border:1px solid var(--color-divider);border-radius:14px;padding:14px 16px;background:var(--color-bg);}
+.role-card.me{border-color:var(--color-accent);box-shadow:0 0 0 3px color-mix(in srgb, var(--color-accent) 15%, transparent);}
+.role-card h5{margin:0;font-size:15px;display:flex;align-items:center;gap:8px;}
+.role-card .you{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--color-accent);color:#fff;border-radius:999px;padding:2px 7px;}
+.role-card p{font-size:12.5px;opacity:.7;margin:4px 0 10px;}
+.who{display:flex;flex-wrap:wrap;gap:6px;}
+.who span{font-size:12px;border:1px solid var(--color-divider);border-radius:999px;padding:3px 9px;}
+.who span.off{opacity:.5;text-decoration:line-through;}
+.who em{font-size:12px;opacity:.55;}
+.mx th,.mx td{text-align:center;}
+.mx th:first-child,.mx td:first-child{text-align:left;}
+.acc{display:inline-block;font-size:11.5px;font-weight:600;border-radius:999px;padding:3px 10px;}
+.acc.manage{background:#e3f1e6;color:#25653a;}
+.acc.view{background:#eef0f7;color:#3c4a7a;}
+.acc.none{color:var(--color-text);opacity:.35;font-weight:400;}
+.mx td small{display:block;font-size:11px;opacity:.55;font-weight:400;margin-top:2px;}
+.note{font-size:12.5px;opacity:.75;max-width:760px;line-height:1.55;margin-top:16px;}
 </style>
 </helmet>
 
 <div class="adm-shell" style="background:var(--color-bg);color:var(--color-text);">
   <aside style="background:var(--color-neutral-900);color:var(--color-neutral-300);padding:24px 16px;display:flex;flex-direction:column;gap:4px;">
     <div style="font-family:var(--font-heading);font-weight:600;font-size:17px;color:#f8f4f4;letter-spacing:.08em;padding:0 8px 20px;"><a href="AdminDashboard.dc.html" class="brand-link" aria-label="Admin dashboard">ONCD ADMIN</a></div>
-    <a href="AdminDashboard.dc.html" class="side-item">Dashboard</a>
-    <a href="AdminUsers.dc.html" class="side-item">User Approval</a>
-    <a href="AdminContact.dc.html" class="side-item">Contact Messages
-      <sc-if value="{{ hasNewContact }}" hint-placeholder-val="{{ false }}">
-        <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newContactCount }}</span>
-      </sc-if>
-    </a>
-    <a href="AdminInquiries.dc.html" class="side-item">Inquiries
-      <sc-if value="{{ hasNewInquiry }}" hint-placeholder-val="{{ false }}">
-        <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newInquiryCount }}</span>
-      </sc-if>
-    </a>
-    <a href="AdminProducts.dc.html" class="side-item">Products</a>
-    <a href="AdminSales.dc.html" class="side-item">Sales &amp; Discounts</a>
-    <a href="AdminExclusive.dc.html" class="side-item">Exclusive Collection</a>
-    <a href="AdminCategories.dc.html" class="side-item">Categories</a>
-    <a href="AdminAttributes.dc.html" class="side-item">Attributes</a>
-    <a href="AdminProductTypes.dc.html" class="side-item">Product Types</a>
-    <a href="AdminHomepage.dc.html" class="side-item">Homepage</a>
-    <a href="AdminAbout.dc.html" class="side-item">About Page</a>
-    <a href="AdminSeo.dc.html" class="side-item">SEO</a>
-    <a href="AdminRoles.dc.html" class="side-item active">Roles</a>
-    <a href="AdminAudit.dc.html" class="side-item">Audit Reports</a>
-    <a href="AdminSettings.dc.html" class="side-item">Settings</a>
+    <button type="button" class="adm-menu-btn" aria-expanded="false" aria-label="Open the admin menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu<span class="cur"></span></button>
+    <a href="AdminDashboard.dc.html" class="side-item" data-perm="dashboard">Dashboard</a>
+    <div class="side-sec" data-sec="customers">
+      <div class="side-h">Customers</div>
+      <a href="AdminInquiries.dc.html" class="side-item" data-perm="contact">Inquiries
+        <sc-if value="{{ hasNewInquiry }}" hint-placeholder-val="{{ false }}">
+          <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newInquiryCount }}</span>
+        </sc-if>
+      </a>
+      <a href="AdminContact.dc.html" class="side-item" data-perm="contact">Contact Messages
+        <sc-if value="{{ hasNewContact }}" hint-placeholder-val="{{ false }}">
+          <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newContactCount }}</span>
+        </sc-if>
+      </a>
+      <a href="AdminUsers.dc.html" class="side-item" data-perm="users">User Approval</a>
+      <a href="AdminExclusive.dc.html" class="side-item" data-perm="exclusive">Exclusive Collection</a>
+    </div>
+    <div class="side-sec" data-sec="catalog">
+      <div class="side-h">Catalog</div>
+      <a href="AdminProducts.dc.html" class="side-item" data-perm="products">Products</a>
+      <a href="AdminCategories.dc.html" class="side-item" data-perm="categories">Categories</a>
+      <a href="AdminAttributes.dc.html" class="side-item" data-perm="categories">Attributes</a>
+      <a href="AdminSales.dc.html" class="side-item" data-perm="products">Sales &amp; Discounts</a>
+      <a href="AdminProductTypes.dc.html" class="side-item" data-perm="producttypes">Product Types</a>
+    </div>
+    <div class="side-sec" data-sec="website">
+      <div class="side-h">Website</div>
+      <a href="AdminHomepage.dc.html" class="side-item" data-perm="homepage">Homepage</a>
+      <a href="AdminAbout.dc.html" class="side-item" data-perm="about">About Page</a>
+      <a href="AdminSeo.dc.html" class="side-item" data-perm="seo">SEO</a>
+    </div>
+    <div class="side-sec" data-sec="system">
+      <div class="side-h">System</div>
+      <a href="AdminSettings.dc.html" class="side-item" data-perm="settings">Settings</a>
+      <a href="AdminRoles.dc.html" class="side-item active" data-perm="roles" aria-current="page">Roles</a>
+      <a href="AdminAudit.dc.html" class="side-item" data-perm="audit">Audit Reports</a>
+    </div>
     <div class="adm-back" style="margin-top:auto;padding-top:20px;border-top:1px solid rgba(248,244,244,.1);">
       <a href="Home.dc.html" class="side-item" style="color:var(--color-neutral-300);">← Back to Website</a>
     </div>
@@ -63,6 +95,7 @@ a:hover{color:var(--color-accent-700)}
     <div class="adm-page-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;">
       <div><h6 style="color:var(--color-accent-700);">System</h6><h1 style="font-size:28px;margin-top:6px;">Roles</h1></div>
       <div style="display:flex;align-items:center;gap:12px;">
+        <oncd-help page="roles"></oncd-help>
         <div class="tag tag-outline">Admin: {{ adminName }}</div>
         <button onClick="{{ handleLogout }}" class="btn btn-ghost" style="padding:6px 10px;font-size:12px;">Log Out</button>
       </div>
@@ -72,20 +105,34 @@ a:hover{color:var(--color-accent-700)}
       <p style="font-size:13px;color:var(--color-accent-700);margin-top:-16px;margin-bottom:16px;">{{ errorMessage }}</p>
     </sc-if>
 
-    <div style="display:flex;justify-content:flex-end;margin-bottom:16px;"><button class="btn btn-primary">+ Add Role</button></div>
-    <div class="tbl-wrap"><table class="table">
-      <thead><tr><th class="adm-th">Role</th><th class="adm-th">Users</th><th class="adm-th">Permissions</th><th class="adm-th">Actions</th></tr></thead>
+    <p style="opacity:.72;font-size:13px;margin-top:-16px;margin-bottom:20px;max-width:820px;line-height:1.55;">A role decides which admin pages a team member can open. <strong>Full</strong> means they can make changes, <strong>View</strong> means they can only look, and pages they can't use are hidden from their menu.</p>
+    <div class="role-cards">
+      <sc-for list="{{ roleCards }}" as="rc" hint-placeholder-count="4">
+        <div class="role-card {{ rc.cls }}">
+          <h5>{{ rc.name }}<sc-if value="{{ rc.isMe }}" hint-placeholder-val="{{ false }}"><span class="you">You</span></sc-if></h5>
+          <p>{{ rc.description }}</p>
+          <div class="who">
+            <sc-for list="{{ rc.members }}" as="m" hint-placeholder-count="1"><span class="{{ m.cls }}" title="{{ m.title }}">{{ m.name }}</span></sc-for>
+            <sc-if value="{{ rc.empty }}" hint-placeholder-val="{{ false }}"><em>Nobody has this role</em></sc-if>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <h4 style="margin:0 0 10px;">What each role can open</h4>
+    <div class="tbl-wrap"><table class="table mx">
+      <thead><tr><th class="adm-th">Admin page</th>
+        <sc-for list="{{ roleCards }}" as="rc" hint-placeholder-count="4"><th class="adm-th">{{ rc.name }}</th></sc-for>
+      </tr></thead>
       <tbody>
-        <sc-for list="{{ roles }}" as="r" hint-placeholder-count="4">
+        <sc-for list="{{ matrix }}" as="row" hint-placeholder-count="10">
           <tr>
-            <td class="adm-td">{{ r.name }}</td>
-            <td class="adm-td">{{ r.userCount }}</td>
-            <td class="adm-td">{{ r.description }}</td>
-            <td class="adm-td"><button class="btn btn-ghost" style="padding:4px 8px;font-size:11px;">Edit</button></td>
+            <td class="adm-td"><strong style="font-weight:600;">{{ row.label }}</strong><small>{{ row.pages }}</small></td>
+            <sc-for list="{{ row.cells }}" as="c" hint-placeholder-count="4"><td class="adm-td"><span class="acc {{ c.cls }}">{{ c.text }}</span></td></sc-for>
           </tr>
         </sc-for>
       </tbody>
     </table></div>
+    <p class="note">Roles and who has them are set up by your developer — ask them to add a team member, change someone's role or adjust what a role can open. A change takes effect on that person's next page load. Every admin's actions are recorded in <a href="AdminAudit.dc.html">Audit Reports</a>.</p>
   </main>
 </div>
 
@@ -112,8 +159,39 @@ class Component extends DCLogic {
   }
 
   renderVals() {
+    const AREAS = [
+      ['dashboard', 'Dashboard', 'Overview & quick actions'],
+      ['contact', 'Customer messages', 'Inquiries · Contact Messages'],
+      ['users', 'Customer accounts', 'User Approval'],
+      ['products', 'Products & sales', 'Products · Sales & Discounts'],
+      ['categories', 'Catalog lists', 'Categories · Attributes'],
+      ['producttypes', 'Product Types', 'Switch Diamonds / Jewelry / Gemstones on or off'],
+      ['homepage', 'Homepage', 'Homepage builder'],
+      ['about', 'About Page', 'About page content'],
+      ['seo', 'SEO', 'Search-engine titles & descriptions'],
+      ['settings', 'Settings', 'Site details, inquiry channels, prices'],
+      ['roles', 'Roles', 'This page'],
+      ['audit', 'Audit Reports', 'Activity log & CSV export'],
+    ];
+    const roles = this.state.roles;
+    const myRole = this.state.admin ? this.state.admin.role : '';
+    const label = { manage: 'Full', view: 'View', none: '—' };
+    const roleCards = roles.map((r) => ({
+      name: r.name, description: r.description || '', isMe: r.name === myRole, cls: r.name === myRole ? 'me' : '',
+      members: (r.members || []).map((m) => ({ name: m.name, cls: m.suspended ? 'off' : '', title: m.suspended ? 'Suspended' : '' })),
+      empty: !(r.members || []).length,
+    }));
+    const access = (r, mod) => (r.permissions || {})[mod] || 'none';
+    const matrix = AREAS.map(([mod, lbl, pages]) => ({
+      label: lbl, pages,
+      cells: roles.map((r) => { const a = access(r, mod); return { cls: a, text: label[a] || a }; }),
+    }));
+    matrix.splice(4, 0, {
+      label: 'Exclusive Collection', pages: 'Needs both Products and Customer accounts',
+      cells: roles.map((r) => { const p = r.permissions || {}; const ok = p.products === 'manage' && p.users === 'manage'; return { cls: ok ? 'manage' : 'none', text: ok ? 'Full' : '—' }; }),
+    });
     return {
-      roles: this.state.roles,
+      roleCards, matrix,
       errorMessage: this.state.errorMessage,
       adminName: this.state.admin ? this.state.admin.fullName : '',
       handleLogout: () => this.logoutAdmin && this.logoutAdmin(),

@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#201d18">
 <script src="./utils/diamondLoader.js"></script>
+<script src="./utils/adminShell.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -23,39 +24,93 @@ a:hover{color:var(--color-accent-700)}
 .side-item:hover{background:rgba(248,244,244,.06);color:#f8f4f4;}
 .side-item.active{background:var(--color-accent-900);color:var(--color-accent-300);}
 .adm-th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb, var(--color-text) 55%, transparent);padding:10px 14px;border-bottom:1px solid var(--color-divider);}
-.adm-td{padding:12px 14px;border-bottom:1px solid var(--color-divider);font-size:13.5px;}
+.adm-td{padding:12px 14px;border-bottom:1px solid var(--color-divider);font-size:13.5px;vertical-align:middle;}
 .drag-handle{cursor:grab;opacity:.4;font-size:14px;user-select:none;touch-action:none;}
 .drag-handle[data-disabled="true"]{cursor:default;opacity:.15;}
+.notice-ok{font-size:12.5px;padding:9px 12px;border-radius:var(--radius-md);margin:0 0 14px;background:#e3f1e6;color:#25653a;}
+/* Catalog switch — same as Attributes */
+.scope-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px;}
+.scope-tab{display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--color-divider);background:var(--color-bg);border-radius:14px;padding:12px 14px;cursor:pointer;font:inherit;color:inherit;transition:border-color .2s,box-shadow .2s,transform .2s;}
+.scope-tab:hover{border-color:var(--color-accent-300);transform:translateY(-1px);}
+.scope-tab.on{border-color:var(--color-accent);box-shadow:0 0 0 3px color-mix(in srgb, var(--color-accent) 18%, transparent);background:color-mix(in srgb, var(--color-accent-100) 45%, var(--color-bg));}
+.scope-tab:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px;}
+.scope-ico{flex:none;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--color-surface);color:var(--color-accent-700);border:1px solid var(--color-divider);}
+.scope-tab.on .scope-ico{background:var(--color-accent);color:#fff;border-color:var(--color-accent);}
+.scope-txt{display:flex;flex-direction:column;min-width:0;}
+.scope-name{font-weight:700;font-size:14.5px;}
+.scope-sub{font-size:11.5px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.grp-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:12px;}
+.grp-row .seg{flex-wrap:wrap;}
+.where{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--color-divider);border-radius:12px;padding:12px 14px;margin:0 0 16px;background:color-mix(in srgb, var(--color-surface) 60%, var(--color-bg));font-size:13px;line-height:1.5;}
+.where svg{flex:none;color:var(--color-accent-700);margin-top:2px;}
+.where b{font-weight:600;}
+.overlap{border:1px solid #f0d9a8;background:#fff8ea;border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:13px;}
+.overlap h5{margin:0 0 4px;font-size:13.5px;}
+.overlap p{margin:0 0 8px;opacity:.8;}
+.ov-row{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid #f3e4c3;}
+.ov-row strong{font-size:13px;}
+.ov-row span{font-size:12.5px;opacity:.85;}
+.ov-tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:2px 7px;margin-left:8px;background:#fbecc8;color:#7a5200;vertical-align:middle;cursor:help;}
+.cnt{white-space:nowrap;}
+.cnt small{opacity:.6;}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap;}
+.st i{width:8px;height:8px;border-radius:50%;display:inline-block;}
+.st.on i{background:#2e8b57;}
+.st.empty i{background:#d4a017;}
+.st.off i{background:#a9a29a;}
+.st.empty,.st.off{opacity:.85;}
+.toolbar{display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap;}
+.dlg-hint{font-size:12px;opacity:.65;margin:6px 0 0;line-height:1.5;}
+@media (max-width:700px){
+  .scope-row{grid-template-columns:1fr;gap:8px;}
+  .scope-tab{padding:10px 12px;}
+  .ov-row{grid-template-columns:1fr auto;}
+  .ov-row span{grid-column:1 / -1;grid-row:2;}
+  .hide-sm{display:none;}
+}
 </style>
 </helmet>
 
 <div class="adm-shell" style="background:var(--color-bg);color:var(--color-text);">
   <aside style="background:var(--color-neutral-900);color:var(--color-neutral-300);padding:24px 16px;display:flex;flex-direction:column;gap:4px;">
     <div style="font-family:var(--font-heading);font-weight:600;font-size:17px;color:#f8f4f4;letter-spacing:.08em;padding:0 8px 20px;"><a href="AdminDashboard.dc.html" class="brand-link" aria-label="Admin dashboard">ONCD ADMIN</a></div>
-    <a href="AdminDashboard.dc.html" class="side-item">Dashboard</a>
-    <a href="AdminUsers.dc.html" class="side-item">User Approval</a>
-    <a href="AdminContact.dc.html" class="side-item">Contact Messages
-      <sc-if value="{{ hasNewContact }}" hint-placeholder-val="{{ false }}">
-        <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newContactCount }}</span>
-      </sc-if>
-    </a>
-    <a href="AdminInquiries.dc.html" class="side-item">Inquiries
-      <sc-if value="{{ hasNewInquiry }}" hint-placeholder-val="{{ false }}">
-        <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newInquiryCount }}</span>
-      </sc-if>
-    </a>
-    <a href="AdminProducts.dc.html" class="side-item">Products</a>
-    <a href="AdminSales.dc.html" class="side-item">Sales &amp; Discounts</a>
-    <a href="AdminExclusive.dc.html" class="side-item">Exclusive Collection</a>
-    <a href="AdminCategories.dc.html" class="side-item active">Categories</a>
-    <a href="AdminAttributes.dc.html" class="side-item">Attributes</a>
-    <a href="AdminProductTypes.dc.html" class="side-item">Product Types</a>
-    <a href="AdminHomepage.dc.html" class="side-item">Homepage</a>
-    <a href="AdminAbout.dc.html" class="side-item">About Page</a>
-    <a href="AdminSeo.dc.html" class="side-item">SEO</a>
-    <a href="AdminRoles.dc.html" class="side-item">Roles</a>
-    <a href="AdminAudit.dc.html" class="side-item">Audit Reports</a>
-    <a href="AdminSettings.dc.html" class="side-item">Settings</a>
+    <button type="button" class="adm-menu-btn" aria-expanded="false" aria-label="Open the admin menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu<span class="cur"></span></button>
+    <a href="AdminDashboard.dc.html" class="side-item" data-perm="dashboard">Dashboard</a>
+    <div class="side-sec" data-sec="customers">
+      <div class="side-h">Customers</div>
+      <a href="AdminInquiries.dc.html" class="side-item" data-perm="contact">Inquiries
+        <sc-if value="{{ hasNewInquiry }}" hint-placeholder-val="{{ false }}">
+          <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newInquiryCount }}</span>
+        </sc-if>
+      </a>
+      <a href="AdminContact.dc.html" class="side-item" data-perm="contact">Contact Messages
+        <sc-if value="{{ hasNewContact }}" hint-placeholder-val="{{ false }}">
+          <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newContactCount }}</span>
+        </sc-if>
+      </a>
+      <a href="AdminUsers.dc.html" class="side-item" data-perm="users">User Approval</a>
+      <a href="AdminExclusive.dc.html" class="side-item" data-perm="exclusive">Exclusive Collection</a>
+    </div>
+    <div class="side-sec" data-sec="catalog">
+      <div class="side-h">Catalog</div>
+      <a href="AdminProducts.dc.html" class="side-item" data-perm="products">Products</a>
+      <a href="AdminCategories.dc.html" class="side-item active" data-perm="categories" aria-current="page">Categories</a>
+      <a href="AdminAttributes.dc.html" class="side-item" data-perm="categories">Attributes</a>
+      <a href="AdminSales.dc.html" class="side-item" data-perm="products">Sales &amp; Discounts</a>
+      <a href="AdminProductTypes.dc.html" class="side-item" data-perm="producttypes">Product Types</a>
+    </div>
+    <div class="side-sec" data-sec="website">
+      <div class="side-h">Website</div>
+      <a href="AdminHomepage.dc.html" class="side-item" data-perm="homepage">Homepage</a>
+      <a href="AdminAbout.dc.html" class="side-item" data-perm="about">About Page</a>
+      <a href="AdminSeo.dc.html" class="side-item" data-perm="seo">SEO</a>
+    </div>
+    <div class="side-sec" data-sec="system">
+      <div class="side-h">System</div>
+      <a href="AdminSettings.dc.html" class="side-item" data-perm="settings">Settings</a>
+      <a href="AdminRoles.dc.html" class="side-item" data-perm="roles">Roles</a>
+      <a href="AdminAudit.dc.html" class="side-item" data-perm="audit">Audit Reports</a>
+    </div>
     <div class="adm-back" style="margin-top:auto;padding-top:20px;border-top:1px solid rgba(248,244,244,.1);">
       <a href="Home.dc.html" class="side-item" style="color:var(--color-neutral-300);">← Back to Website</a>
     </div>
@@ -65,83 +120,114 @@ a:hover{color:var(--color-accent-700)}
     <div class="adm-page-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
       <div><h6 style="color:var(--color-accent-700);">Catalog</h6><h1 style="font-size:28px;margin-top:6px;">Categories</h1></div>
       <div style="display:flex;align-items:center;gap:12px;">
+        <oncd-help page="categories"></oncd-help>
         <div class="tag tag-outline">Admin: {{ adminName }}</div>
         <button onClick="{{ handleLogout }}" class="btn btn-ghost" style="padding:6px 10px;font-size:12px;">Log Out</button>
       </div>
     </div>
-    <p style="opacity:.65;font-size:13px;margin-top:-16px;margin-bottom:20px;">Categories and subcategories drive both the product form dropdowns and the storefront filter pills — changes here reflect on the site immediately.</p>
+    <p style="opacity:.72;font-size:13px;margin-top:-16px;margin-bottom:20px;max-width:820px;line-height:1.55;">Categories are how shoppers <strong>browse</strong>: the collection pills at the top of each catalog, the “Piece type” and “Stone” filters, and the homepage “Shop by” rows. Each product sits in <strong>one</strong> of them. Details a product <em>has</em> — shape, colour, metal, certificate — belong in <a href="AdminAttributes.dc.html">Attributes</a>.</p>
 
     <sc-if value="{{ errorMessage }}" hint-placeholder-val="{{ false }}">
       <p style="font-size:13px;color:var(--color-accent-700);margin-bottom:16px;">{{ errorMessage }}</p>
     </sc-if>
+    <sc-if value="{{ flash }}" hint-placeholder-val="{{ false }}"><div class="notice-ok" role="status">{{ flash }}</div></sc-if>
 
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+    <div class="scope-row" role="tablist" aria-label="Catalog">
+      <sc-for list="{{ scopeTabs }}" as="sc" hint-placeholder-count="3">
+        <button type="button" class="scope-tab {{ sc.cls }}" onClick="{{ sc.select }}" role="tab" aria-selected="{{ sc.selected }}">
+          <span class="scope-ico">
+            <sc-if value="{{ sc.isDiamond }}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M12 21 8 9l4-6 4 6-4 12"/></svg></sc-if>
+            <sc-if value="{{ sc.isJewelry }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><circle cx="12" cy="15" r="6.5"/><path d="m9 5 3-3 3 3-3 3.5z"/></svg></sc-if>
+            <sc-if value="{{ sc.isGem }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2 20 7v10l-8 5-8-5V7z"/><path d="M12 2v6m0 8v6M4 7l5 3m11-3-5 3M4 17l5-3m11 3-5-3M9 10h6v4H9z"/></svg></sc-if>
+          </span>
+          <span class="scope-txt"><span class="scope-name">{{ sc.label }}</span><span class="scope-sub">{{ sc.sub }}</span></span>
+        </button>
+      </sc-for>
+    </div>
+
+    <div class="grp-row">
       <div class="seg">
-        <label class="seg-opt"><input type="radio" name="type" checked="{{ isDiamondTab }}" onChange="{{ selectDiamondTab }}"/>Diamonds ({{ diamondCount }})</label>
-        <label class="seg-opt"><input type="radio" name="type" checked="{{ isJewelryTab }}" onChange="{{ selectJewelryTab }}"/>Jewelry ({{ jewelryCount }})</label>
-        <label class="seg-opt"><input type="radio" name="type" checked="{{ isGemstoneTab }}" onChange="{{ selectGemstoneTab }}"/>Gemstones ({{ gemstoneCount }})</label>
-        <label class="seg-opt"><input type="radio" name="type" checked="{{ isSubcategoryTab }}" onChange="{{ selectSubcategoryTab }}"/>Subcategories ({{ subcategoryCount }})</label>
+        <sc-for list="{{ listTabs }}" as="lt" hint-placeholder-count="2">
+          <label class="seg-opt"><input type="radio" name="list" checked="{{ lt.checked }}" onChange="{{ lt.select }}"/>{{ lt.text }}</label>
+        </sc-for>
       </div>
       <button onClick="{{ openAdd }}" class="btn btn-primary">{{ addButtonLabel }}</button>
     </div>
 
-    <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
-      <div style="position:relative;flex:1;min-width:220px;max-width:360px;">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.5;pointer-events:none;"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-        <input class="input" value="{{ search }}" onChange="{{ handleSearch }}" placeholder="Search by name…" style="padding-left:34px;width:100%;box-sizing:border-box;"/>
+    <div class="where">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+      <div><b>{{ whereTitle }}</b> {{ whereText }}</div>
+    </div>
+
+    <sc-if value="{{ hasOverlaps }}" hint-placeholder-val="{{ false }}">
+      <div class="overlap">
+        <h5>{{ overlapTitle }}</h5>
+        <p>{{ overlapIntro }}</p>
+        <sc-for list="{{ overlaps }}" as="o" hint-placeholder-count="2">
+          <div class="ov-row">
+            <strong>{{ o.name }}</strong>
+            <span>{{ o.reason }}</span>
+            <sc-if value="{{ o.canOff }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn btn-secondary" style="padding:4px 10px;font-size:11.5px;white-space:nowrap;" onClick="{{ o.off }}">Switch off</button></sc-if>
+            <sc-if value="{{ o.isOff }}" hint-placeholder-val="{{ false }}"><em style="font-size:11.5px;opacity:.6;white-space:nowrap;">Switched off</em></sc-if>
+          </div>
+        </sc-for>
       </div>
-      <sc-if value="{{ isGemstoneTab }}" hint-placeholder-val="{{ false }}">
-        <div class="seg">
-          <label class="seg-opt"><input type="radio" name="origin" checked="{{ isGemAll }}" onChange="{{ selectGemAll }}"/>All</label>
-          <label class="seg-opt"><input type="radio" name="origin" checked="{{ isGemNatural }}" onChange="{{ selectGemNatural }}"/>Natural</label>
-          <label class="seg-opt"><input type="radio" name="origin" checked="{{ isGemLab }}" onChange="{{ selectGemLab }}"/>Lab Created</label>
-        </div>
-      </sc-if>
-      <span style="font-size:12px;opacity:.6;margin-left:auto;">{{ visibleRows.length }} of {{ totalForTab }}</span>
+    </sc-if>
+
+    <div class="toolbar">
+      <div style="position:relative;flex:1;min-width:200px;max-width:360px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.5;pointer-events:none;"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input class="input" value="{{ search }}" onChange="{{ handleSearch }}" placeholder="Search by name…" aria-label="Search" style="padding-left:34px;width:100%;box-sizing:border-box;"/>
+      </div>
+      <span style="font-size:12px;opacity:.6;margin-left:auto;">{{ countText }}</span>
     </div>
 
     <sc-if value="{{ reorderHint }}" hint-placeholder-val="{{ false }}">
-      <p style="font-size:11.5px;opacity:.55;margin:-4px 0 12px;">{{ reorderHint }}</p>
+      <p style="font-size:11.5px;opacity:.6;margin:-4px 0 12px;">{{ reorderHint }}</p>
     </sc-if>
 
     <div class="tbl-wrap"><table class="table">
-      <thead><tr><th class="adm-th" style="width:30px;"></th><th class="adm-th">Name</th><th class="adm-th">Products</th><th class="adm-th">Status</th><th class="adm-th">Actions</th></tr></thead>
+      <thead><tr><th class="adm-th" style="width:30px;"></th><th class="adm-th">Name</th><th class="adm-th">Products</th><th class="adm-th">On the site</th><th class="adm-th">Actions</th></tr></thead>
       <tbody>
         <sc-for list="{{ visibleRows }}" as="r" hint-placeholder-count="6">
           <tr data-row-id="{{ r.id }}" style="opacity:{{ r.rowOpacity }};transform:{{ r.rowTransform }};transition:transform .12s ease;">
             <td class="adm-td">
               <span class="drag-handle" data-disabled="{{ r.dragDisabled }}" onPointerDown="{{ r.dragStart }}" title="Drag to reorder">⠿</span>
             </td>
-            <td class="adm-td">{{ r.name }}</td>
-            <td class="adm-td">{{ r.productCount }}</td>
-            <td class="adm-td"><span class="tag {{ r.statusTagClass }}">{{ r.statusLabel }}</span></td>
+            <td class="adm-td">{{ r.name }}<sc-if value="{{ r.overlap }}" hint-placeholder-val="{{ false }}"><span class="ov-tag" title="{{ r.overlap }}">Overlaps</span></sc-if></td>
+            <td class="adm-td cnt">{{ r.liveText }}<sc-if value="{{ r.allText }}" hint-placeholder-val="{{ false }}"><small>{{ r.allText }}</small></sc-if></td>
+            <td class="adm-td"><span class="st {{ r.stCls }}" title="{{ r.stTitle }}"><i></i>{{ r.stLabel }}</span></td>
             <td class="adm-td">
-              <div style="display:flex;gap:6px;">
-                <button onClick="{{ r.edit }}" class="btn btn-ghost" style="padding:4px 8px;font-size:11px;">Edit</button>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button onClick="{{ r.edit }}" class="btn btn-ghost" style="padding:4px 8px;font-size:11px;">Rename</button>
                 <button onClick="{{ r.toggle }}" class="btn btn-ghost" style="padding:4px 8px;font-size:11px;">{{ r.toggleLabel }}</button>
-                <button onClick="{{ r.remove }}" class="btn btn-ghost" style="padding:4px 8px;font-size:11px;">Delete</button>
+                <sc-if value="{{ r.viewHref }}" hint-placeholder-val="{{ false }}"><a href="{{ r.viewHref }}" target="_blank" rel="noopener" class="btn btn-ghost hide-sm" style="padding:4px 8px;font-size:11px;" title="Open it on the site">View ↗</a></sc-if>
+                <button onClick="{{ r.remove }}" class="btn btn-ghost" style="padding:4px 8px;font-size:11px;" disabled="{{ r.inUse }}" title="{{ r.removeTitle }}">Delete</button>
               </div>
             </td>
           </tr>
         </sc-for>
       </tbody>
     </table></div>
+    <sc-if value="{{ noRows }}" hint-placeholder-val="{{ false }}"><p style="font-size:13px;opacity:.65;padding:16px 4px;">{{ noRowsText }}</p></sc-if>
 
     <sc-if value="{{ dialogOpen }}" hint-placeholder-val="{{ false }}">
       <div class="dialog-backdrop" style="z-index:100;" onClick="{{ closeDialog }}">
-        <div class="dialog" style="max-width:420px;" onClick="{{ stop }}">
+        <div class="dialog" style="max-width:440px;" onClick="{{ stop }}">
           <div class="dialog-title">{{ dialogTitle }}</div>
           <div class="field" style="margin-top:10px;">
             <label>Name</label>
-            <input class="input" value="{{ form.name }}" onChange="{{ setFormName }}" placeholder="e.g. Rings"/>
+            <input class="input" value="{{ form.name }}" onChange="{{ setFormName }}" placeholder="{{ namePlaceholder }}" maxlength="80"/>
+            <p class="dlg-hint">{{ nameHint }}</p>
           </div>
           <sc-if value="{{ showOriginChoice }}" hint-placeholder-val="{{ false }}">
             <div class="field" style="margin-top:10px;">
-              <label>Origin</label>
+              <label>Natural or lab-created?</label>
               <select class="input" value="{{ form.groupKey }}" onChange="{{ setFormGroup }}">
                 <option value="natural">Natural</option>
-                <option value="lab">Lab Created</option>
+                <option value="lab">Lab-created</option>
               </select>
+              <p class="dlg-hint">Gemstones filed under this stone get this origin automatically.</p>
             </div>
           </sc-if>
           <sc-if value="{{ dialogError }}" hint-placeholder-val="{{ false }}">
@@ -159,11 +245,56 @@ a:hover{color:var(--color-accent-700)}
 
 </x-dc>
 <script type="text/x-dc" data-dc-script>
+// Lists per catalog. Diamond & Jewelry "collections" and Gemstone "stones"
+// are the categories table (per product type; gemstones grouped natural /
+// lab); Jewelry "piece types" are the subcategories table.
+const LISTS = {
+  diamond: [{ key: 'collections', one: 'collection', many: 'collections', label: 'Collections' }],
+  jewelry: [
+    { key: 'collections', one: 'collection', many: 'collections', label: 'Collections' },
+    { key: 'types', one: 'piece type', many: 'piece types', label: 'Piece types' },
+  ],
+  gemstone: [
+    { key: 'natural', one: 'stone', many: 'stones', label: 'Natural stones' },
+    { key: 'lab', one: 'stone', many: 'stones', label: 'Lab-created stones' },
+  ],
+};
+const WHERE = {
+  'diamond:collections': ['Shoppers see these', 'as the pills at the top of the Diamonds page. A collection with no live diamonds, or one you switch off, is hidden there automatically.'],
+  'jewelry:collections': ['Shoppers see these', 'as the pills at the top of the Jewelry page, and in the homepage “Shop Jewelry” row when it is set to show collections.'],
+  'jewelry:types': ['Shoppers see these', 'in the “Piece type” filter on the Jewelry page and the homepage “Shop Jewelry by Type” row. In the product form this is the “Piece type” field.'],
+  'gemstone:natural': ['Shoppers see these', 'in the “Stone” filter on the Gemstones page and the homepage “Shop Gemstones” row. Choosing one of these in the product form also sets the gemstone’s origin to Natural.'],
+  'gemstone:lab': ['Shoppers see these', 'in the “Stone” filter on the Gemstones page (under Lab-created) and the homepage “Shop Gemstones” row. Choosing one in the product form sets the origin to Lab-created.'],
+};
+// Entries that repeat something the site already does another way.
+function overlapOf(type, list, name) {
+  const n = String(name || '');
+  if (type === 'diamond') {
+    if (/exclusive/i.test(n)) return 'Members-only stock is run from Exclusive Collection. A collection with this name is shown to every shopper.';
+    if (/new\s*(arrival|in)|latest/i.test(n)) return 'The catalog is already sorted newest first and the homepage shows new arrivals on its own — a collection needs every new stone filed by hand.';
+    if (/\b(natural|cvd|hpht|lab)\b/i.test(n)) return 'Natural vs lab-grown describes the stone itself. A diamond can be in only one collection, so it can’t be both “Certified” and “Natural”.';
+    if (/certif/i.test(n)) return 'Shoppers already pick GIA / IGI… with the Certification filter, and a certified stone can’t also sit in another collection.';
+  }
+  if (type === 'jewelry' && list === 'collections') {
+    if (/new\s*(arrival|in)|latest/i.test(n)) return 'The catalog is already sorted newest first.';
+    if (/\b(gold|silver|platinum)\b/i.test(n)) return 'Shoppers already filter by metal (Attributes › Jewelry › Metals), so this repeats the Metal filter.';
+  }
+  return '';
+}
+const PAGE = { diamond: 'Diamonds', jewelry: 'Jewelry', gemstone: 'Gemstones' };
+
 class Component extends DCLogic {
   state = {
-    admin: null, errorMessage: '', newContactCount: 0,
-    activeType: 'diamond', gemOrigin: 'natural', search: '',
-    categories: [], subcategories: [],
+    admin: null, errorMessage: '', flash: '', newContactCount: 0,
+    ...(() => {
+      try {
+        const q = new URLSearchParams(window.location.search);
+        const t = ['diamond', 'jewelry', 'gemstone'].includes(q.get('type')) ? q.get('type') : 'diamond';
+        const list = (LISTS[t].find((x) => x.key === q.get('list')) || LISTS[t][0]).key;
+        return { activeType: t, activeList: list };
+      } catch { return { activeType: 'diamond', activeList: 'collections' }; }
+    })(),
+    search: '', categories: [], subcategories: [], loaded: false,
     dialogOpen: false, editingId: null, editingKind: null,
     form: { name: '', groupKey: 'natural' }, dialogError: '', saving: false,
     draggingId: null,
@@ -179,6 +310,7 @@ class Component extends DCLogic {
     this.filters = await import('./utils/filters.js');
     this.loadAll();
   }
+  componentWillUnmount() { clearTimeout(this._flashT); }
 
   async loadAll() {
     try {
@@ -189,43 +321,48 @@ class Component extends DCLogic {
       const catJson = await catRes.json();
       const subJson = await subRes.json();
       if (!catRes.ok) throw new Error(catJson.error || 'Failed to load categories.');
-      if (!subRes.ok) throw new Error(subJson.error || 'Failed to load subcategories.');
-      this.setState({ categories: catJson.data, subcategories: subJson.data, errorMessage: '' });
+      if (!subRes.ok) throw new Error(subJson.error || 'Failed to load piece types.');
+      this.setState({ categories: catJson.data, subcategories: subJson.data, errorMessage: '', loaded: true });
     } catch (err) {
       this.setState({ errorMessage: err.message });
     }
   }
 
-  canReorder() {
-    if (this.state.search.trim()) return false;
-    if (this.state.activeType === 'gemstone' && this.state.gemOrigin === 'all') return false;
-    return true;
+  flashMsg(text) {
+    this.setState({ flash: text });
+    clearTimeout(this._flashT);
+    this._flashT = setTimeout(() => this.setState({ flash: '' }), 3500);
   }
-
-  handleSearch(e) { this.setState({ search: e.target.value }); }
+  isSubList() { return this.state.activeType === 'jewelry' && this.state.activeList === 'types'; }
+  listDef() { return LISTS[this.state.activeType].find((x) => x.key === this.state.activeList) || LISTS[this.state.activeType][0]; }
+  groupKey() { return this.state.activeType === 'gemstone' ? this.state.activeList : null; }
+  // Rows of a list, in their saved order.
+  rowsOf(type, list) {
+    if (type === 'jewelry' && list === 'types') return this.state.subcategories;
+    const g = type === 'gemstone' ? list : null;
+    return this.state.categories.filter((c) => c.productType === type && (c.groupKey || null) === g);
+  }
+  selectScope(type) {
+    this.setState({ activeType: type, activeList: LISTS[type][0].key, search: '' });
+    try { history.replaceState(null, '', `?type=${type}`); } catch {}
+  }
+  selectList(key) {
+    this.setState({ activeList: key, search: '' });
+    try { history.replaceState(null, '', `?type=${this.state.activeType}&list=${key}`); } catch {}
+  }
+  canReorder() { return !this.state.search.trim(); }
 
   openAdd() {
-    if (this.state.activeType === 'subcategory') {
-      this.setState({ dialogOpen: true, editingId: null, editingKind: 'subcategory', form: { name: '', groupKey: 'natural' }, dialogError: '' });
-      return;
-    }
-    const groupKey = this.state.activeType === 'gemstone' ? (this.state.gemOrigin === 'lab' ? 'lab' : 'natural') : null;
-    this.setState({ dialogOpen: true, editingId: null, editingKind: 'category', form: { name: '', groupKey }, dialogError: '' });
+    this.setState({ dialogOpen: true, editingId: null, editingKind: this.isSubList() ? 'subcategory' : 'category', form: { name: '', groupKey: this.groupKey() || 'natural' }, dialogError: '' });
   }
-
-  openEditCategory(c) {
-    this.setState({ dialogOpen: true, editingId: c.id, editingKind: 'category', form: { name: c.name, groupKey: c.groupKey || null }, dialogError: '' });
-  }
-  openEditSubcategory(s) {
-    this.setState({ dialogOpen: true, editingId: s.id, editingKind: 'subcategory', form: { name: s.name, groupKey: null }, dialogError: '' });
+  openEdit(r) {
+    this.setState({ dialogOpen: true, editingId: r.id, editingKind: this.isSubList() ? 'subcategory' : 'category', form: { name: r.name, groupKey: r.groupKey || null }, dialogError: '' });
   }
   closeDialog() { this.setState({ dialogOpen: false }); }
-  setFormName(e) { this.setState({ form: { ...this.state.form, name: e.target.value } }); }
-  setFormGroup(e) { this.setState({ form: { ...this.state.form, groupKey: e.target.value } }); }
 
   async saveForm() {
     const name = (this.state.form.name || '').trim();
-    if (!name) { this.setState({ dialogError: 'Name is required.' }); return; }
+    if (!name) { this.setState({ dialogError: 'Give it a name.' }); return; }
     this.setState({ saving: true, dialogError: '' });
     try {
       const { editingId, editingKind, form } = this.state;
@@ -235,26 +372,26 @@ class Component extends DCLogic {
         method = editingId ? 'PUT' : 'POST';
         body = { name };
       } else if (editingId) {
-        url = `/api/admin/categories/${editingId}`;
-        method = 'PUT';
-        body = { name };
+        url = `/api/admin/categories/${editingId}`; method = 'PUT'; body = { name };
       } else {
-        url = '/api/admin/categories';
-        method = 'POST';
-        body = { productType: this.state.activeType, groupKey: form.groupKey || null, name };
+        url = '/api/admin/categories'; method = 'POST';
+        body = { productType: this.state.activeType, groupKey: this.state.activeType === 'gemstone' ? (form.groupKey || 'natural') : null, name };
       }
       const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(body) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Save failed.');
+      // A new stone may belong to the other origin tab — follow it.
+      if (!editingId && this.state.activeType === 'gemstone' && form.groupKey && form.groupKey !== this.state.activeList) this.selectList(form.groupKey);
       this.setState({ dialogOpen: false, saving: false });
+      this.flashMsg(editingId ? `Saved “${name}”.` : `Added “${name}”. It appears on the site once one of its products is live.`);
       this.loadAll();
     } catch (err) {
       this.setState({ saving: false, dialogError: err.message });
     }
   }
 
-  async toggleEnabled(row, kind) {
-    const base = kind === 'subcategory' ? '/api/admin/categories/subcategories' : '/api/admin/categories';
+  async toggleEnabled(row) {
+    const base = this.isSubList() ? '/api/admin/categories/subcategories' : '/api/admin/categories';
     try {
       const res = await fetch(`${base}/${row.id}`, {
         method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
@@ -262,45 +399,35 @@ class Component extends DCLogic {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to update.');
+      this.flashMsg(row.enabled ? `“${row.name}” is switched off — shoppers no longer see it.` : `“${row.name}” is switched on.`);
       this.loadAll();
     } catch (err) {
       this.setState({ errorMessage: err.message });
     }
   }
 
-  async removeCategory(c) {
-    if (!window.confirm(`Delete "${c.name}"? This cannot be undone.`)) return;
+  async remove(row) {
+    if (!window.confirm(`Delete “${row.name}”? This can't be undone.`)) return;
+    const base = this.isSubList() ? '/api/admin/categories/subcategories' : '/api/admin/categories';
     try {
-      const res = await fetch(`/api/admin/categories/${c.id}`, { method: 'DELETE', credentials: 'same-origin' });
+      const res = await fetch(`${base}/${row.id}`, { method: 'DELETE', credentials: 'same-origin' });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to delete.');
-      this.loadAll();
-    } catch (err) {
-      this.setState({ errorMessage: err.message });
-    }
-  }
-  async removeSubcategory(s) {
-    if (!window.confirm(`Delete "${s.name}"? This cannot be undone.`)) return;
-    try {
-      const res = await fetch(`/api/admin/categories/subcategories/${s.id}`, { method: 'DELETE', credentials: 'same-origin' });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Failed to delete.');
+      this.flashMsg(`Deleted “${row.name}”.`);
       this.loadAll();
     } catch (err) {
       this.setState({ errorMessage: err.message });
     }
   }
 
-  // Pointer-based reorder (see AdminProducts.dc.html media tiles / AdminAbout.dc.html
-  // for the same pattern) — generalized here to work against either the `categories`
-  // or `subcategories` state array, whichever tab is active.
-  beginRowDrag(listKey, id, e) {
+  // Pointer-based reorder (same pattern as the AdminProducts media tiles).
+  beginRowDrag(id, e) {
     if (!this.canReorder()) return;
     if (e.button !== undefined && e.button !== 0) return;
     e.preventDefault();
-    this._dragListKey = listKey;
     this._dragId = id;
     this._dragOrderChanged = false;
+    this._dragSub = this.isSubList();
     this.setState({ draggingId: id });
     this._rowDragMove = (ev) => this.handleRowDragMove(ev);
     this._rowDragUp = () => this.finishRowDrag();
@@ -308,7 +435,6 @@ class Component extends DCLogic {
     window.addEventListener('pointerup', this._rowDragUp);
     window.addEventListener('pointercancel', this._rowDragUp);
   }
-
   handleRowDragMove(e) {
     if (this._dragId == null) return;
     const el = document.elementFromPoint(e.clientX, e.clientY);
@@ -316,7 +442,7 @@ class Component extends DCLogic {
     if (!row) return;
     const overId = Number(row.getAttribute('data-row-id'));
     if (!Number.isFinite(overId) || overId === this._dragId) return;
-    const key = this._dragListKey;
+    const key = this._dragSub ? 'subcategories' : 'categories';
     const items = [...this.state[key]];
     const fromIdx = items.findIndex((x) => x.id === this._dragId);
     const toIdx = items.findIndex((x) => x.id === overId);
@@ -326,34 +452,32 @@ class Component extends DCLogic {
     this._dragOrderChanged = true;
     this.setState({ [key]: items });
   }
-
   async finishRowDrag() {
     window.removeEventListener('pointermove', this._rowDragMove);
     window.removeEventListener('pointerup', this._rowDragUp);
     window.removeEventListener('pointercancel', this._rowDragUp);
-    const listKey = this._dragListKey;
     const changed = this._dragOrderChanged;
-    this._dragId = null; this._dragListKey = null;
+    const sub = this._dragSub;
+    this._dragId = null;
     this.setState({ draggingId: null });
     if (!changed) return;
     try {
-      if (listKey === 'subcategories') {
-        const order = this.state.subcategories.map((s) => s.id);
-        const res = await fetch('/api/admin/categories/subcategories/reorder', {
-          method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ order }),
+      let res;
+      if (sub) {
+        res = await fetch('/api/admin/categories/subcategories/reorder', {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+          body: JSON.stringify({ order: this.state.subcategories.map((s) => s.id) }),
         });
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error || 'Failed to reorder.');
       } else {
-        const activeType = this.state.activeType;
-        const groupKey = activeType === 'gemstone' ? (this.state.gemOrigin === 'lab' ? 'lab' : 'natural') : null;
-        const order = this.state.categories.filter((c) => c.productType === activeType && (c.groupKey || null) === groupKey).map((c) => c.id);
-        const res = await fetch('/api/admin/categories/reorder', {
-          method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ productType: activeType, groupKey, order }),
+        const type = this.state.activeType;
+        res = await fetch('/api/admin/categories/reorder', {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+          body: JSON.stringify({ productType: type, groupKey: this.groupKey(), order: this.rowsOf(type, this.state.activeList).map((c) => c.id) }),
         });
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error || 'Failed to reorder.');
       }
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to reorder.');
+      this.flashMsg('New order saved — the site shows it straight away.');
       this.loadAll();
     } catch (err) {
       this.setState({ errorMessage: err.message });
@@ -362,43 +486,66 @@ class Component extends DCLogic {
   }
 
   renderVals() {
-    const activeType = this.state.activeType;
-    const isSubTab = activeType === 'subcategory';
-    const typeLabel = { diamond: 'Diamond', jewelry: 'Jewelry', gemstone: 'Gemstone', subcategory: 'Subcategory' }[activeType];
-
-    let rows;
-    if (isSubTab) {
-      rows = this.state.subcategories;
-    } else {
-      rows = this.state.categories.filter((c) => c.productType === activeType);
-      if (activeType === 'gemstone' && this.state.gemOrigin !== 'all') {
-        rows = rows.filter((c) => (c.groupKey || null) === this.state.gemOrigin);
-      }
-    }
-    const totalForTab = rows.length;
-    const filteredRows = rows.filter((r) => !this.filters || this.filters.searchMatch(r, this.state.search, [(x) => x.name]));
+    const { activeType, activeList } = this.state;
+    const def = this.listDef();
+    const isSub = this.isSubList();
+    const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+    const rowsAll = this.rowsOf(activeType, activeList);
+    const filteredRows = rowsAll.filter((r) => !this.filters || this.filters.searchMatch(r, this.state.search, [(x) => x.name]));
     const canReorder = this.canReorder();
     const draggingId = this.state.draggingId;
-    const visibleRows = filteredRows.map((r) => ({
-      id: r.id, name: r.name, productCount: r.productCount || 0,
-      enabled: !!r.enabled,
-      statusLabel: r.enabled ? 'Enabled' : 'Disabled',
-      statusTagClass: r.enabled ? 'tag-accent' : 'tag-neutral',
-      edit: () => (isSubTab ? this.openEditSubcategory(r) : this.openEditCategory(r)),
-      toggle: () => this.toggleEnabled(r, isSubTab ? 'subcategory' : 'category'),
-      toggleLabel: r.enabled ? 'Disable' : 'Enable',
-      remove: () => (isSubTab ? this.removeSubcategory(r) : this.removeCategory(r)),
-      dragStart: (e) => this.beginRowDrag(isSubTab ? 'subcategories' : 'categories', r.id, e),
-      dragDisabled: !canReorder,
-      rowOpacity: r.id === draggingId ? 0.6 : 1,
-      rowTransform: r.id === draggingId ? 'scale(1.01)' : 'none',
-    }));
+    const page = PAGE[activeType];
+    const param = isSub ? 'type' : activeType === 'gemstone' ? 'stone' : 'collection';
 
-    let reorderHint = '';
-    if (!canReorder) {
-      if (this.state.search.trim()) reorderHint = 'Clear the search box to drag-reorder.';
-      else if (activeType === 'gemstone' && this.state.gemOrigin === 'all') reorderHint = 'Select Natural or Lab Created to drag-reorder (reordering needs one list at a time).';
-    }
+    const visibleRows = filteredRows.map((r) => {
+      const live = r.liveCount != null ? r.liveCount : r.productCount;
+      const showing = !!r.enabled && live > 0;
+      const overlap = overlapOf(activeType, activeList, r.name);
+      return {
+        id: r.id, name: r.name, overlap,
+        liveText: `${live} live`,
+        allText: r.productCount !== live ? ` · ${r.productCount} in all` : '',
+        stCls: !r.enabled ? 'off' : showing ? 'on' : 'empty',
+        stLabel: !r.enabled ? 'Switched off' : showing ? 'Showing' : 'Hidden while empty',
+        stTitle: !r.enabled ? 'Shoppers never see it. Its products still show under “All”.'
+          : showing ? 'Shoppers can pick it on the site.' : 'It appears on the site as soon as one of its products is live.',
+        edit: () => this.openEdit(r),
+        toggle: () => this.toggleEnabled(r),
+        toggleLabel: r.enabled ? 'Switch off' : 'Switch on',
+        viewHref: showing ? `${page}.dc.html?${param}=${encodeURIComponent(r.name)}` : '',
+        inUse: r.productCount > 0,
+        removeTitle: r.productCount > 0 ? `${plural(r.productCount, 'product uses', 'products use')} it — move them to another ${def.one} first, or switch it off instead.` : 'Delete',
+        remove: () => this.remove(r),
+        dragStart: (e) => this.beginRowDrag(r.id, e),
+        dragDisabled: !canReorder,
+        rowOpacity: r.id === draggingId ? 0.6 : 1,
+        rowTransform: r.id === draggingId ? 'scale(1.01)' : 'none',
+      };
+    });
+
+    const overlaps = rowsAll.map((r) => ({ r, reason: overlapOf(activeType, activeList, r.name) })).filter((x) => x.reason)
+      .map(({ r, reason }) => ({ name: r.name, reason, canOff: !!r.enabled, isOff: !r.enabled, off: () => this.toggleEnabled(r) }));
+
+    const catsOf = (t) => this.state.categories.filter((c) => c.productType === t);
+    const nat = catsOf('gemstone').filter((c) => c.groupKey === 'natural').length;
+    const lab = catsOf('gemstone').filter((c) => c.groupKey === 'lab').length;
+    const scopeTabs = ['diamond', 'jewelry', 'gemstone'].map((t) => ({
+      label: PAGE[t],
+      sub: !this.state.loaded ? '…' : t === 'diamond' ? plural(catsOf('diamond').length, 'collection', 'collections')
+        : t === 'jewelry' ? `${plural(catsOf('jewelry').length, 'collection', 'collections')} · ${plural(this.state.subcategories.length, 'piece type', 'piece types')}`
+        : `${plural(nat + lab, 'stone', 'stones')} · ${nat} natural · ${lab} lab`,
+      cls: activeType === t ? 'on' : '', selected: activeType === t ? 'true' : 'false',
+      isDiamond: t === 'diamond', isJewelry: t === 'jewelry', isGem: t === 'gemstone',
+      select: () => this.selectScope(t),
+    }));
+    const listTabs = LISTS[activeType].map((l) => ({
+      text: `${l.label} (${this.rowsOf(activeType, l.key).length})`,
+      checked: l.key === activeList,
+      select: () => this.selectList(l.key),
+    }));
+    const where = WHERE[`${activeType}:${activeList}`] || ['', ''];
+    const addWord = isSub ? 'piece type' : activeType === 'gemstone' ? `${activeList === 'lab' ? 'lab-created' : 'natural'} stone` : `${activeType} collection`;
+    const editingSub = this.state.editingKind === 'subcategory';
 
     return {
       adminName: this.state.admin ? this.state.admin.fullName : '',
@@ -407,40 +554,38 @@ class Component extends DCLogic {
       hasNewContact: this.state.newContactCount > 0,
       newInquiryCount: this.state.newInquiryCount || 0,
       hasNewInquiry: this.state.newInquiryCount > 0,
-      errorMessage: this.state.errorMessage,
+      errorMessage: this.state.errorMessage, flash: this.state.flash,
 
-      isDiamondTab: activeType === 'diamond', isJewelryTab: activeType === 'jewelry',
-      isGemstoneTab: activeType === 'gemstone', isSubcategoryTab: isSubTab,
-      selectDiamondTab: () => this.setState({ activeType: 'diamond', search: '' }),
-      selectJewelryTab: () => this.setState({ activeType: 'jewelry', search: '' }),
-      selectGemstoneTab: () => this.setState({ activeType: 'gemstone', gemOrigin: 'natural', search: '' }),
-      selectSubcategoryTab: () => this.setState({ activeType: 'subcategory', search: '' }),
-      diamondCount: this.state.categories.filter((c) => c.productType === 'diamond').length,
-      jewelryCount: this.state.categories.filter((c) => c.productType === 'jewelry').length,
-      gemstoneCount: this.state.categories.filter((c) => c.productType === 'gemstone').length,
-      subcategoryCount: this.state.subcategories.length,
-
-      isGemAll: this.state.gemOrigin === 'all', isGemNatural: this.state.gemOrigin === 'natural', isGemLab: this.state.gemOrigin === 'lab',
-      selectGemAll: () => this.setState({ gemOrigin: 'all' }),
-      selectGemNatural: () => this.setState({ gemOrigin: 'natural' }),
-      selectGemLab: () => this.setState({ gemOrigin: 'lab' }),
+      scopeTabs, listTabs,
+      whereTitle: where[0], whereText: where[1],
+      hasOverlaps: overlaps.length > 0, overlaps,
+      overlapTitle: overlaps.length === 1 ? '1 entry overlaps with another feature' : `${overlaps.length} entries overlap with other features`,
+      overlapIntro: `Each product can sit in only one ${def.one}, so a list that mixes different ideas forces you to choose. These repeat something the site already does another way — switching them off is usually the cleanest fix (nothing is deleted, and their products stay on the site under “All”).`,
 
       search: this.state.search,
-      handleSearch: (e) => this.handleSearch(e),
-      totalForTab, visibleRows, reorderHint,
+      handleSearch: (e) => this.setState({ search: e.target.value }),
+      countText: this.state.search.trim() ? `${visibleRows.length} of ${rowsAll.length}` : plural(rowsAll.length, def.one, def.many),
+      visibleRows,
+      noRows: this.state.loaded && visibleRows.length === 0,
+      noRowsText: rowsAll.length ? 'Nothing matches that search.' : `No ${def.many} yet — add the first one with the button above.`,
+      reorderHint: canReorder ? (rowsAll.length > 1 ? 'Drag ⠿ to change the order shoppers see.' : '') : 'Clear the search box to drag-reorder.',
 
-      addLabel: isSubTab ? 'Subcategory' : typeLabel + ' Category',
-      addButtonLabel: `+ Add ${isSubTab ? 'Subcategory' : typeLabel + ' Category'}`,
+      addButtonLabel: `+ Add ${addWord}`,
       openAdd: () => this.openAdd(),
 
       dialogOpen: this.state.dialogOpen,
-      dialogTitle: (this.state.editingId ? 'Edit ' : 'Add ') + (this.state.editingKind === 'subcategory' ? 'Subcategory' : typeLabel + ' Category'),
+      dialogTitle: `${this.state.editingId ? 'Rename' : 'Add'} ${editingSub ? 'piece type' : addWord}`,
+      namePlaceholder: isSub ? 'e.g. Rings' : activeType === 'gemstone' ? 'e.g. Ruby' : activeType === 'jewelry' ? 'e.g. Bridal' : 'e.g. Matching Pairs',
+      nameHint: this.state.editingId ? 'Products keep their place — only the name shoppers see changes.'
+        : isSub ? 'What kind of piece it is — Rings, Earrings, Pendants…'
+        : activeType === 'gemstone' ? 'The stone itself — Ruby, Sapphire… Trade names like “Burma Ruby” go in the product’s Display name instead.'
+        : 'A way to browse that isn’t already a filter — shape, colour, metal and certificate are filters already.',
       closeDialog: () => this.closeDialog(),
       stop: (e) => e.stopPropagation(),
       form: this.state.form,
-      setFormName: (e) => this.setFormName(e),
-      setFormGroup: (e) => this.setFormGroup(e),
-      showOriginChoice: !this.state.editingId && this.state.editingKind === 'category' && this.state.activeType === 'gemstone',
+      setFormName: (e) => this.setState({ form: { ...this.state.form, name: e.target.value } }),
+      setFormGroup: (e) => this.setState({ form: { ...this.state.form, groupKey: e.target.value } }),
+      showOriginChoice: !this.state.editingId && !editingSub && activeType === 'gemstone',
       dialogError: this.state.dialogError,
       saving: this.state.saving,
       saveLabel: this.state.saving ? 'Saving…' : 'Save',

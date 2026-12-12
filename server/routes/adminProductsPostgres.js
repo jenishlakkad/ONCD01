@@ -223,6 +223,39 @@ router.get('/', asyncRoute(async (req, res) => {
   res.json({ data: await fullProducts(rows) });
 }));
 
+// Catalog rules every save follows (form, API):
+//  • the category must belong to the product's own type;
+//  • a gemstone's origin follows its stone (Categories › Gemstones › Natural
+//    / Lab-created), and a blank display name falls back to the stone's
+//    name — so "Lab Ruby" can never be saved as Natural.
+async function applyCatalogRules(b, existing) {
+  if (b.status != null && !['active', 'hidden'].includes(b.status)) throw new ApiError(400, 'Status must be “active” or “hidden”.');
+  const type = b.type || (existing && existing.type);
+  const catId = b.category_id !== undefined ? b.category_id : existing && existing.category_id;
+  if (b.category_id != null) {
+    const c = await db.get(
+      'SELECT c.name, c.group_key, pt.key AS type FROM categories c JOIN product_types pt ON pt.id = c.product_type_id WHERE c.id = $1',
+      [b.category_id]
+    );
+    if (!c) throw new ApiError(400, 'That category no longer exists — pick another.');
+    if (type && c.type !== type) throw new ApiError(400, `“${c.name}” is a ${c.type} category — pick one of the ${type} categories.`);
+  }
+  if (type === 'gemstone' && catId != null) {
+    const c = await db.get('SELECT name, group_key FROM categories WHERE id = $1', [catId]);
+    if (c && c.group_key) b.origin = c.group_key === 'lab' ? 'Lab Created' : 'Natural';
+    const name = b.stone_name !== undefined ? b.stone_name : existing && existing.stone_name;
+    // A name that was only the old stone's name was automatic, so it moves
+    // with the stone ("Ruby" → "Sapphire"); a name someone typed stays.
+    let wasAuto = false;
+    if (c && name && existing && existing.category_id != null && String(existing.category_id) !== String(catId)) {
+      const old = await db.get('SELECT name FROM categories WHERE id = $1', [existing.category_id]);
+      wasAuto = !!old && String(name).trim().toLowerCase() === String(old.name).trim().toLowerCase();
+    }
+    if (c && (name == null || !String(name).trim() || wasAuto)) b.stone_name = c.name;
+  }
+  if (type && type !== 'jewelry' && b.subcategory_id != null) b.subcategory_id = null;
+}
+
 router.post('/', asyncRoute(async (req, res) => {
   const b = pickBody(req.body || {});
   if (!b.sku || !String(b.sku).trim()) throw new ApiError(400, 'SKU is required.');
@@ -231,6 +264,7 @@ router.post('/', asyncRoute(async (req, res) => {
   if (dup) throw new ApiError(409, `A product with SKU ${b.sku} already exists.`);
   await applyOwnDiscount(b, null);
   await applyExclusive(b);
+  await applyCatalogRules(b, null);
 
   const cols = Object.keys(b);
   const placeholders = cols.map((_, i) => `$${i + 1}`).join(', ');
@@ -253,6 +287,7 @@ router.put('/:id', asyncRoute(async (req, res) => {
   }
   await applyOwnDiscount(b, existing);
   await applyExclusive(b);
+  await applyCatalogRules(b, existing);
   const cols = Object.keys(b);
   if (cols.length) {
     const setClause = cols.map((c, i) => `${c} = $${i + 1}`).join(', ');

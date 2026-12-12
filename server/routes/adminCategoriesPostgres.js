@@ -28,10 +28,15 @@ async function typeIdByKey(key) {
 // still tie on name, so the same SQLite-BINARY-preserving fix is applied
 // defensively, at zero cost, consistent with how subcategories was handled
 // proactively in Step 8.
+// What a regular shopper can see: active, visible and not members-only
+// (the exclusive column may not exist yet — read through to_jsonb).
+const PUBLIC_SQL = "p.status = 'active' AND p.visibility = 'visible' AND NOT COALESCE((to_jsonb(p) ->> 'exclusive')::boolean, FALSE)";
+
 router.get('/', asyncRoute(async (req, res) => {
   const rows = await db.all(
     `SELECT c.id, c.name, c.group_key AS "groupKey", c.sort_order AS "sortOrder", c.enabled, pt.key AS "productType",
-            (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id) AS "productCount"
+            (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id) AS "productCount",
+            (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id AND ${PUBLIC_SQL}) AS "liveCount"
      FROM categories c JOIN product_types pt ON pt.id = c.product_type_id
      ORDER BY pt.key, c.group_key, c.sort_order, c.name COLLATE "C"`
   );
@@ -40,7 +45,7 @@ router.get('/', asyncRoute(async (req, res) => {
   // productCount needs the same treatment. `enabled` is a real BOOLEAN
   // column here (unchanged internally) but the existing SQLite API has
   // always returned it as 1/0 — normalized only in this response mapping.
-  res.json({ data: rows.map((r) => ({ ...r, id: Number(r.id), productCount: Number(r.productCount), enabled: r.enabled ? 1 : 0 })) });
+  res.json({ data: rows.map((r) => ({ ...r, id: Number(r.id), productCount: Number(r.productCount), liveCount: Number(r.liveCount), enabled: r.enabled ? 1 : 0 })) });
 }));
 
 router.post('/', asyncRoute(async (req, res) => {
@@ -125,10 +130,11 @@ router.delete('/:id', asyncRoute(async (req, res) => {
 router.get('/subcategories', asyncRoute(async (req, res) => {
   const rows = await db.all(
     `SELECT s.id, s.name, s.sort_order AS "sortOrder", s.enabled,
-            (SELECT COUNT(*) FROM products p WHERE p.subcategory_id = s.id) AS "productCount"
+            (SELECT COUNT(*) FROM products p WHERE p.subcategory_id = s.id) AS "productCount",
+            (SELECT COUNT(*) FROM products p WHERE p.subcategory_id = s.id AND ${PUBLIC_SQL}) AS "liveCount"
      FROM subcategories s ORDER BY s.sort_order, s.name COLLATE "C"`
   );
-  res.json({ data: rows.map((r) => ({ ...r, id: Number(r.id), productCount: Number(r.productCount), enabled: r.enabled ? 1 : 0 })) });
+  res.json({ data: rows.map((r) => ({ ...r, id: Number(r.id), productCount: Number(r.productCount), liveCount: Number(r.liveCount), enabled: r.enabled ? 1 : 0 })) });
 }));
 
 router.post('/subcategories', asyncRoute(async (req, res) => {

@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#201d18">
 <script src="./utils/diamondLoader.js"></script>
+<script src="./utils/adminShell.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -28,30 +29,43 @@ a:hover{color:var(--color-accent-700)}
 <div class="adm-shell" style="background:var(--color-bg);color:var(--color-text);">
   <aside style="background:var(--color-neutral-900);color:var(--color-neutral-300);padding:24px 16px;display:flex;flex-direction:column;gap:4px;">
     <div style="font-family:var(--font-heading);font-weight:600;font-size:17px;color:#f8f4f4;letter-spacing:.08em;padding:0 8px 20px;"><a href="AdminDashboard.dc.html" class="brand-link" aria-label="Admin dashboard">ONCD ADMIN</a></div>
-    <a href="AdminDashboard.dc.html" class="side-item">Dashboard</a>
-    <a href="AdminUsers.dc.html" class="side-item">User Approval</a>
-    <a href="AdminContact.dc.html" class="side-item">Contact Messages
-      <sc-if value="{{ hasNewContact }}" hint-placeholder-val="{{ false }}">
-        <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newContactCount }}</span>
-      </sc-if>
-    </a>
-    <a href="AdminInquiries.dc.html" class="side-item">Inquiries
-      <sc-if value="{{ hasNewInquiry }}" hint-placeholder-val="{{ false }}">
-        <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newInquiryCount }}</span>
-      </sc-if>
-    </a>
-    <a href="AdminProducts.dc.html" class="side-item">Products</a>
-    <a href="AdminSales.dc.html" class="side-item">Sales &amp; Discounts</a>
-    <a href="AdminExclusive.dc.html" class="side-item">Exclusive Collection</a>
-    <a href="AdminCategories.dc.html" class="side-item">Categories</a>
-    <a href="AdminAttributes.dc.html" class="side-item">Attributes</a>
-    <a href="AdminProductTypes.dc.html" class="side-item">Product Types</a>
-    <a href="AdminHomepage.dc.html" class="side-item">Homepage</a>
-    <a href="AdminAbout.dc.html" class="side-item">About Page</a>
-    <a href="AdminSeo.dc.html" class="side-item">SEO</a>
-    <a href="AdminRoles.dc.html" class="side-item">Roles</a>
-    <a href="AdminAudit.dc.html" class="side-item">Audit Reports</a>
-    <a href="AdminSettings.dc.html" class="side-item active">Settings</a>
+    <button type="button" class="adm-menu-btn" aria-expanded="false" aria-label="Open the admin menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu<span class="cur"></span></button>
+    <a href="AdminDashboard.dc.html" class="side-item" data-perm="dashboard">Dashboard</a>
+    <div class="side-sec" data-sec="customers">
+      <div class="side-h">Customers</div>
+      <a href="AdminInquiries.dc.html" class="side-item" data-perm="contact">Inquiries
+        <sc-if value="{{ hasNewInquiry }}" hint-placeholder-val="{{ false }}">
+          <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newInquiryCount }}</span>
+        </sc-if>
+      </a>
+      <a href="AdminContact.dc.html" class="side-item" data-perm="contact">Contact Messages
+        <sc-if value="{{ hasNewContact }}" hint-placeholder-val="{{ false }}">
+          <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newContactCount }}</span>
+        </sc-if>
+      </a>
+      <a href="AdminUsers.dc.html" class="side-item" data-perm="users">User Approval</a>
+      <a href="AdminExclusive.dc.html" class="side-item" data-perm="exclusive">Exclusive Collection</a>
+    </div>
+    <div class="side-sec" data-sec="catalog">
+      <div class="side-h">Catalog</div>
+      <a href="AdminProducts.dc.html" class="side-item" data-perm="products">Products</a>
+      <a href="AdminCategories.dc.html" class="side-item" data-perm="categories">Categories</a>
+      <a href="AdminAttributes.dc.html" class="side-item" data-perm="categories">Attributes</a>
+      <a href="AdminSales.dc.html" class="side-item" data-perm="products">Sales &amp; Discounts</a>
+      <a href="AdminProductTypes.dc.html" class="side-item" data-perm="producttypes">Product Types</a>
+    </div>
+    <div class="side-sec" data-sec="website">
+      <div class="side-h">Website</div>
+      <a href="AdminHomepage.dc.html" class="side-item" data-perm="homepage">Homepage</a>
+      <a href="AdminAbout.dc.html" class="side-item" data-perm="about">About Page</a>
+      <a href="AdminSeo.dc.html" class="side-item" data-perm="seo">SEO</a>
+    </div>
+    <div class="side-sec" data-sec="system">
+      <div class="side-h">System</div>
+      <a href="AdminSettings.dc.html" class="side-item active" data-perm="settings" aria-current="page">Settings</a>
+      <a href="AdminRoles.dc.html" class="side-item" data-perm="roles">Roles</a>
+      <a href="AdminAudit.dc.html" class="side-item" data-perm="audit">Audit Reports</a>
+    </div>
     <div class="adm-back" style="margin-top:auto;padding-top:20px;border-top:1px solid rgba(248,244,244,.1);">
       <a href="Home.dc.html" class="side-item" style="color:var(--color-neutral-300);">← Back to Website</a>
     </div>
@@ -61,6 +75,7 @@ a:hover{color:var(--color-accent-700)}
     <div class="adm-page-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;">
       <div><h6 style="color:var(--color-accent-700);">System</h6><h1 style="font-size:28px;margin-top:6px;">Settings</h1></div>
       <div style="display:flex;align-items:center;gap:12px;">
+        <oncd-help page="settings"></oncd-help>
         <div class="tag tag-outline">Admin: {{ adminName }}</div>
         <button onClick="{{ handleLogout }}" class="btn btn-ghost" style="padding:6px 10px;font-size:12px;">Log Out</button>
       </div>
@@ -87,7 +102,13 @@ a:hover{color:var(--color-accent-700)}
     </div>
 
     <h4>Price Visibility</h4>
-    <p style="opacity:.65;font-size:13px;margin-top:0;">Controls how prices display across the entire website.</p>
+    <p style="opacity:.65;font-size:13px;margin-top:0;">Controls how prices display across the entire website. A single product can override this in its form (“Price Visibility”).</p>
+    <sc-if value="{{ pricesMasterOff }}" hint-placeholder-val="{{ false }}">
+      <div style="border:1px solid #f0d9a8;background:#fff8ea;border-radius:10px;padding:12px 14px;font-size:13px;margin:10px 0 4px;max-width:680px;">
+        <strong>Every price is hidden right now</strong> by the old “Prices” master switch, whatever you choose below. That switch has been retired — this page is now the one place for prices.
+        <div style="margin-top:8px;"><button type="button" class="btn btn-primary" style="padding:6px 12px;font-size:12px;" onClick="{{ pricesOn }}">Stop hiding every price — follow the setting below</button></div>
+      </div>
+    </sc-if>
     <div style="display:flex;flex-direction:column;gap:10px;margin:12px 0 28px;">
       <sc-for list="{{ priceModes }}" as="m" hint-placeholder-count="5">
         <label class="radio"><input type="radio" name="priceMode" checked="{{ m.checked }}" onChange="{{ m.select }}"/><span class="dot"></span>{{ m.label }}</label>
@@ -139,8 +160,8 @@ class Component extends DCLogic {
       const res = await fetch('/api/admin/settings', { credentials: 'same-origin' });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to load settings.');
-      const { priceMode, ...form } = json.data;
-      this.setState({ form, priceMode, errorMessage: '' });
+      const { priceMode, pricesMasterOff, ...form } = json.data;
+      this.setState({ form, priceMode, pricesMasterOff: !!pricesMasterOff, errorMessage: '' });
     } catch (err) {
       this.setState({ errorMessage: err.message });
     }
@@ -197,6 +218,15 @@ class Component extends DCLogic {
     Object.keys(this.emptyForm).forEach((k) => { fh[k] = (e) => this.setField(k, e.target.value); });
     return {
       priceModes,
+      pricesMasterOff: !!this.state.pricesMasterOff,
+      pricesOn: async () => {
+        try {
+          const res = await fetch('/api/admin/settings/prices-master-on', { method: 'POST', credentials: 'same-origin' });
+          const json = await res.json();
+          if (!res.ok) throw new Error(json.error || 'Could not change it.');
+          this.setState({ pricesMasterOff: false, savedMessage: 'Prices now follow the setting below.' });
+        } catch (err) { this.setState({ errorMessage: err.message }); }
+      },
       form: this.state.form, fh,
       errorMessage: this.state.errorMessage,
       savedMessage: this.state.savedMessage,

@@ -6,6 +6,8 @@ export async function fetchAdminSession() {
     const res = await fetch('/api/admin/auth/me', { credentials: 'same-origin' });
     if (!res.ok) return null;
     const json = await res.json();
+    // Hide sidebar links this role can't open (utils/adminShell.js).
+    if (json.data && window.oncdAdminApplyPerms) window.oncdAdminApplyPerms(json.data.permissions);
     return json.data;
   } catch {
     return null;

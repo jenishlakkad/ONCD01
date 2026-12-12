@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#201d18">
 <script src="./utils/diamondLoader.js"></script>
+<script src="./utils/adminShell.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -75,30 +76,43 @@ a:hover{color:var(--color-accent-700)}
 <div class="adm-shell" style="background:var(--color-bg);color:var(--color-text);">
   <aside style="background:var(--color-neutral-900);color:var(--color-neutral-300);padding:24px 16px;display:flex;flex-direction:column;gap:4px;">
     <div style="font-family:var(--font-heading);font-weight:600;font-size:17px;color:#f8f4f4;letter-spacing:.08em;padding:0 8px 20px;"><a href="AdminDashboard.dc.html" class="brand-link" aria-label="Admin dashboard">ONCD ADMIN</a></div>
-    <a href="AdminDashboard.dc.html" class="side-item">Dashboard</a>
-    <a href="AdminUsers.dc.html" class="side-item">User Approval</a>
-    <a href="AdminContact.dc.html" class="side-item">Contact Messages
-      <sc-if value="{{ hasNewContact }}" hint-placeholder-val="{{ false }}">
-        <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newContactCount }}</span>
-      </sc-if>
-    </a>
-    <a href="AdminInquiries.dc.html" class="side-item">Inquiries
-      <sc-if value="{{ hasNewInquiry }}" hint-placeholder-val="{{ false }}">
-        <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newInquiryCount }}</span>
-      </sc-if>
-    </a>
-    <a href="AdminProducts.dc.html" class="side-item active">Products</a>
-    <a href="AdminSales.dc.html" class="side-item">Sales &amp; Discounts</a>
-    <a href="AdminExclusive.dc.html" class="side-item">Exclusive Collection</a>
-    <a href="AdminCategories.dc.html" class="side-item">Categories</a>
-    <a href="AdminAttributes.dc.html" class="side-item">Attributes</a>
-    <a href="AdminProductTypes.dc.html" class="side-item">Product Types</a>
-    <a href="AdminHomepage.dc.html" class="side-item">Homepage</a>
-    <a href="AdminAbout.dc.html" class="side-item">About Page</a>
-    <a href="AdminSeo.dc.html" class="side-item">SEO</a>
-    <a href="AdminRoles.dc.html" class="side-item">Roles</a>
-    <a href="AdminAudit.dc.html" class="side-item">Audit Reports</a>
-    <a href="AdminSettings.dc.html" class="side-item">Settings</a>
+    <button type="button" class="adm-menu-btn" aria-expanded="false" aria-label="Open the admin menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu<span class="cur"></span></button>
+    <a href="AdminDashboard.dc.html" class="side-item" data-perm="dashboard">Dashboard</a>
+    <div class="side-sec" data-sec="customers">
+      <div class="side-h">Customers</div>
+      <a href="AdminInquiries.dc.html" class="side-item" data-perm="contact">Inquiries
+        <sc-if value="{{ hasNewInquiry }}" hint-placeholder-val="{{ false }}">
+          <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newInquiryCount }}</span>
+        </sc-if>
+      </a>
+      <a href="AdminContact.dc.html" class="side-item" data-perm="contact">Contact Messages
+        <sc-if value="{{ hasNewContact }}" hint-placeholder-val="{{ false }}">
+          <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newContactCount }}</span>
+        </sc-if>
+      </a>
+      <a href="AdminUsers.dc.html" class="side-item" data-perm="users">User Approval</a>
+      <a href="AdminExclusive.dc.html" class="side-item" data-perm="exclusive">Exclusive Collection</a>
+    </div>
+    <div class="side-sec" data-sec="catalog">
+      <div class="side-h">Catalog</div>
+      <a href="AdminProducts.dc.html" class="side-item active" data-perm="products" aria-current="page">Products</a>
+      <a href="AdminCategories.dc.html" class="side-item" data-perm="categories">Categories</a>
+      <a href="AdminAttributes.dc.html" class="side-item" data-perm="categories">Attributes</a>
+      <a href="AdminSales.dc.html" class="side-item" data-perm="products">Sales &amp; Discounts</a>
+      <a href="AdminProductTypes.dc.html" class="side-item" data-perm="producttypes">Product Types</a>
+    </div>
+    <div class="side-sec" data-sec="website">
+      <div class="side-h">Website</div>
+      <a href="AdminHomepage.dc.html" class="side-item" data-perm="homepage">Homepage</a>
+      <a href="AdminAbout.dc.html" class="side-item" data-perm="about">About Page</a>
+      <a href="AdminSeo.dc.html" class="side-item" data-perm="seo">SEO</a>
+    </div>
+    <div class="side-sec" data-sec="system">
+      <div class="side-h">System</div>
+      <a href="AdminSettings.dc.html" class="side-item" data-perm="settings">Settings</a>
+      <a href="AdminRoles.dc.html" class="side-item" data-perm="roles">Roles</a>
+      <a href="AdminAudit.dc.html" class="side-item" data-perm="audit">Audit Reports</a>
+    </div>
     <div class="adm-back" style="margin-top:auto;padding-top:20px;border-top:1px solid rgba(248,244,244,.1);">
       <a href="Home.dc.html" class="side-item" style="color:var(--color-neutral-300);">← Back to Website</a>
     </div>
@@ -108,6 +122,7 @@ a:hover{color:var(--color-accent-700)}
     <div class="adm-page-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
       <div><h6 style="color:var(--color-accent-700);">Catalog</h6><h1 style="font-size:28px;margin-top:6px;">Products</h1></div>
       <div style="display:flex;align-items:center;gap:12px;">
+        <oncd-help page="products"></oncd-help>
         <div class="tag tag-outline">Admin: {{ adminName }}</div>
         <button onClick="{{ handleLogout }}" class="btn btn-ghost" style="padding:6px 10px;font-size:12px;">Log Out</button>
       </div>
@@ -345,7 +360,7 @@ a:hover{color:var(--color-accent-700)}
           <div class="field" style="margin-top:14px;"><label>SKU</label><input class="input" value="{{ form.sku }}" onChange="{{ fh.sku }}"/></div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
             <div class="field">
-              <label>Category</label>
+              <label>{{ categoryLabel }}</label>
               <select class="input" value="{{ form.category_id }}" onChange="{{ fh.category_id }}">
                 <option value="">— Select —</option>
                 <sc-for list="{{ categoryOptions }}" as="c" hint-placeholder-count="5">
@@ -355,7 +370,7 @@ a:hover{color:var(--color-accent-700)}
             </div>
             <sc-if value="{{ isJewelryForm }}" hint-placeholder-val="{{ false }}">
               <div class="field">
-                <label>Subcategory</label>
+                <label>Piece type</label>
                 <select class="input" value="{{ form.subcategory_id }}" onChange="{{ fh.subcategory_id }}">
                   <option value="">— Select —</option>
                   <sc-for list="{{ subcategoryOptions }}" as="s" hint-placeholder-count="5">
@@ -417,9 +432,12 @@ a:hover{color:var(--color-accent-700)}
 
           <sc-if value="{{ isJewelryForm }}" hint-placeholder-val="{{ false }}">
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px;">
-              <div class="field"><label>Metal</label><input class="input" value="{{ form.metal }}" onChange="{{ fh.metal }}"/></div>
-              <div class="field"><label>Gold Purity</label><input class="input" value="{{ form.gold_purity }}" onChange="{{ fh.gold_purity }}"/></div>
-              <div class="field"><label>Gold Color</label><input class="input" value="{{ form.gold_color }}" onChange="{{ fh.gold_color }}"/></div>
+              <div class="field"><label>Metal</label><input class="input" value="{{ form.metal }}" onChange="{{ fh.metal }}" list="dl-metal" autocomplete="off"/></div>
+              <div class="field"><label>Gold Purity</label><input class="input" value="{{ form.gold_purity }}" onChange="{{ fh.gold_purity }}" list="dl-purity" autocomplete="off"/></div>
+              <div class="field"><label>Gold Color</label><input class="input" value="{{ form.gold_color }}" onChange="{{ fh.gold_color }}" list="dl-metalcolor" autocomplete="off"/></div>
+              <datalist id="dl-metal"><sc-for list="{{ metalSuggest }}" as="opt" hint-placeholder-count="2"><option value="{{ opt }}"></option></sc-for></datalist>
+              <datalist id="dl-purity"><sc-for list="{{ puritySuggest }}" as="opt" hint-placeholder-count="2"><option value="{{ opt }}"></option></sc-for></datalist>
+              <datalist id="dl-metalcolor"><sc-for list="{{ metalColorSuggest }}" as="opt" hint-placeholder-count="2"><option value="{{ opt }}"></option></sc-for></datalist>
               <div class="field"><label>Gold Weight (g)</label><input class="input" value="{{ form.gold_weight_grams }}" onChange="{{ fh.gold_weight_grams }}"/></div>
               <div class="field">
                 <label>Jewelry Certificate Authority</label>
@@ -490,13 +508,14 @@ a:hover{color:var(--color-accent-700)}
 
           <sc-if value="{{ isGemstoneForm }}" hint-placeholder-val="{{ true }}">
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px;">
-              <div class="field"><label>Stone Name</label><input class="input" value="{{ form.stone_name }}" onChange="{{ fh.stone_name }}"/></div>
+              <div class="field"><label>Display name <span style="opacity:.55;font-weight:400;">(optional)</span></label><input class="input" value="{{ form.stone_name }}" onChange="{{ fh.stone_name }}" placeholder="{{ stoneNamePlaceholder }}"/><span style="font-size:11.5px;opacity:.6;margin-top:4px;display:block;">The product's title, e.g. “Burma Ruby”. Blank = the stone's name.</span></div>
               <div class="field">
                 <label>Origin</label>
-                <select class="input" value="{{ form.origin }}" onChange="{{ fh.origin }}">
+                <select class="input" value="{{ form.origin }}" onChange="{{ fh.origin }}" disabled="{{ originLocked }}">
                   <option value="Natural">Natural</option>
                   <option value="Lab Created">Lab Created</option>
                 </select>
+                <sc-if value="{{ originLocked }}" hint-placeholder-val="{{ false }}"><span style="font-size:11.5px;opacity:.6;margin-top:4px;display:block;">Set by the stone you chose (Categories › Gemstones).</span></sc-if>
               </div>
               <div class="field"><label>Weight (ct)</label><input class="input" value="{{ form.weight_carat }}" onChange="{{ fh.weight_carat }}"/></div>
               <div class="field">
@@ -793,7 +812,7 @@ class Component extends DCLogic {
     form: this.emptyForm, dialogError: '', saving: false, saveStatus: '',
     formDirty: false, mediaDirty: false,
     categoryOptions: [], subcategoryOptions: [],
-    shapeOptions: [], colorOptions: [], certOptions: [],
+    shapeOptions: [], colorOptions: [], certOptions: [], attrRows: [],
     variantRows: [],
     mediaItems: [], draggingMediaId: null, mediaError: '', mediaBusy: false,
     importBusy: false, importOpen: false, importResult: null, importPhase: null, importType: null, importFileName: '', downloadBusy: false,
@@ -890,9 +909,32 @@ class Component extends DCLogic {
       const res = await fetch('/api/attributes', { credentials: 'same-origin' });
       const json = await res.json();
       if (!res.ok) return;
-      const byType = (t) => json.data.filter((a) => a.attributeType === t).map((a) => a.name);
-      this.setState({ shapeOptions: byType('shape'), colorOptions: byType('color'), certOptions: byType('certification') });
+      // Every catalog's lists (Admin > Attributes); the form picks the ones
+      // for the product type being edited — see attrOptions().
+      this.setState({ attrRows: json.data, shapeOptions: [], colorOptions: [], certOptions: [] });
     } catch { /* dropdowns just stay empty; typing a value in the "current" fallback still works */ }
+  }
+
+  // The list a product type uses for a kind: its own (e.g. "gemstone:shape")
+  // once created in Admin > Attributes, else the Diamonds list of that kind.
+  attrOptions(productType, kind) {
+    const rows = this.state.attrRows || [];
+    const own = productType === 'diamond' ? kind : `${productType}:${kind}`;
+    const names = (t) => rows.filter((a) => a.attributeType === t).map((a) => a.name);
+    const mine = names(own);
+    if (mine.length || productType === 'diamond') return mine;
+    // A gemstone's colour is not a diamond colour grade (D–Z), so until
+    // Gemstones has its own Colours list, offer the colours gemstones
+    // already carry plus the common ones. (Jewelry's "Stone Color" is
+    // usually a diamond grade, so it keeps the Diamonds list.)
+    if (kind === 'color' && productType === 'gemstone') {
+      const seen = new Map();
+      const add = (v) => { const t = String(v || '').trim(); if (t && !seen.has(t.toLowerCase())) seen.set(t.toLowerCase(), t); };
+      (this.state.products || []).filter((p) => p.type === productType).forEach((p) => add(p.color));
+      ['White', 'Colorless', 'Yellow', 'Orange', 'Pink', 'Red', 'Purple', 'Violet', 'Blue', 'Teal', 'Green', 'Brown', 'Black', 'Grey', 'Multi-color'].forEach(add);
+      return [...seen.values()].sort((a, b) => a.localeCompare(b));
+    }
+    return ['shape', 'color', 'certification'].includes(kind) ? names(kind) : [];
   }
 
   async loadGlobalPriceMode() {
@@ -1012,7 +1054,21 @@ class Component extends DCLogic {
     }));
   }
 
-  setFormField(key, val) { this.setState({ form: { ...this.state.form, [key]: val }, formDirty: true }); }
+  setFormField(key, val) {
+    const patch = { [key]: val };
+    // A gemstone's stone (Categories › Gemstones › Natural / Lab-created)
+    // decides its origin — the two can't disagree.
+    if (key === 'category_id') {
+      const c = this.state.categoryOptions.find((x) => String(x.id) === String(val));
+      if (c && c.groupKey) patch.origin = c.groupKey === 'lab' ? 'Lab Created' : 'Natural';
+      // A display name that was just the old stone's name was automatic —
+      // clear it so the new stone's name is used.
+      const prev = this.state.categoryOptions.find((x) => String(x.id) === String(this.state.form.category_id));
+      const nm = String(this.state.form.stone_name || '').trim().toLowerCase();
+      if (prev && nm && nm === String(prev.name).trim().toLowerCase()) patch.stone_name = '';
+    }
+    this.setState({ form: { ...this.state.form, ...patch }, formDirty: true });
+  }
 
   isDialogDirty() { return this.state.formDirty || this.state.mediaDirty; }
 
@@ -1951,9 +2007,11 @@ class Component extends DCLogic {
       closeDialog: () => this.requestCloseDialog(),
       stop: (e) => e.stopPropagation(),
       form: this.state.form, fh,
-      shapeOptions: withCurrent(this.state.shapeOptions, this.state.form.shape),
-      colorOptions: withCurrent(this.state.colorOptions, this.state.form.color),
-      certOptions: withCurrent(this.state.certOptions, this.state.form.certificate_authority),
+      shapeOptions: withCurrent(this.attrOptions(activeType, 'shape'), this.state.form.shape),
+      colorOptions: withCurrent(this.attrOptions(activeType, 'color'), this.state.form.color),
+      certOptions: withCurrent(this.attrOptions(activeType, 'certification'), this.state.form.certificate_authority),
+      // Suggestions only — these stay free text (Admin > Attributes > Jewelry).
+      metalSuggest: this.attrOptions('jewelry', 'metal'), puritySuggest: this.attrOptions('jewelry', 'purity'), metalColorSuggest: this.attrOptions('jewelry', 'metalColor'),
       globalPriceModeLabel: this.state.globalPriceModeLabel,
       isDiamondForm: activeType === 'diamond', isJewelryForm: activeType === 'jewelry', isGemstoneForm: activeType === 'gemstone',
       saveForm: () => this.saveForm(),
@@ -1980,6 +2038,11 @@ class Component extends DCLogic {
       addMediaOpacity: this.state.mediaBusy ? '.5' : '1',
       addMediaPointerEvents: this.state.mediaBusy ? 'none' : 'auto',
       categoryOptions: this.state.categoryOptions,
+      categoryLabel: activeType === 'gemstone' ? 'Stone' : 'Collection',
+      ...(() => {
+        const c = this.state.categoryOptions.find((x) => String(x.id) === String(this.state.form.category_id));
+        return { originLocked: !!(c && c.groupKey), stoneNamePlaceholder: c ? `e.g. ${c.name}` : 'e.g. Burma Ruby' };
+      })(),
       subcategoryOptions: this.state.subcategoryOptions,
       hasMedia: mediaItems.length > 0,
       mediaItems,

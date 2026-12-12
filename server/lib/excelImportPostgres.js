@@ -89,9 +89,9 @@ const COLUMN_DEFS = {
     col('category_id', 'Category', 'category'),
     col('subcategory_id', 'Subcategory', 'subcategory'),
     col('price_visibility', 'Price Visibility', 'priceVisibility'),
-    col('metal', 'Metal', 'text'),
-    col('gold_purity', 'Gold Purity', 'text'),
-    col('gold_color', 'Gold Color', 'text'),
+    col('metal', 'Metal', 'text', { attr: 'metal' }),
+    col('gold_purity', 'Gold Purity', 'text', { attr: 'purity' }),
+    col('gold_color', 'Gold Color', 'text', { attr: 'metalColor' }),
     col('gold_weight_grams', 'Gold Weight (g)', 'text'),
     col('certificate_authority', 'Jewelry Certificate Authority', 'text', { attr: 'certification', aliases: ['Certificate Authority'] }),
     col('certificate_number', 'Jewelry Certificate Number', 'text', { aliases: ['Certificate Number', 'Jewelry Certificate #'] }),
@@ -182,7 +182,7 @@ const normalizeHeader = (h) => String(h == null ? '' : h).trim().toLowerCase().r
 
 async function typeCategories(type) {
   return db.all(
-    `SELECT c.id, c.name FROM categories c JOIN product_types pt ON pt.id = c.product_type_id
+    `SELECT c.id, c.name, c.group_key FROM categories c JOIN product_types pt ON pt.id = c.product_type_id
      WHERE pt.key = $1 AND c.enabled = TRUE ORDER BY c.sort_order, c.name`,
     [type]
   );
@@ -190,22 +190,35 @@ async function typeCategories(type) {
 async function allSubcategories() {
   return db.all('SELECT id, name FROM subcategories WHERE enabled = TRUE ORDER BY sort_order, name');
 }
-// The same lists the form's Shape / Color / Certificate dropdowns offer.
-async function attributeLists() {
+// The same lists the form's dropdowns offer for this product type: its own
+// lists in Admin > Attributes, or the Diamonds list while it has none yet
+// (lib/attributeScopes.js). Keyed by kind: shape, color, certification,
+// metal, purity, metalColor.
+async function attributeLists(productType) {
+  const scopes = require('./attributeScopes');
   let rows = [];
   try {
     rows = await db.all('SELECT attribute_type, name FROM product_attributes WHERE enabled = TRUE ORDER BY sort_order, name');
   } catch (err) {
     if (!(err && err.code === '42P01')) throw err;
   }
-  const out = { shape: [], color: [], certification: [] };
-  for (const r of rows) if (out[r.attribute_type]) out[r.attribute_type].push(r.name);
+  const ready = new Set(rows.map((r) => r.attribute_type));
+  const scope = scopes.SCOPES[productType] || scopes.SCOPES.diamond;
+  const listFor = {}; // attribute_type in use -> kind
+  const out = { shape: [], color: [], certification: [], metal: [], purity: [], metalColor: [] };
+  for (const g of scope.groups) {
+    const own = scopes.attrTypeOf(productType in scopes.SCOPES ? productType : 'diamond', g.kind);
+    const use = ready.has(own) ? own : (scopes.fallbackType(own) || own);
+    listFor[use] = g.kind;
+  }
+  for (const r of rows) if (listFor[r.attribute_type]) out[listFor[r.attribute_type]].push(r.name);
   // Values merged into an entry are recognised as typed (kept as they are).
   try {
-    for (const al of await require('./attributeAliases').loadAliases()) if (out[al.type]) out[al.type].push(al.alias);
+    for (const al of await require('./attributeAliases').loadAliases()) if (listFor[al.type]) out[listFor[al.type]].push(al.alias);
   } catch (_) { /* merges not set up */ }
   return out;
 }
+const ATTR_WORD = { certification: 'certificate', metalColor: 'metal colour', purity: 'gold purity', color: 'colour' };
 
 // ── Cell values ───────────────────────────────────────────────────────────
 // "$4,800", "USD 4800", "₹ 4,800.50", "4 800" -> number; "" -> null; junk -> NaN.
@@ -260,7 +273,7 @@ async function buildTemplate(type) {
   const example = EXAMPLE_ROWS[type];
   const ws = sheetFromRows(headers, [headers.map((h) => (example[h] !== undefined ? example[h] : ''))]);
 
-  const [cats, subs, attrs] = await Promise.all([typeCategories(type), allSubcategories(), attributeLists()]);
+  const [cats, subs, attrs] = await Promise.all([typeCategories(type), allSubcategories(), attributeLists(type)]);
   const label = TYPE_LABEL[type];
   const info = [
     [`ONCD — ${label} Stock Import`],
@@ -526,7 +539,7 @@ function validateRow(type, row, ctx) {
         if (c.attr && ctx.attrs[c.attr].length) {
           const m = ctx.attrs[c.attr].find((a) => a.toLowerCase() === text.toLowerCase());
           if (m) v = m; // canonical spelling from the form's list
-          else warnings.push(`${c.header} "${text}" isn't in the form's ${c.attr === 'certification' ? 'certificate' : c.attr} list (Admin > Attributes) — imported as typed.`);
+          else warnings.push(`${c.header} "${text}" isn't in the form's ${ATTR_WORD[c.attr] || c.attr} list (Admin > Attributes) — imported as typed.`);
         }
         fields[c.key] = v;
       }
@@ -590,6 +603,21 @@ function validateRow(type, row, ctx) {
 
   if (errors.length) return { ok: false, sku, errors, warnings };
 
+  // A gemstone's origin follows its stone (Categories › Gemstones), and a
+  // blank display name falls back to the stone's name — same rule as the
+  // product form (adminProductsPostgres.js applyCatalogRules).
+  if (type === 'gemstone') {
+    const catId = fields.category_id !== undefined ? fields.category_id : existing && existing.category_id;
+    const cat = catId != null ? ctx.categories.find((x) => Number(x.id) === Number(catId)) : null;
+    if (cat && cat.group_key) {
+      const origin = cat.group_key === 'lab' ? 'Lab Created' : 'Natural';
+      if (fields.origin && fields.origin !== origin) warnings.push(`Origin set to ${origin} — “${cat.name}” is a ${cat.group_key === 'lab' ? 'lab-created' : 'natural'} stone.`);
+      fields.origin = origin;
+    }
+    const name = fields.stone_name !== undefined ? fields.stone_name : existing && existing.stone_name;
+    if (cat && (name == null || !String(name).trim())) fields.stone_name = cat.name;
+  }
+
   if (!existing) {
     for (const c of COLUMN_DEFS[type]) { // defaults for columns the file left out
       if (c.kind === 'enum' && fields[c.key] === undefined) fields[c.key] = c.default;
@@ -636,7 +664,7 @@ async function importWorkbook(type, buffer) {
   }
 
   const [categories, subcategories, attrs, existingRows, offersSchema, exclusiveSchema] = await Promise.all([
-    typeCategories(type), allSubcategories(), attributeLists(), db.all('SELECT * FROM products'), getOffersSchema(), getExclusiveSchema(),
+    typeCategories(type), allSubcategories(), attributeLists(type), db.all('SELECT * FROM products'), getOffersSchema(), getExclusiveSchema(),
   ]);
   const existingBySku = new Map(existingRows.map((r) => [String(r.sku).toLowerCase(), r]));
   const sameType = existingRows.filter((r) => r.type === type).map((r) => r.id);

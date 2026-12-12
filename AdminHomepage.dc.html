@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#201d18">
 <script src="./utils/diamondLoader.js"></script>
+<script src="./utils/adminShell.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -81,36 +82,107 @@ a:hover{color:var(--color-accent-700)}
 .item-fields .field{margin:0;}
 .item-actions{display:flex;flex-direction:column;gap:4px;flex:none;}
 .dlg-link{font-size:12.5px;margin-top:14px;opacity:.8;}
+/* "Shop by" tile manager (Shop by Shape / Jewelry / Gemstones) */
+.tl-intro{font-size:12.5px;opacity:.72;margin:-4px 0 12px;line-height:1.5;}
+.tl-list{display:flex;flex-direction:column;border:1px solid var(--color-divider);border-radius:12px;overflow:hidden;background:var(--color-bg);}
+.tl-row{display:grid;grid-template-columns:auto 52px minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:9px 12px;border-bottom:1px solid var(--color-divider);}
+.tl-item:last-child .tl-row{border-bottom:none;}
+.tl-row.off .tl-thumb,.tl-row.off .tl-main{opacity:.45;}
+.tl-row.open{background:color-mix(in srgb, var(--color-accent-100) 55%, var(--color-bg));}
+.tl-move{display:flex;flex-direction:column;gap:2px;}
+.tl-move button{width:24px;height:18px;border:1px solid var(--color-divider);background:var(--color-bg);border-radius:5px;cursor:pointer;padding:0;font-size:10px;line-height:1;color:inherit;}
+.tl-move button:hover:not(:disabled){border-color:var(--color-accent);color:var(--color-accent-800);}
+.tl-move button:disabled{opacity:.3;cursor:default;}
+.tl-thumb{position:relative;width:52px;height:52px;overflow:hidden;background:#f6f1e7;border:1px solid var(--color-divider);display:block;}
+.tl-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
+.tl-thumb.circle{border-radius:50%;}
+.tl-thumb.arch{border-radius:999px 999px 6px 6px;height:60px;width:46px;margin:0 3px;}
+.tl-thumb.gem{border-radius:9px;transform:rotate(45deg) scale(.78);background:radial-gradient(circle at 50% 40%,#3a2b1f,#120e0b);}
+.tl-thumb.gem img{transform:rotate(-45deg) scale(1.35);}
+.tl-thumb.gem img.tl-art{transform:rotate(-45deg) scale(1.1);}
+.tl-main{min-width:0;}
+.tl-name{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tl-grp{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--color-divider);border-radius:999px;padding:1px 6px;margin-left:6px;opacity:.7;}
+.tl-sub{font-size:11.5px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tl-sub.warn{opacity:1;color:#8a5a00;}
+.tl-pick{border:1px solid var(--color-divider);background:var(--color-bg);border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;color:inherit;max-width:150px;overflow:hidden;text-overflow:ellipsis;}
+.tl-pick:hover,.tl-pick.on{border-color:var(--color-accent);color:var(--color-accent-800);}
+.tl-panel{padding:12px 14px 16px;border-bottom:1px solid var(--color-divider);background:color-mix(in srgb, var(--color-accent-100) 30%, var(--color-bg));}
+.tl-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;}
+.tl-link{background:none;border:none;padding:0;font:inherit;color:var(--color-accent-700);cursor:pointer;text-decoration:underline;text-underline-offset:3px;}
+.tl-sw{position:relative;width:38px;height:21px;border-radius:999px;border:none;cursor:pointer;flex:none;transition:background .2s;}
+.tl-sw span{position:absolute;top:2px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s;}
+.mode-row{display:flex;gap:8px;flex-wrap:wrap;}
+.mode{flex:1 1 220px;display:flex;gap:9px;align-items:flex-start;border:1px solid var(--color-divider);border-radius:10px;padding:9px 11px;cursor:pointer;background:var(--color-bg);font-size:13px;}
+.mode:has(input:checked){border-color:var(--color-accent);background:var(--color-accent-100);}
+.mode input{margin:2px 0 0;accent-color:var(--color-accent);}
+.mode small{display:block;opacity:.65;font-size:11.5px;margin-top:2px;}
+.pick-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 8px;}
+.pick-tools .chk{display:flex;gap:7px;align-items:center;font-size:12.5px;cursor:pointer;}
+.pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:280px;overflow:auto;padding:2px;}
+.pk{position:relative;border:1.5px solid var(--color-divider);border-radius:10px;background:var(--color-bg);padding:6px;cursor:pointer;text-align:left;font:inherit;color:inherit;}
+.pk:hover{border-color:var(--color-accent-300);}
+.pk.dim .pk-img{opacity:.55;}
+.pk.on{border-color:var(--color-accent);box-shadow:0 0 0 2px color-mix(in srgb, var(--color-accent) 30%, transparent);}
+.pk-img{aspect-ratio:1;border-radius:7px;overflow:hidden;background:var(--color-surface);}
+.pk-img img{width:100%;height:100%;object-fit:cover;display:block;}
+.pk-sku{font-size:11px;font-weight:700;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pk-sub{font-size:10.5px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pk-flag{position:absolute;top:10px;left:10px;font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:2px 6px;background:#1d1a16;color:#f3dca2;}
+.pk-check{position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:50%;background:var(--color-accent);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;}
+.photo-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.ph{width:54px;height:54px;border-radius:10px;overflow:hidden;border:2px solid var(--color-divider);padding:0;cursor:pointer;background:none;}
+.ph.on{border-color:var(--color-accent);box-shadow:0 0 0 2px color-mix(in srgb, var(--color-accent) 30%, transparent);}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;}
+.tl-warn{font-size:12px;padding:8px 10px;border-radius:8px;background:#fff7e6;border:1px solid #f0d9a8;margin-top:10px;}
+@media (max-width:640px){
+  .tl-row{grid-template-columns:auto 44px minmax(0,1fr) auto;row-gap:8px;}
+  .tl-row .tl-pick{grid-column:2 / 4;justify-self:start;}
+  .tl-thumb{width:44px;height:44px;}
+}
 </style>
 </helmet>
 
 <div class="adm-shell" style="background:var(--color-bg);color:var(--color-text);">
   <aside style="background:var(--color-neutral-900);color:var(--color-neutral-300);padding:24px 16px;display:flex;flex-direction:column;gap:4px;">
     <div style="font-family:var(--font-heading);font-weight:600;font-size:17px;color:#f8f4f4;letter-spacing:.08em;padding:0 8px 20px;"><a href="AdminDashboard.dc.html" class="brand-link" aria-label="Admin dashboard">ONCD ADMIN</a></div>
-    <a href="AdminDashboard.dc.html" class="side-item">Dashboard</a>
-    <a href="AdminUsers.dc.html" class="side-item">User Approval</a>
-    <a href="AdminContact.dc.html" class="side-item">Contact Messages
-      <sc-if value="{{ hasNewContact }}" hint-placeholder-val="{{ false }}">
-        <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newContactCount }}</span>
-      </sc-if>
-    </a>
-    <a href="AdminInquiries.dc.html" class="side-item">Inquiries
-      <sc-if value="{{ hasNewInquiry }}" hint-placeholder-val="{{ false }}">
-        <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newInquiryCount }}</span>
-      </sc-if>
-    </a>
-    <a href="AdminProducts.dc.html" class="side-item">Products</a>
-    <a href="AdminSales.dc.html" class="side-item">Sales &amp; Discounts</a>
-    <a href="AdminExclusive.dc.html" class="side-item">Exclusive Collection</a>
-    <a href="AdminCategories.dc.html" class="side-item">Categories</a>
-    <a href="AdminAttributes.dc.html" class="side-item">Attributes</a>
-    <a href="AdminProductTypes.dc.html" class="side-item">Product Types</a>
-    <a href="AdminHomepage.dc.html" class="side-item active">Homepage</a>
-    <a href="AdminAbout.dc.html" class="side-item">About Page</a>
-    <a href="AdminSeo.dc.html" class="side-item">SEO</a>
-    <a href="AdminRoles.dc.html" class="side-item">Roles</a>
-    <a href="AdminAudit.dc.html" class="side-item">Audit Reports</a>
-    <a href="AdminSettings.dc.html" class="side-item">Settings</a>
+    <button type="button" class="adm-menu-btn" aria-expanded="false" aria-label="Open the admin menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu<span class="cur"></span></button>
+    <a href="AdminDashboard.dc.html" class="side-item" data-perm="dashboard">Dashboard</a>
+    <div class="side-sec" data-sec="customers">
+      <div class="side-h">Customers</div>
+      <a href="AdminInquiries.dc.html" class="side-item" data-perm="contact">Inquiries
+        <sc-if value="{{ hasNewInquiry }}" hint-placeholder-val="{{ false }}">
+          <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newInquiryCount }}</span>
+        </sc-if>
+      </a>
+      <a href="AdminContact.dc.html" class="side-item" data-perm="contact">Contact Messages
+        <sc-if value="{{ hasNewContact }}" hint-placeholder-val="{{ false }}">
+          <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newContactCount }}</span>
+        </sc-if>
+      </a>
+      <a href="AdminUsers.dc.html" class="side-item" data-perm="users">User Approval</a>
+      <a href="AdminExclusive.dc.html" class="side-item" data-perm="exclusive">Exclusive Collection</a>
+    </div>
+    <div class="side-sec" data-sec="catalog">
+      <div class="side-h">Catalog</div>
+      <a href="AdminProducts.dc.html" class="side-item" data-perm="products">Products</a>
+      <a href="AdminCategories.dc.html" class="side-item" data-perm="categories">Categories</a>
+      <a href="AdminAttributes.dc.html" class="side-item" data-perm="categories">Attributes</a>
+      <a href="AdminSales.dc.html" class="side-item" data-perm="products">Sales &amp; Discounts</a>
+      <a href="AdminProductTypes.dc.html" class="side-item" data-perm="producttypes">Product Types</a>
+    </div>
+    <div class="side-sec" data-sec="website">
+      <div class="side-h">Website</div>
+      <a href="AdminHomepage.dc.html" class="side-item active" data-perm="homepage" aria-current="page">Homepage</a>
+      <a href="AdminAbout.dc.html" class="side-item" data-perm="about">About Page</a>
+      <a href="AdminSeo.dc.html" class="side-item" data-perm="seo">SEO</a>
+    </div>
+    <div class="side-sec" data-sec="system">
+      <div class="side-h">System</div>
+      <a href="AdminSettings.dc.html" class="side-item" data-perm="settings">Settings</a>
+      <a href="AdminRoles.dc.html" class="side-item" data-perm="roles">Roles</a>
+      <a href="AdminAudit.dc.html" class="side-item" data-perm="audit">Audit Reports</a>
+    </div>
     <div class="adm-back" style="margin-top:auto;padding-top:20px;border-top:1px solid rgba(248,244,244,.1);">
       <a href="Home.dc.html" class="side-item" style="color:var(--color-neutral-300);">← Back to Website</a>
     </div>
@@ -118,9 +190,10 @@ a:hover{color:var(--color-accent-700)}
 
   <main style="padding:32px 40px 80px;max-width:1180px;">
     <div class="adm-page-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;gap:12px;flex-wrap:wrap;">
-      <div><h6 style="color:var(--color-accent-700);">Content</h6><h1 style="font-size:28px;margin-top:6px;">Homepage Builder</h1></div>
+      <div><h6 style="color:var(--color-accent-700);">Website</h6><h1 style="font-size:28px;margin-top:6px;">Homepage Builder</h1></div>
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
         <a href="Home.dc.html" target="_blank" rel="noopener" class="btn btn-secondary" style="padding:8px 14px;font-size:12.5px;">View live homepage ↗</a>
+        <oncd-help page="homepage"></oncd-help>
         <div class="tag tag-outline">Admin: {{ adminName }}</div>
         <button onClick="{{ handleLogout }}" class="btn btn-ghost" style="padding:6px 10px;font-size:12px;">Log Out</button>
       </div>
@@ -287,7 +360,7 @@ a:hover{color:var(--color-accent-700)}
          without touching this page. -->
     <sc-if value="{{ secDialogOpen }}" hint-placeholder-val="{{ false }}">
       <div class="dialog-backdrop" style="z-index:100;" onClick="{{ closeSecDialog }}">
-        <div class="dialog" style="max-width:620px;max-height:88vh;overflow:auto;" onClick="{{ stop }}">
+        <div class="dialog" style="max-width:{{ secDialogWidth }};width:100%;max-height:88vh;overflow:auto;" onClick="{{ stop }}">
           <div class="dialog-title">Customize: {{ secDialogLabel }}</div>
           <p class="dlg-desc">{{ secDialogDesc }}</p>
           <sc-if value="{{ secDialogLocked }}" hint-placeholder-val="{{ false }}">
@@ -378,6 +451,78 @@ a:hover{color:var(--color-accent-700)}
                 </div>
               </sc-if>
             </sc-for>
+          </sc-if>
+
+          <sc-if value="{{ tlShow }}" hint-placeholder-val="{{ false }}">
+            <div class="dlg-h">Tiles</div>
+            <p class="tl-intro">{{ tlIntro }}</p>
+            <sc-if value="{{ tlLoading }}" hint-placeholder-val="{{ false }}"><oncd-loader label="Loading tiles" style="min-height:120px;"></oncd-loader></sc-if>
+            <sc-if value="{{ tlError }}" hint-placeholder-val="{{ false }}"><p class="tl-warn">{{ tlError }}</p></sc-if>
+            <sc-if value="{{ tlReady }}" hint-placeholder-val="{{ false }}">
+              <div class="tl-list">
+                <sc-for list="{{ tlRows }}" as="t" hint-placeholder-count="4">
+                  <div class="tl-item">
+                    <div class="tl-row {{ t.cls }}">
+                      <div class="tl-move">
+                        <button type="button" onClick="{{ t.up }}" disabled="{{ t.isFirst }}" aria-label="{{ t.upLabel }}">▲</button>
+                        <button type="button" onClick="{{ t.down }}" disabled="{{ t.isLast }}" aria-label="{{ t.downLabel }}">▼</button>
+                      </div>
+                      <span class="tl-thumb {{ tlThumbShape }}"><img class="tl-art" src="{{ t.art }}" alt=""/><sc-if value="{{ t.photo }}" hint-placeholder-val="{{ false }}"><img class="tl-photo" src="{{ t.photo }}" alt=""/></sc-if></span>
+                      <div class="tl-main">
+                        <div class="tl-name">{{ t.name }}<sc-if value="{{ t.group }}" hint-placeholder-val="{{ false }}"><span class="tl-grp">{{ t.group }}</span></sc-if></div>
+                        <div class="tl-sub {{ t.subCls }}">{{ t.sub }}</div>
+                      </div>
+                      <button type="button" class="tl-pick {{ t.pickCls }}" onClick="{{ t.togglePick }}" title="Choose what this tile shows">{{ t.pickLabel }}</button>
+                      <button type="button" class="tl-sw" onClick="{{ t.toggleShown }}" style="background:{{ t.swBg }};" aria-pressed="{{ t.swPressed }}" aria-label="{{ t.swLabel }}" title="{{ t.swLabel }}"><span style="left:{{ t.swKnob }};"></span></button>
+                    </div>
+                    <sc-if value="{{ t.open }}" hint-placeholder-val="{{ false }}">
+                      <div class="tl-panel">
+                        <div class="mode-row" role="radiogroup" aria-label="What this tile shows">
+                          <label class="mode"><input type="radio" name="tlmode" checked="{{ tlpAuto }}" onChange="{{ tlpSetAuto }}"/><span>Automatic<small>{{ tlpAutoText }}</small></span></label>
+                          <label class="mode"><input type="radio" name="tlmode" checked="{{ tlpPick }}" onChange="{{ tlpSetPick }}"/><span>Choose the piece<small>Pick the one (and its photo) that shows this tile off best.</small></span></label>
+                        </div>
+                        <sc-if value="{{ tlpPick }}" hint-placeholder-val="{{ false }}">
+                          <div class="pick-tools">
+                            <input class="input" value="{{ tlpSearch }}" onChange="{{ tlpSetSearch }}" placeholder="Search SKU, name, colour…" style="flex:1 1 180px;min-width:0;" aria-label="Search"/>
+                            <label class="chk"><input type="checkbox" checked="{{ tlpAll }}" onChange="{{ tlpToggleAll }}"/><span>{{ tlpAllLabel }}</span></label>
+                          </div>
+                          <sc-if value="{{ tlpLoading }}" hint-placeholder-val="{{ false }}"><oncd-loader label="Loading" style="min-height:110px;"></oncd-loader></sc-if>
+                          <div class="pick-grid">
+                            <sc-for list="{{ tlpCandidates }}" as="c" hint-placeholder-count="6">
+                              <button type="button" class="pk {{ c.onClass }}" onClick="{{ c.select }}" title="{{ c.title }}">
+                                <div class="pk-img"><sc-if value="{{ c.img }}" hint-placeholder-val="{{ true }}"><img src="{{ c.img }}" alt="" loading="lazy"/></sc-if></div>
+                                <div class="pk-sku">{{ c.sku }}</div>
+                                <div class="pk-sub">{{ c.sub }}</div>
+                                <sc-if value="{{ c.flag }}" hint-placeholder-val="{{ false }}"><span class="pk-flag">{{ c.flag }}</span></sc-if>
+                                <sc-if value="{{ c.on }}" hint-placeholder-val="{{ false }}"><span class="pk-check">✓</span></sc-if>
+                              </button>
+                            </sc-for>
+                          </div>
+                          <sc-if value="{{ tlpEmpty }}" hint-placeholder-val="{{ false }}"><p style="font-size:12.5px;opacity:.65;margin:8px 0 0;">{{ tlpEmptyText }}</p></sc-if>
+                          <sc-if value="{{ tlpHasPhotos }}" hint-placeholder-val="{{ false }}">
+                            <div style="font-size:12px;font-weight:600;margin-top:12px;">Which photo</div>
+                            <div class="photo-strip">
+                              <sc-for list="{{ tlpPhotos }}" as="ph" hint-placeholder-count="3">
+                                <button type="button" class="ph {{ ph.onClass }}" onClick="{{ ph.select }}" aria-label="{{ ph.label }}"><img src="{{ ph.url }}" alt=""/></button>
+                              </sc-for>
+                            </div>
+                          </sc-if>
+                          <sc-if value="{{ tlpWarn }}" hint-placeholder-val="{{ false }}"><p class="tl-warn">{{ tlpWarn }}</p></sc-if>
+                        </sc-if>
+                      </div>
+                    </sc-if>
+                  </div>
+                </sc-for>
+                <sc-if value="{{ tlEmpty }}" hint-placeholder-val="{{ false }}"><p style="font-size:12.5px;opacity:.65;padding:14px;margin:0;">{{ tlEmptyText }}</p></sc-if>
+              </div>
+              <div class="tl-foot">
+                <span style="opacity:.7;">{{ tlSummary }}</span>
+                <span style="display:flex;gap:16px;align-items:center;">
+                  <sc-if value="{{ tlCustomOrder }}" hint-placeholder-val="{{ false }}"><button type="button" class="tl-link" onClick="{{ tlResetOrder }}">Use the list's own order</button></sc-if>
+                  <a href="{{ tlManageHref }}">{{ tlManageLabel }} →</a>
+                </span>
+              </div>
+            </sc-if>
           </sc-if>
 
           <sc-if value="{{ secLinkHref }}" hint-placeholder-val="{{ false }}">
@@ -487,6 +632,9 @@ const TABS = [
 // opens that editor) instead of the generic settings dialog.
 const TEXT_PLACEHOLDER = 'Leave blank to hide';
 
+// Sections whose Customize dialog has the "Shop by" tile manager.
+const TILE_SECTIONS = ['shapePicker', 'jewelryPicker', 'gemPicker'];
+
 class Component extends DCLogic {
   emptyForm = { title: '', kicker: '', sub: '', cta: '', href: '', description: '' };
   emptyWhyUsForm = { title: '', description: '' };
@@ -503,6 +651,10 @@ class Component extends DCLogic {
     draggingWhyUsId: null, newContactCount: 0,
     draggingSectionKey: null,
     secDialogKey: null, secText: {}, secSettings: {}, secDialogError: '', secSaving: false,
+    // "Shop by" tile manager: tiles of the open section, unsaved edits
+    // ({ key: { hidden, sku, mediaId } }), a new order (null = unchanged),
+    // the tile whose piece picker is open and that picker's candidates.
+    tl: null,
   };
 
   async componentDidMount() {
@@ -513,6 +665,8 @@ class Component extends DCLogic {
     this.setState({ admin: me });
     import('./utils/contactBadge.js').then((m) => m.fetchInboxCounts().then((c) => this.setState({ newContactCount: c.contact, newInquiryCount: c.inquiries })));
     fetch('/api/product-types', { credentials: 'same-origin' }).then((r) => r.json()).then((j) => this.setState({ productTypes: j.data || [] })).catch(() => {});
+    import('./utils/shapeIcon.js').then((m) => { this.shapeIcons = m; this.forceUpdate(); });
+    import('./utils/shopArt.js').then((m) => { this.shopArt = m; this.forceUpdate(); });
     this.loadAll();
   }
 
@@ -640,12 +794,95 @@ class Component extends DCLogic {
     this.setState({
       secDialogKey: s.key, secText: text,
       secSettings: JSON.parse(JSON.stringify(s.settings || {})),
-      secDialogError: '', secSaving: false,
+      secDialogError: '', secSaving: false, tl: null,
     });
+    if (TILE_SECTIONS.includes(s.key)) this.loadTiles(s.key, (s.settings || {}).source, true);
   }
-  closeSecDialog() { this.setState({ secDialogKey: null }); }
+  closeSecDialog() { this.setState({ secDialogKey: null, tl: null }); }
   setSecText(name, value) { this.setState({ secText: { ...this.state.secText, [name]: value } }); }
-  setSecSetting(name, value) { this.setState({ secSettings: { ...this.state.secSettings, [name]: value } }); }
+  setSecSetting(name, value) {
+    this.setState({ secSettings: { ...this.state.secSettings, [name]: value } });
+    // Switching what a "Shop by" row shows lists that source's tiles.
+    if (name === 'source' && TILE_SECTIONS.includes(this.state.secDialogKey)) this.loadTiles(this.state.secDialogKey, value, false);
+  }
+
+  // ---- "Shop by" tile manager ----
+  async loadTiles(key, source, fresh) {
+    const keep = !fresh && this.state.tl && this.state.tl.key === key ? this.state.tl : { edits: {}, picks: {} };
+    this.setState({ tl: { ...keep, key, source, loading: true, error: '', data: null, order: null, openKey: '', opts: null } });
+    try {
+      const res = await fetch(`/api/admin/homepage/tiles/${key}${source ? `?source=${encodeURIComponent(source)}` : ''}`, { credentials: 'same-origin' });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Could not load the tiles.');
+      const tl = this.state.tl;
+      if (!tl || tl.key !== key || tl.source !== source) return;
+      this.setState({ tl: { ...tl, loading: false, data: json.data } });
+    } catch (err) {
+      const tl = this.state.tl;
+      if (tl && tl.key === key) this.setState({ tl: { ...tl, loading: false, error: err.message } });
+    }
+  }
+  setTl(patch) { this.setState({ tl: { ...this.state.tl, ...patch } }); }
+  // A tile's current choice: the unsaved edit, else what's saved.
+  tileState(t) {
+    const e = this.state.tl.edits[t.key];
+    return e || { hidden: t.hidden, sku: t.sku, mediaId: t.mediaId };
+  }
+  editTile(t, patch) {
+    const tl = this.state.tl;
+    this.setTl({ edits: { ...tl.edits, [t.key]: { ...this.tileState(t), ...patch } } });
+  }
+  tileKeys() {
+    const tl = this.state.tl;
+    if (tl.order && tl.order.length) return tl.order;
+    // [] = back to the list's own order; null = as saved.
+    const tiles = tl.order ? tl.data.tiles.slice().sort((a, b) => a.pos - b.pos) : tl.data.tiles;
+    return tiles.map((t) => t.key);
+  }
+  moveTile(key, dir) {
+    const keys = this.tileKeys().slice();
+    const i = keys.indexOf(key); const j = i + dir;
+    if (i < 0 || j < 0 || j >= keys.length) return;
+    [keys[i], keys[j]] = [keys[j], keys[i]];
+    this.setTl({ order: keys });
+  }
+  async openTilePicker(t, all) {
+    const tl = this.state.tl;
+    if (tl.openKey === t.key && all === undefined) { this.setTl({ openKey: '', opts: null }); return; }
+    const showAll = !!all;
+    this.setTl({ openKey: t.key, opts: { key: t.key, loading: true, data: null, all: showAll, search: (tl.opts && tl.opts.key === t.key && tl.opts.search) || '' } });
+    try {
+      const res = await fetch(`/api/admin/homepage/tiles/${tl.key}/options?tile=${encodeURIComponent(t.key)}${tl.source ? `&source=${encodeURIComponent(tl.source)}` : ''}${showAll ? '&all=1' : ''}`, { credentials: 'same-origin' });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Could not load the pieces.');
+      const cur = this.state.tl;
+      if (!cur || cur.openKey !== t.key) return;
+      this.setTl({ opts: { ...cur.opts, loading: false, data: json.data } });
+    } catch (err) {
+      const cur = this.state.tl;
+      if (cur && cur.openKey === t.key) this.setTl({ opts: { ...cur.opts, loading: false, error: err.message } });
+    }
+  }
+  tilesDirty() {
+    const tl = this.state.tl;
+    return !!(tl && tl.data && (Object.keys(tl.edits).length || tl.order !== null));
+  }
+  async saveTiles() {
+    if (!this.tilesDirty()) return;
+    const tl = this.state.tl;
+    const tiles = {};
+    for (const [k, e] of Object.entries(tl.edits)) tiles[k] = e.hidden || e.sku ? { hidden: !!e.hidden, sku: e.sku || '', mediaId: e.sku ? e.mediaId || null : null } : null;
+    const body = { tiles };
+    if (tl.order !== null) {
+      const natural = tl.data.tiles.slice().sort((a, b) => a.pos - b.pos).map((t) => t.key);
+      body.order = tl.order.length && tl.order.join() !== natural.join() ? tl.order : [];
+    }
+    const res = await fetch(`/api/admin/homepage/tiles/${tl.key}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(body),
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error || 'Could not save the tiles.');
+  }
   setItems(name, items) { this.setSecSetting(name, items); }
 
   async saveSection() {
@@ -653,7 +890,8 @@ class Component extends DCLogic {
     this.setState({ secSaving: true, secDialogError: '' });
     try {
       await this.putSection(key, { ...this.state.secText, settings: this.state.secSettings });
-      this.setState({ secSaving: false, secDialogKey: null });
+      if (TILE_SECTIONS.includes(key)) await this.saveTiles();
+      this.setState({ secSaving: false, secDialogKey: null, tl: null });
       this.flash('Saved — the homepage is updated.');
       this.loadAll();
     } catch (err) {
@@ -881,11 +1119,128 @@ class Component extends DCLogic {
       case 'featured': return stats.featuredTotal ? { hint: `${stats.featuredTotal} starred product${stats.featuredTotal === 1 ? '' : 's'}`, cls: 'chip-ok' } : { hint: 'Hidden until you star products', cls: 'chip-warn' };
       case 'favorites': return (stats.requestedProducts || 0) >= 3 ? { hint: `Ranking ${stats.requestedProducts} requested products`, cls: 'chip-ok' } : { hint: 'Hidden until 3+ products get inquiries', cls: 'chip-warn' };
       case 'gemHighlights': return typeOff('gemstone') ? { hint: 'Hidden — Gemstones are switched off', cls: 'chip-warn' } : null;
+      case 'gemPicker': return typeOff('gemstone') ? { hint: 'Hidden — Gemstones are switched off', cls: 'chip-warn' } : null;
+      case 'jewelryPicker': return typeOff('jewelry') ? { hint: 'Hidden — Jewelry is switched off', cls: 'chip-warn' } : null;
+      case 'shapePicker': return typeOff('diamond') ? { hint: 'Hidden — Diamonds are switched off', cls: 'chip-warn' } : null;
       case 'testimonials': return (s.settings.items || []).length ? { hint: `${s.settings.items.length} testimonial${s.settings.items.length === 1 ? '' : 's'}`, cls: 'chip-ok' } : { hint: 'Hidden until you add one', cls: 'chip-warn' };
       case 'trustBar': return (s.settings.items || []).length ? null : { hint: 'Hidden — no badges', cls: 'chip-warn' };
       case 'tradeCta': return s.settings.audience === 'guests' ? { hint: 'Guests only', cls: 'chip-aud' } : null;
       default: return null;
     }
+  }
+
+  buildTileManager(s) {
+    const tl = this.state.tl;
+    if (!TILE_SECTIONS.includes(s.key) || !tl || tl.key !== s.key) return { tlShow: TILE_SECTIONS.includes(s.key), tlLoading: true, tlReady: false, tlRows: [] };
+    const d = tl.data;
+    const word = { shapePicker: ['diamond', 'diamonds'], jewelryPicker: ['piece', 'pieces'], gemPicker: ['stone', 'stones'] }[s.key];
+    const thumbShape = { shapePicker: 'circle', jewelryPicker: 'arch', gemPicker: 'gem' }[s.key];
+    const art = (name) => {
+      if (s.key === 'shapePicker') return this.shapeIcons ? this.shapeIcons.shapeIconDataUri(name) : '';
+      if (s.key === 'jewelryPicker') return this.shopArt ? this.shopArt.jewelryArtDataUri(name) : '';
+      return this.shopArt ? this.shopArt.gemArtDataUri(name, { asShape: d && d.source === 'shape' }) : '';
+    };
+    const hideEmpty = (s.key === 'shapePicker' ? this.state.secSettings.emptyShapes : this.state.secSettings.emptyTiles) === 'hide';
+    const opts = tl.opts;
+    // What we know about a chosen piece: from the picker's list, or what the
+    // server sent with the saved choice.
+    const pieceInfo = (t, sku) => {
+      const fromOpts = opts && opts.data && opts.data.products.find((p) => p.sku === sku);
+      if (fromOpts) return fromOpts;
+      if (t.pick && t.pick.sku === sku) return { sku, photos: t.pick.photos, live: t.pick.live, exclusive: t.pick.exclusive, missing: t.pick.missing, rightType: t.pick.rightType };
+      return (tl.picks || {})[sku] || null;
+    };
+    const byKey = new Map((d ? d.tiles : []).map((t) => [t.key, t]));
+    const ordered = d ? this.tileKeys().map((k) => byKey.get(k)).filter(Boolean) : [];
+    let shownCount = 0;
+    const tlRows = ordered.map((t, i) => {
+      const st = this.tileState(t);
+      const info = st.sku ? pieceInfo(t, st.sku) : null;
+      const photo = info && info.photos ? (info.photos.find((p) => p.id === st.mediaId) || info.photos[0]) : null;
+      const usable = info && !info.missing && info.live && !info.exclusive && photo;
+      // The photo sits over the drawing, so one that fails to load
+      // (deleted file) leaves the drawing showing.
+      const tilePhoto = (usable && photo.url) || (t.auto && t.auto.photo) || '';
+      const emptyHidden = !t.live && hideEmpty;
+      const visible = !st.hidden && !emptyHidden;
+      if (visible) shownCount += 1;
+      let sub = `${t.live} live${t.total !== t.live ? ` · ${t.total} in all` : ''}${t.merged ? ` · incl. ${t.merged} merged` : ''}`;
+      let subCls = '';
+      if (st.hidden) sub = 'Hidden on the homepage';
+      else if (emptyHidden) { sub = `Not shown — no live ${word[1]} (see “${s.key === 'shapePicker' ? 'Shapes' : 'Types'} with none in stock” above)`; subCls = 'warn'; }
+      else if (st.sku && !usable) { sub = `${st.sku} can't be shown yet — visitors see the automatic choice`; subCls = 'warn'; }
+      return {
+        key: t.key, name: t.name, group: t.group || '', art: art(t.name), photo: tilePhoto, sub, subCls,
+        cls: [st.hidden || emptyHidden ? 'off' : '', tl.openKey === t.key ? 'open' : ''].filter(Boolean).join(' '),
+        isFirst: i === 0, isLast: i === ordered.length - 1,
+        upLabel: `Move ${t.name} earlier`, downLabel: `Move ${t.name} later`,
+        up: () => this.moveTile(t.key, -1), down: () => this.moveTile(t.key, 1),
+        pickLabel: st.sku ? st.sku : 'Automatic', pickCls: st.sku ? 'on' : '',
+        togglePick: () => this.openTilePicker(t),
+        swBg: st.hidden ? 'var(--color-divider)' : 'var(--color-accent)', swKnob: st.hidden ? '2px' : '19px',
+        swPressed: st.hidden ? 'false' : 'true', swLabel: st.hidden ? `Show ${t.name} on the homepage` : `Hide ${t.name} from the homepage`,
+        toggleShown: () => this.editTile(t, { hidden: !st.hidden }),
+        open: tl.openKey === t.key,
+      };
+    });
+    // The open picker.
+    const ot = tl.openKey ? byKey.get(tl.openKey) : null;
+    const ost = ot ? this.tileState(ot) : null;
+    const q = opts ? (opts.search || '').trim().toLowerCase() : '';
+    const prods = opts && opts.data ? opts.data.products : [];
+    const rank = (p) => (p.inTile ? 0 : 4) + (p.photos.length ? 0 : 2) + (p.live && !p.exclusive ? 0 : 1);
+    const cands = prods.filter((p) => !q || [p.sku, p.title, p.spec].some((v) => String(v || '').toLowerCase().includes(q)))
+      .map((p, i) => ({ p, i })).sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i).map((x) => x.p).slice(0, 150);
+    const chosen = ost && ost.sku ? pieceInfo(ot, ost.sku) : null;
+    const chosenPhoto = chosen && chosen.photos ? (chosen.photos.find((p) => p.id === ost.mediaId) || chosen.photos[0]) : null;
+    const pickMode = !!(ost && (ost.sku || (opts && opts.forcePick)));
+    let warn = '';
+    if (chosen && chosen.missing) warn = `${ost.sku} no longer exists — choose another or switch back to Automatic.`;
+    else if (chosen && !chosen.photos.length) warn = 'This one has no photo yet — visitors see the automatic choice until it gets one.';
+    else if (chosen && !chosen.live) warn = 'This one is hidden or a draft, so visitors see the automatic choice until it is live.';
+    else if (chosen && chosen.exclusive) warn = 'This is a members-only piece: Exclusive members see it here, everyone else sees the automatic choice.';
+    const money = (n) => (n == null ? '' : '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 }));
+    const total = d ? d.tiles.length : 0;
+    return {
+      tlShow: true, tlLoading: !!tl.loading, tlError: tl.error || '', tlReady: !!d,
+      tlIntro: s.key === 'shapePicker'
+        ? 'Every enabled shape gets a tile. Choose the stone and photo each one shows, hide tiles you don\'t want on the homepage and change their order.'
+        : 'Every entry of the list chosen above gets a tile. Choose the piece and photo each one shows, hide tiles you don\'t want on the homepage and change their order.',
+      tlThumbShape: thumbShape, tlRows,
+      tlEmpty: !!d && total === 0,
+      tlEmptyText: d && d.listMissing
+        ? 'The Gemstones colour list isn\'t set up yet, so this section stays hidden. Set it up in Attributes (link below) — it offers the colours your gemstones already use.'
+        : 'This list is empty — add entries to it first (link below).',
+      tlSummary: d ? `${shownCount} of ${total} tile${total === 1 ? '' : 's'} will show` : '',
+      tlCustomOrder: !!d && (tl.order !== null ? tl.order.length > 0 && tl.order.join() !== d.tiles.slice().sort((a, b) => a.pos - b.pos).map((t) => t.key).join() : d.customOrder),
+      tlResetOrder: () => this.setTl({ order: [] }),
+      tlManageHref: d ? d.manageHref : '#',
+      tlManageLabel: d && d.listMissing ? 'Set up the list in Attributes' : d && /Categories/.test(d.manageHref) ? 'Manage the list in Categories' : 'Manage the list in Attributes',
+      tlpAuto: !pickMode, tlpPick: pickMode,
+      tlpAutoText: ot && ot.auto ? `Newest live ${word[0]} with a photo — currently ${ot.auto.sku}.` : `No live ${word[0]} here has a photo yet, so the homepage shows a drawing.`,
+      tlpSetAuto: () => { if (ot) { this.editTile(ot, { sku: '', mediaId: null }); this.setTl({ opts: { ...this.state.tl.opts, forcePick: false } }); } },
+      tlpSetPick: () => this.setTl({ opts: { ...(this.state.tl.opts || {}), forcePick: true } }),
+      tlpSearch: opts ? opts.search || '' : '', tlpSetSearch: (e) => this.setTl({ opts: { ...this.state.tl.opts, search: e.target.value } }),
+      tlpAll: !!(opts && opts.all), tlpAllLabel: `Show all ${word[1]}, not only ${ot ? ot.name : ''}`,
+      tlpToggleAll: () => ot && this.openTilePicker(ot, !(opts && opts.all)),
+      tlpLoading: !!(opts && opts.loading),
+      tlpCandidates: cands.map((p) => ({
+        sku: p.sku, img: p.photos[0] ? p.photos[0].url : '',
+        sub: [p.title && s.key === 'jewelryPicker' ? p.title : '', p.spec, money(p.price)].filter(Boolean).join(' · '),
+        title: `${p.sku}${p.title ? ' — ' + p.title : ''}${p.photos.length ? '' : ' (no photo)'}`,
+        flag: !p.live ? 'Hidden' : p.exclusive ? 'Members' : !p.photos.length ? 'No photo' : !p.inTile ? 'Other' : '',
+        on: !!ost && ost.sku === p.sku, onClass: (ost && ost.sku === p.sku ? 'on' : '') + (!p.photos.length || !p.live ? ' dim' : ''),
+        select: () => { this.setTl({ picks: { ...(this.state.tl.picks || {}), [p.sku]: p } }); this.editTile(ot, { sku: p.sku, mediaId: p.photos[0] ? p.photos[0].id : null }); },
+      })),
+      tlpEmpty: !!(opts && opts.data && cands.length === 0),
+      tlpEmptyText: prods.length ? 'Nothing matches that search.' : `No ${word[1]} here yet — tick “Show all” to pick any.`,
+      tlpHasPhotos: !!(chosen && chosen.photos && chosen.photos.length > 1),
+      tlpPhotos: chosen && chosen.photos ? chosen.photos.map((ph, i) => ({
+        url: ph.url, label: `Photo ${i + 1}`, onClass: chosenPhoto && chosenPhoto.id === ph.id ? 'on' : '',
+        select: () => this.editTile(ot, { mediaId: ph.id }),
+      })) : [],
+      tlpWarn: warn,
+    };
   }
 
   buildSecDialog() {
@@ -939,7 +1294,6 @@ class Component extends DCLogic {
       collections: ['Edit the cards themselves in the', 'Collections tab', 'AdminHomepage.dc.html?tab=collections'],
       whyUs: ['Edit the selling points in the', 'Why Choose Us tab', 'AdminHomepage.dc.html?tab=whyUs'],
       hero: ['Manage slide photos and text in the', 'Hero Slides tab', 'AdminHomepage.dc.html?tab=slides'],
-      shapePicker: ['Shapes come from your shape list in', 'Attributes', 'AdminAttributes.dc.html'],
     };
     const link = links[s.key];
     return {
@@ -947,6 +1301,8 @@ class Component extends DCLogic {
       secTextFields, secHasText: secTextFields.length > 0,
       secSettingFields, secHasSettings: secSettingFields.length > 0,
       secLinkText: link ? link[0] : '', secLinkLabel: link ? link[1] : '', secLinkHref: link ? link[2] : '',
+      secDialogWidth: TILE_SECTIONS.includes(s.key) ? '780px' : '620px',
+      ...this.buildTileManager(s),
       secDialogError: this.state.secDialogError,
       secSaveDisabled: locked || this.state.secSaving,
       secResetDisabled: locked || this.state.secSaving,

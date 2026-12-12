@@ -93,6 +93,10 @@ a:hover{color:var(--color-accent-700)}
 .filter-chip input{position:absolute;opacity:0;width:0;height:0;margin:0;}
 .filter-chip:hover{border-color:var(--color-accent-300);}
 .filter-chip:has(input:checked){background:var(--color-accent);border-color:var(--color-accent);color:#fff;font-weight:600;}
+.fc-n{margin-left:6px;font-size:10.5px;opacity:.55;font-weight:500;}
+.filter-chip:has(input:checked) .fc-n{opacity:.85;}
+/* Groups after the first get a divider (empty groups hide themselves). */
+.filters-aside-body > div:not(.hr) + div:not(.hr){border-top:1px solid var(--color-divider);padding-top:26px;}
 
 /* ── Active filter chips (above the results grid) ─────────────────────
    Once the sidebar/drawer is closed there was previously no way to see
@@ -231,50 +235,56 @@ a:hover{color:var(--color-accent-700)}
            (the two quality grades) sit in the middle, and Certification —
            a trust/provenance filter, not a selection criterion most buyers
            start from — moves to the end instead of sitting 2nd. -->
+      <sc-if value="{{ showShapeF }}" hint-placeholder-val="{{ true }}">
       <div>
         <h6 class="filter-group-head"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3h12l4 5-10 13L2 8Z"/><path d="M2 8h20M9 3 7 8l5 13 5-13-2-5"/></svg>Shape</h6>
         <div class="filter-chip-group">
           <sc-for list="{{ shapes }}" as="s" hint-placeholder-count="5">
-            <label class="filter-chip"><input type="radio" name="shape" checked="{{ s.checked }}" onChange="{{ s.select }}"/>{{ s.name }}</label>
+            <label class="filter-chip"><input type="radio" name="shape" checked="{{ s.checked }}" onChange="{{ s.select }}"/>{{ s.name }}<sc-if value="{{ s.n }}" hint-placeholder-val="{{ false }}"><span class="fc-n">{{ s.n }}</span></sc-if></label>
           </sc-for>
         </div>
       </div>
-      <div class="hr" style="margin:0;"></div>
+      </sc-if>
+      <sc-if value="{{ showCaratF }}" hint-placeholder-val="{{ true }}">
       <div>
         <h6 class="filter-group-head"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v18M7 7h10M7 7l-3.5 7a3.5 3.5 0 0 0 7 0L7 7Zm10 0-3.5 7a3.5 3.5 0 0 0 7 0L17 7Z"/></svg>Carat Weight</h6>
         <div class="filter-chip-group">
           <sc-for list="{{ caratRanges }}" as="cw" hint-placeholder-count="4">
-            <label class="filter-chip"><input type="radio" name="caratRange" checked="{{ cw.checked }}" onChange="{{ cw.select }}"/>{{ cw.name }}</label>
+            <label class="filter-chip"><input type="radio" name="caratRange" checked="{{ cw.checked }}" onChange="{{ cw.select }}"/>{{ cw.name }}<sc-if value="{{ cw.n }}" hint-placeholder-val="{{ false }}"><span class="fc-n">{{ cw.n }}</span></sc-if></label>
           </sc-for>
         </div>
       </div>
-      <div class="hr" style="margin:0;"></div>
+      </sc-if>
+      <sc-if value="{{ showColorF }}" hint-placeholder-val="{{ true }}">
       <div>
         <h6 class="filter-group-head"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13Z"/></svg>Color</h6>
         <div class="filter-chip-group">
           <sc-for list="{{ colors }}" as="c" hint-placeholder-count="4">
-            <label class="filter-chip"><input type="radio" name="color" checked="{{ c.checked }}" onChange="{{ c.select }}"/>{{ c.name }}</label>
+            <label class="filter-chip"><input type="radio" name="color" checked="{{ c.checked }}" onChange="{{ c.select }}"/>{{ c.name }}<sc-if value="{{ c.n }}" hint-placeholder-val="{{ false }}"><span class="fc-n">{{ c.n }}</span></sc-if></label>
           </sc-for>
         </div>
       </div>
-      <div class="hr" style="margin:0;"></div>
+      </sc-if>
+      <sc-if value="{{ showClarityF }}" hint-placeholder-val="{{ true }}">
       <div>
         <h6 class="filter-group-head"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Clarity</h6>
         <div class="filter-chip-group">
           <sc-for list="{{ clarities }}" as="cl" hint-placeholder-count="3">
-            <label class="filter-chip"><input type="radio" name="clarity" checked="{{ cl.checked }}" onChange="{{ cl.select }}"/>{{ cl.name }}</label>
+            <label class="filter-chip"><input type="radio" name="clarity" checked="{{ cl.checked }}" onChange="{{ cl.select }}"/>{{ cl.name }}<sc-if value="{{ cl.n }}" hint-placeholder-val="{{ false }}"><span class="fc-n">{{ cl.n }}</span></sc-if></label>
           </sc-for>
         </div>
       </div>
-      <div class="hr" style="margin:0;"></div>
+      </sc-if>
+      <sc-if value="{{ showCertF }}" hint-placeholder-val="{{ true }}">
       <div>
         <h6 class="filter-group-head"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>Certification</h6>
         <div class="filter-chip-group">
           <sc-for list="{{ certs }}" as="ct" hint-placeholder-count="3">
-            <label class="filter-chip"><input type="radio" name="cert" checked="{{ ct.checked }}" onChange="{{ ct.select }}"/>{{ ct.name }}</label>
+            <label class="filter-chip"><input type="radio" name="cert" checked="{{ ct.checked }}" onChange="{{ ct.select }}"/>{{ ct.name }}<sc-if value="{{ ct.n }}" hint-placeholder-val="{{ false }}"><span class="fc-n">{{ ct.n }}</span></sc-if></label>
           </sc-for>
         </div>
       </div>
+      </sc-if>
       </div>
       <div class="filters-aside-footer">
         <button onClick="{{ closeFilters }}" class="btn btn-primary btn-block">{{ showResultsLabel }}</button>
@@ -563,8 +573,11 @@ class Component extends DCLogic {
     // Lets Home's "Shop by Shape" row (and any other future link) deep-link
     // straight into a pre-filtered view, e.g. Diamonds.dc.html?shape=Oval —
     // matched against the same shape attribute names the filter itself uses.
-    const shapeParam = new URLSearchParams(window.location.search).get('shape');
+    const q = new URLSearchParams(window.location.search);
+    const shapeParam = q.get('shape');
     if (shapeParam) this.setState({ shape: shapeParam });
+    // ?collection= (Admin › Categories "View" links).
+    if (q.get('collection')) this.setState({ activeCategory: q.get('collection') });
 
     const cartMod = await import('./utils/cart.js');
     this.cart = cartMod;
@@ -684,41 +697,45 @@ class Component extends DCLogic {
     const cart = this.cart;
     const items = this.state.cartItems;
 
+    const F = this.filters;
+    const st = this.state;
+    // Search and "On sale" narrow everything; the collection pills come
+    // next; the sidebar groups are faceted (utils/filters.js facetFilter):
+    // each option shows how many results it would give.
+    const pre = st.products.filter((p) => (!st.onSaleOnly || p.offer) && (!F || F.searchMatch(p, st.search, [
+      (x) => x.sku, (x) => x.shape, (x) => x.color, (x) => x.clarity,
+      (x) => x.certificateAuthority, (x) => x.category && x.category.name,
+    ])));
     const categoryCounts = {};
-    this.state.products.forEach((p) => {
+    st.products.forEach((p) => {
       const name = p.category ? p.category.name : null;
       if (name) categoryCounts[name] = (categoryCounts[name] || 0) + 1;
     });
-    const dCategories = ['All', ...this.state.categories.map((c) => c.name)].map((name) => ({
-      name, count: name === 'All' ? this.state.products.length : (categoryCounts[name] || 0),
-      activeClass: this.state.activeCategory === name ? 'active' : '',
+    // Collections with nothing live are left out (Admin › Categories shows
+    // them as "Hidden while empty").
+    const dCategories = ['All', ...st.categories.map((c) => c.name).filter((n) => categoryCounts[n] || st.activeCategory === n)].map((name) => ({
+      name, count: name === 'All' ? st.products.length : (categoryCounts[name] || 0),
+      activeClass: st.activeCategory === name ? 'active' : '',
       select: () => this.setState({ activeCategory: name, currentPage: 1 }),
     }));
-    const mkGroup = (names, key) => names.map((name) => ({ name, checked: this.state[key] === name, select: () => this.setState({ [key]: name, currentPage: 1 }) }));
-    const shapes = mkGroup(['All Shapes', ...this.state.shapeAttrs.map((a) => a.name)], 'shape');
-    const colors = mkGroup(['Any', ...this.state.colorAttrs.map((a) => a.name)], 'color');
-    const certs = mkGroup(['Any', ...this.state.certAttrs.map((a) => a.name)], 'cert');
-    const clarityOptions = this.filters ? this.filters.distinctValues(this.state.products, 'clarity') : [];
-    const clarities = mkGroup(['Any', ...clarityOptions], 'clarity');
-    const caratRanges = mkGroup(['Any', ...Object.keys(CARAT_RANGES)], 'caratRange');
-
-    const filtered = this.state.products.filter((p) => {
-      if (this.state.onSaleOnly && !p.offer) return false;
-      if (this.state.activeCategory !== 'All' && (!p.category || p.category.name !== this.state.activeCategory)) return false;
-      if (this.state.shape !== 'All Shapes' && !attrIs(this.state.shapeAttrs, this.state.shape, p.shape, p.id)) return false;
-      if (this.state.color !== 'Any' && !attrIs(this.state.colorAttrs, this.state.color, p.color, p.id)) return false;
-      if (this.state.cert !== 'Any' && !attrIs(this.state.certAttrs, this.state.cert, p.certificateAuthority, p.id)) return false;
-      if (this.state.clarity !== 'Any' && p.clarity !== this.state.clarity) return false;
-      if (this.state.caratRange !== 'Any') {
-        const test = CARAT_RANGES[this.state.caratRange];
-        if (test && !test(Number(p.weightCarat) || 0)) return false;
-      }
-      if (this.filters && !this.filters.searchMatch(p, this.state.search, [
-        (x) => x.sku, (x) => x.shape, (x) => x.color, (x) => x.clarity,
-        (x) => x.certificateAuthority, (x) => x.category && x.category.name,
-      ])) return false;
-      return true;
-    });
+    const inCat = pre.filter((p) => st.activeCategory === 'All' || (p.category && p.category.name === st.activeCategory));
+    const clarityOptions = F ? F.distinctValues(st.products, 'clarity').sort((x, y) => F.clarityRank(x) - F.clarityRank(y) || String(x).localeCompare(String(y))) : [];
+    const loose = (g, get) => (F && F.withLooseValues ? F.withLooseValues(g, st.products, get) : g);
+    const groups = [
+      loose({ key: 'shape', value: st.shape, all: 'All Shapes', options: st.shapeAttrs.map((a) => a.name), match: (p, o) => attrIs(st.shapeAttrs, o, p.shape, p.id) }, (p) => p.shape),
+      { key: 'caratRange', value: st.caratRange, all: 'Any', options: Object.keys(CARAT_RANGES), match: (p, o) => { const t = CARAT_RANGES[o]; return !!t && t(Number(p.weightCarat) || 0); } },
+      loose({ key: 'color', value: st.color, all: 'Any', options: st.colorAttrs.map((a) => a.name), match: (p, o) => attrIs(st.colorAttrs, o, p.color, p.id) }, (p) => p.color),
+      { key: 'clarity', value: st.clarity, all: 'Any', options: clarityOptions, match: (p, o) => p.clarity === o },
+      loose({ key: 'cert', value: st.cert, all: 'Any', options: st.certAttrs.map((a) => a.name), match: (p, o) => attrIs(st.certAttrs, o, p.certificateAuthority, p.id) }, (p) => p.certificateAuthority),
+    ];
+    const fac = F && F.facetFilter ? F.facetFilter(inCat, groups)
+      : { items: inCat.filter((p) => groups.every((g) => g.value === g.all || g.match(p, g.value))), counts: {} };
+    const filtered = fac.items;
+    const chipsOf = (g) => (F && F.facetChips
+      ? F.facetChips(g, fac.counts[g.key], (name) => this.setState({ [g.key]: name, currentPage: 1 }))
+      : { chips: [g.all, ...g.options].map((name) => ({ name, n: '', checked: g.value === name, select: () => this.setState({ [g.key]: name, currentPage: 1 }) })), show: true });
+    const [shapeF, caratF, colorF, clarityF, certF] = groups.map(chipsOf);
+    const shapes = shapeF.chips, caratRanges = caratF.chips, colors = colorF.chips, clarities = clarityF.chips, certs = certF.chips;
 
     // 'newest' needs no client-side sort — GET /api/products already
     // orders by created_at DESC, id DESC, so that's the natural array
@@ -792,6 +809,7 @@ class Component extends DCLogic {
     return {
       activeFilterChips,
       dCategories, shapes, colors, certs, clarities, caratRanges,
+      showShapeF: shapeF.show, showCaratF: caratF.show, showColorF: colorF.show, showClarityF: clarityF.show, showCertF: certF.show,
       search: this.state.search,
       handleSearch: (e) => this.setState({ search: e.target.value, currentPage: 1 }),
       sortBy: this.state.sortBy, showPriceSort,

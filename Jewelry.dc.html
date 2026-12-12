@@ -74,6 +74,9 @@ a:hover{color:var(--color-accent-700)}
 .filter-chip input{position:absolute;opacity:0;width:0;height:0;margin:0;}
 .filter-chip:hover{border-color:var(--color-accent-300);}
 .filter-chip:has(input:checked){background:var(--color-accent);border-color:var(--color-accent);color:#fff;font-weight:600;}
+.fc-n{margin-left:6px;font-size:10.5px;opacity:.55;font-weight:500;}
+.filter-chip:has(input:checked) .fc-n{opacity:.85;}
+.filters-aside-body > div:not(.hr) + div:not(.hr){border-top:1px solid var(--color-divider);padding-top:26px;}
 
 /* ── Active filter chips (above the results grid) ─────────────────────── */
 .active-filters-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:18px;}
@@ -218,41 +221,46 @@ button.swatch:focus-visible{outline:2px solid var(--color-accent-700);outline-of
       </div>
       <div class="hr" style="margin:0;"></div>
       </sc-if>
+      <sc-if value="{{ showSubF }}" hint-placeholder-val="{{ true }}">
       <div>
         <h6 class="filter-group-head"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="15" r="6"/><path d="M9 9 12 3l3 6"/></svg>Piece Type</h6>
         <div class="filter-chip-group">
           <sc-for list="{{ subcats }}" as="s" hint-placeholder-count="8">
-            <label class="filter-chip"><input type="radio" name="subcat" checked="{{ s.checked }}" onChange="{{ s.select }}"/>{{ s.name }}</label>
+            <label class="filter-chip"><input type="radio" name="subcat" checked="{{ s.checked }}" onChange="{{ s.select }}"/>{{ s.name }}<sc-if value="{{ s.n }}" hint-placeholder-val="{{ false }}"><span class="fc-n">{{ s.n }}</span></sc-if></label>
           </sc-for>
         </div>
       </div>
-      <div class="hr" style="margin:0;"></div>
+      </sc-if>
+      <sc-if value="{{ showMetalF }}" hint-placeholder-val="{{ true }}">
       <div>
         <h6 class="filter-group-head"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="9" width="16" height="8" rx="1"/><path d="m4 9 3-4h10l3 4"/></svg>Metal</h6>
         <div class="filter-chip-group">
           <sc-for list="{{ metals }}" as="m" hint-placeholder-count="3">
-            <label class="filter-chip"><input type="radio" name="metal" checked="{{ m.checked }}" onChange="{{ m.select }}"/>{{ m.name }}</label>
+            <label class="filter-chip"><input type="radio" name="metal" checked="{{ m.checked }}" onChange="{{ m.select }}"/>{{ m.name }}<sc-if value="{{ m.n }}" hint-placeholder-val="{{ false }}"><span class="fc-n">{{ m.n }}</span></sc-if></label>
           </sc-for>
         </div>
       </div>
-      <div class="hr" style="margin:0;"></div>
+      </sc-if>
+      <sc-if value="{{ showPurityF }}" hint-placeholder-val="{{ true }}">
       <div>
         <h6 class="filter-group-head"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="m8 16 8-8M9 9h.01M15 15h.01"/></svg>Gold Purity</h6>
         <div class="filter-chip-group">
           <sc-for list="{{ goldPurities }}" as="gp" hint-placeholder-count="3">
-            <label class="filter-chip"><input type="radio" name="goldPurity" checked="{{ gp.checked }}" onChange="{{ gp.select }}"/>{{ gp.name }}</label>
+            <label class="filter-chip"><input type="radio" name="goldPurity" checked="{{ gp.checked }}" onChange="{{ gp.select }}"/>{{ gp.name }}<sc-if value="{{ gp.n }}" hint-placeholder-val="{{ false }}"><span class="fc-n">{{ gp.n }}</span></sc-if></label>
           </sc-for>
         </div>
       </div>
-      <div class="hr" style="margin:0;"></div>
+      </sc-if>
+      <sc-if value="{{ showColorF }}" hint-placeholder-val="{{ true }}">
       <div>
         <h6 class="filter-group-head"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13Z"/></svg>Metal Color</h6>
         <div class="filter-chip-group">
           <sc-for list="{{ goldColors }}" as="gc" hint-placeholder-count="3">
-            <label class="filter-chip"><input type="radio" name="goldColor" checked="{{ gc.checked }}" onChange="{{ gc.select }}"/><sc-if value="{{ gc.hasDot }}" hint-placeholder-val="{{ false }}"><span class="chip-dot" style="background:{{ gc.bg }};"></span></sc-if>{{ gc.name }}</label>
+            <label class="filter-chip"><input type="radio" name="goldColor" checked="{{ gc.checked }}" onChange="{{ gc.select }}"/><sc-if value="{{ gc.hasDot }}" hint-placeholder-val="{{ false }}"><span class="chip-dot" style="background:{{ gc.bg }};"></span></sc-if>{{ gc.name }}<sc-if value="{{ gc.n }}" hint-placeholder-val="{{ false }}"><span class="fc-n">{{ gc.n }}</span></sc-if></label>
           </sc-for>
         </div>
       </div>
+      </sc-if>
       </div>
       <div class="filters-aside-footer">
         <button onClick="{{ closeFilters }}" class="btn btn-primary btn-block">{{ showResultsLabel }}</button>
@@ -518,6 +526,15 @@ function productColors(p) {
 }
 // "18K" / "18k" / "18 k" are one purity.
 const normPurity = (v) => String(v || '').replace(/\s+/g, '').toUpperCase();
+// The picked list entry, or a value merged into it (Admin › Attributes).
+function attrIs(attrs, selected, value, productId) {
+  if (value === selected) return true;
+  const a = (attrs || []).find((x) => x.name === selected);
+  if (!a) return false;
+  if (productId != null && a.aliasIds && a.aliasIds.includes(Number(productId))) return true;
+  const v = String(value || '').toLowerCase();
+  return !!(a.aliases && v && a.aliases.some((x) => x.toLowerCase() === v));
+}
 const isGoldPiece = (p) => /gold/i.test(p.metal || '') || /^\d+K$/.test(normPurity(p.goldPurity));
 const isSilverPiece = (p) => /silver|925/i.test(p.metal || '');
 function joinNames(list) { return list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : (list[0] || ''); }
@@ -550,8 +567,15 @@ function offerFields(p) {
 
 class Component extends DCLogic {
   state = {
-    cartItems: [], subcat: 'All Pieces', metal: 'Any',
-    activeCategory: 'All', goldPurity: 'Any', goldColor: 'Any', search: '', categories: [], subcategories: [],
+    cartItems: [], metal: 'Any',
+    // Links from the homepage "Shop Jewelry by" row: ?type= (Rings…) and
+    // ?collection= (Gold Jewelry…).
+    ...(() => {
+      try {
+        const q = new URLSearchParams(window.location.search);
+        return { subcat: q.get('type') || 'All Pieces', activeCategory: q.get('collection') || 'All' };
+      } catch { return { subcat: 'All Pieces', activeCategory: 'All' }; }
+    })(), goldPurity: 'Any', goldColor: 'Any', search: '', categories: [], subcategories: [],
     products: [], loading: true, errorMessage: '', ...readTypeVisibility(),
     onSaleOnly: new URLSearchParams(window.location.search).get('sale') === '1', banners: [],
     customer: (() => { try { return localStorage.getItem('aurum_session_hint') === '1' ? {} : null; } catch { return null; } })(),
@@ -559,7 +583,7 @@ class Component extends DCLogic {
     cardMetal: {}, hoverMetal: null,
     settings: (() => { try { return JSON.parse(localStorage.getItem('oncd_public_settings_v1') || 'null') || {}; } catch { return {}; } })(),
     inquiryOpen: false, inquiryProduct: null, inquiryNote: '',
-    sortBy: 'newest', currentPage: 1,
+    sortBy: 'newest', currentPage: 1, metalAttrs: [],
   };
   pageSize = 24;
 
@@ -580,6 +604,7 @@ class Component extends DCLogic {
     fetchProductTypeVisibility().then((v) => this.setState({ showDiamonds: v.diamond, showJewelry: v.jewelry, showGemstones: v.gemstone }));
     fetch('/api/categories?type=jewelry', { credentials: 'same-origin' }).then((r) => r.json()).then((json) => this.setState({ categories: json.data || [] })).catch(() => {});
     fetch('/api/categories/subcategories', { credentials: 'same-origin' }).then((r) => r.json()).then((json) => this.setState({ subcategories: json.data || [] })).catch(() => {});
+    fetch('/api/attributes?type=jewelry:metal', { credentials: 'same-origin' }).then((r) => r.json()).then((json) => this.setState({ metalAttrs: json.data || [] })).catch(() => {});
     import('./utils/seo.js').then((m) => m.applySeo('jewelry'));
     import('./utils/settings.js').then((m) => m.fetchPublicSettings()).then((s) => this.setState({ settings: s }));
     import('./utils/customerAuth.js').then((m) => {
@@ -680,41 +705,49 @@ class Component extends DCLogic {
   renderVals() {
     const cart = this.cart;
     const items = this.state.cartItems;
+    const F = this.filters;
+    const st = this.state;
+    // Search and "On sale" narrow everything; then the collection pills;
+    // the sidebar groups are faceted (utils/filters.js facetFilter).
+    const pre = st.products.filter((p) => (!st.onSaleOnly || p.offer) && (!F || F.searchMatch(p, st.search, [
+      (x) => x.sku, (x) => x.stoneName, (x) => x.metal, (x) => x.goldColor, (x) => productColors(x).join(' '),
+      (x) => x.category && x.category.name, (x) => x.subcategory && x.subcategory.name,
+    ])));
     const categoryCounts = {};
-    this.state.products.forEach((p) => {
+    st.products.forEach((p) => {
       const name = p.category ? p.category.name : null;
       if (name) categoryCounts[name] = (categoryCounts[name] || 0) + 1;
     });
-    const jCatNames = ['All', ...this.state.categories.map((c) => c.name)];
-    const jCategories = jCatNames.map((name) => ({
-      name, count: name === 'All' ? this.state.products.length : (categoryCounts[name] || 0),
-      activeClass: this.state.activeCategory === name ? 'active' : '',
+    // Collections with nothing live are left out (Admin › Categories).
+    const jCategories = ['All', ...st.categories.map((c) => c.name).filter((n) => categoryCounts[n] || st.activeCategory === n)].map((name) => ({
+      name, count: name === 'All' ? st.products.length : (categoryCounts[name] || 0),
+      activeClass: st.activeCategory === name ? 'active' : '',
       select: () => this.setState({ activeCategory: name, currentPage: 1 }),
     }));
-    const subNames = ['All Pieces', ...this.state.subcategories.map((s) => s.name)];
-    const subcats = subNames.map((name) => ({ name, checked: this.state.subcat === name, select: () => this.setState({ subcat: name, currentPage: 1 }) }));
-    const metalNames = ['Any', '18k Gold', 'Silver'];
-    const metals = metalNames.map((name) => ({ name, checked: this.state.metal === name, select: () => this.setState({ metal: name, currentPage: 1 }) }));
-    const purityOptions = [...new Set(this.state.products.map((p) => normPurity(p.goldPurity)).filter(Boolean))].sort();
-    const goldPurities = ['Any', ...purityOptions].map((name) => ({ name, checked: this.state.goldPurity === name, select: () => this.setState({ goldPurity: name, currentPage: 1 }) }));
-    const colorOptions = [...new Set(this.state.products.flatMap(productColors))].sort((a, b) => metalRank(a) - metalRank(b) || a.localeCompare(b));
-    const goldColors = ['Any', ...colorOptions].map((name) => ({ name, bg: METAL_SWATCH[name] || '', hasDot: !!METAL_SWATCH[name], checked: this.state.goldColor === name, select: () => this.setState({ goldColor: name, currentPage: 1 }) }));
-
-    const filtered = this.state.products.filter((p) => {
-      if (this.state.onSaleOnly && !p.offer) return false;
-      if (this.state.activeCategory !== 'All' && (!p.category || p.category.name !== this.state.activeCategory)) return false;
-      if (this.state.subcat !== 'All Pieces' && (!p.subcategory || p.subcategory.name !== this.state.subcat)) return false;
-      // Stored as "18K Gold", "Gold"+"18k", "925 Silver"… — compared loosely.
-      if (this.state.metal === '18k Gold' && !(isGoldPiece(p) && normPurity(p.goldPurity) === '18K')) return false;
-      if (this.state.metal === 'Silver' && !isSilverPiece(p)) return false;
-      if (this.state.goldPurity !== 'Any' && normPurity(p.goldPurity) !== this.state.goldPurity) return false;
-      if (this.state.goldColor !== 'Any' && !productColors(p).includes(this.state.goldColor)) return false;
-      if (this.filters && !this.filters.searchMatch(p, this.state.search, [
-        (x) => x.sku, (x) => x.stoneName, (x) => x.metal, (x) => x.goldColor, (x) => productColors(x).join(' '),
-        (x) => x.category && x.category.name, (x) => x.subcategory && x.subcategory.name,
-      ])) return false;
-      return true;
-    });
+    const inCat = pre.filter((p) => st.activeCategory === 'All' || (p.category && p.category.name === st.activeCategory));
+    // Metals: the Jewelry › Metals list (Admin › Attributes) once it
+    // exists, else the metals the pieces actually carry.
+    const metalOptions = st.metalAttrs.length ? st.metalAttrs.map((a) => a.name)
+      : [...new Set(st.products.map((p) => String(p.metal || '').trim()).filter(Boolean))].sort();
+    const metalMatch = (p, o) => (st.metalAttrs.length ? attrIs(st.metalAttrs, o, p.metal, p.id) : String(p.metal || '').trim().toLowerCase() === o.toLowerCase());
+    const purityOptions = [...new Set(st.products.map((p) => normPurity(p.goldPurity)).filter(Boolean))].sort();
+    const colorOptions = [...new Set(st.products.flatMap(productColors))].sort((a, b) => metalRank(a) - metalRank(b) || a.localeCompare(b));
+    const loose = (g, get) => (F && F.withLooseValues ? F.withLooseValues(g, st.products, get) : g);
+    const groups = [
+      { key: 'subcat', value: st.subcat, all: 'All Pieces', options: st.subcategories.map((x) => x.name), match: (p, o) => !!p.subcategory && p.subcategory.name === o },
+      loose({ key: 'metal', value: st.metal, all: 'Any', options: metalOptions, match: metalMatch }, (p) => p.metal),
+      { key: 'goldPurity', value: st.goldPurity, all: 'Any', options: purityOptions, match: (p, o) => normPurity(p.goldPurity) === o },
+      { key: 'goldColor', value: st.goldColor, all: 'Any', options: colorOptions, match: (p, o) => productColors(p).includes(o) },
+    ];
+    const fac = F && F.facetFilter ? F.facetFilter(inCat, groups)
+      : { items: inCat.filter((p) => groups.every((g) => g.value === g.all || g.match(p, g.value))), counts: {} };
+    const filtered = fac.items;
+    const chipsOf = (g) => (F && F.facetChips
+      ? F.facetChips(g, fac.counts[g.key], (name) => this.setState({ [g.key]: name, currentPage: 1 }))
+      : { chips: [g.all, ...g.options].map((name) => ({ name, n: '', checked: g.value === name, select: () => this.setState({ [g.key]: name, currentPage: 1 }) })), show: true });
+    const [subF, metalF, purityF, colorF] = groups.map(chipsOf);
+    const subcats = subF.chips, metals = metalF.chips, goldPurities = purityF.chips;
+    const goldColors = colorF.chips.map((c) => ({ ...c, bg: METAL_SWATCH[c.name] || '', hasDot: !!METAL_SWATCH[c.name] }));
 
     // 'newest' needs no client-side sort — GET /api/products already
     // orders by created_at DESC. Price sort treats a masked/invisible
@@ -816,6 +849,7 @@ class Component extends DCLogic {
     return {
       activeFilterChips,
       jCategories, subcats, metals, goldPurities, goldColors,
+      showSubF: subF.show, showMetalF: metalF.show, showPurityF: purityF.show, showColorF: colorF.show,
       search: this.state.search,
       handleSearch: (e) => this.setState({ search: e.target.value, currentPage: 1 }),
       sortBy: this.state.sortBy, showPriceSort,

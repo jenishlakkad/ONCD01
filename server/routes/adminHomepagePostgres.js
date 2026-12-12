@@ -12,7 +12,9 @@ const { persistUploadedFile, discardPersistedFile, removeR2ObjectForUrl } = requ
 const {
   HOMEPAGE_MIGRATION_SQL, SECTIONS, SECTION_BY_KEY, FLOW_KEYS, TEXT_FIELDS,
   sanitizeSettings, sanitizeText, loadSectionRows, flowOrder, getMergedSections, describeForAdmin,
+  sanitizeTileMap, sanitizeKeyList,
 } = require('../lib/homepageSections');
+const { PICKERS, loadSource, matchTable, applyOrder } = require('../lib/shopTiles');
 const env = require('../config/env');
 
 // PostgreSQL counterpart to server/routes/adminHomepage.js (SQLite).
@@ -217,7 +219,10 @@ router.put('/sections/:key', asyncRoute(async (req, res) => {
     if (wantsToggle) await client.query('UPDATE homepage_sections SET enabled = $1 WHERE key = $2', [enabled, def.key]);
     if (body.reset === true) {
       await client.query(
-        `UPDATE homepage_sections SET kicker = NULL, title = NULL, subtitle = NULL, cta_label = NULL, cta_href = NULL, settings = '{}'::jsonb WHERE key = $1`,
+        // Per-tile choices and tile order are edited separately (Tiles) and
+        // survive a reset of the headings and settings.
+        `UPDATE homepage_sections SET kicker = NULL, title = NULL, subtitle = NULL, cta_label = NULL, cta_href = NULL,
+           settings = jsonb_strip_nulls(jsonb_build_object('tiles', settings -> 'tiles', 'order', settings -> 'order')) WHERE key = $1`,
         [def.key]
       );
     } else if (wantsContent) {
@@ -248,6 +253,180 @@ router.put('/sections/:key', asyncRoute(async (req, res) => {
   const { sections: merged } = await getMergedSections({ fresh: true });
   const fresh = merged.find((m) => m.key === def.key);
   res.json({ data: describeForAdmin(def, fresh) });
+}));
+
+// ---- "Shop by" tiles (lib/shopTiles.js) ----
+// The tile manager in a Shop by Shape / Jewelry / Gemstones section's
+// Customize dialog: every tile of the chosen source with its counts, the
+// piece it shows and whether it's hidden; the pieces to choose from; save.
+const LIVE_SQL = "(p.status = 'active' AND p.visibility = 'visible' AND pt.enabled = TRUE)";
+const EXCLUSIVE_SQL = "COALESCE((to_jsonb(p) ->> 'exclusive')::boolean, FALSE)";
+const FIRST_PHOTO_SQL = "(SELECT m2.url FROM product_media m2 WHERE m2.product_id = p.id AND m2.kind = 'image' ORDER BY m2.sort_order, m2.id LIMIT 1)";
+const MANAGE = {
+  attr: (src) => `AdminAttributes.dc.html?scope=${src.listType && src.listType.includes(':') ? src.listType.split(':')[0] : 'diamond'}&list=${src.listType || 'shape'}`,
+  sub: () => 'AdminCategories.dc.html?type=jewelry&list=types',
+  cat: (src, productType) => `AdminCategories.dc.html?type=${productType}`,
+};
+
+function pickerOf(key) {
+  const picker = PICKERS[key];
+  if (!picker) throw new ApiError(404, 'This section has no tiles.');
+  return picker;
+}
+async function sectionSettings(key) {
+  const { rows } = await loadSectionRows({ fresh: true });
+  const row = rows.get(key);
+  const clean = sanitizeSettings(SECTION_BY_KEY.get(key), row && row.settings, { includeHidden: true });
+  return { tiles: clean.tiles || {}, order: clean.order || [], source: clean.source };
+}
+
+router.get('/tiles/:key', asyncRoute(async (req, res) => {
+  const key = req.params.key;
+  const picker = pickerOf(key);
+  const saved = await sectionSettings(key);
+  const sourceKey = picker.sources[req.query.source] ? String(req.query.source) : (saved.source || picker.defaultSource);
+  const src = await loadSource(key, sourceKey);
+  const params = [];
+  const P = (v) => { params.push(v); return '$' + params.length; };
+  const m = matchTable(src, P);
+  const type = P(picker.productType);
+  const picks = [...new Set(Object.values(saved.tiles).map((t) => t.sku).filter(Boolean))];
+  const [counts, autos, pickRows] = await Promise.all([
+    m ? db.all(
+      `SELECT m.pos, COUNT(DISTINCT p.id)::int AS total,
+              COUNT(DISTINCT p.id) FILTER (WHERE ${LIVE_SQL} AND NOT ${EXCLUSIVE_SQL})::int AS live,
+              COUNT(DISTINCT p.id) FILTER (WHERE NOT m.own)::int AS merged
+       FROM products p JOIN product_types pt ON pt.key = p.type JOIN ${m.table} ON ${m.on}
+       WHERE p.type = ${type} GROUP BY m.pos`, params
+    ) : [],
+    // What the homepage shows when nothing is picked (homepagePostgres.js).
+    m ? db.all(
+      `SELECT DISTINCT ON (m.pos) m.pos, p.sku, ${FIRST_PHOTO_SQL} AS photo
+       FROM products p JOIN product_types pt ON pt.key = p.type JOIN ${m.table} ON ${m.on}
+       WHERE p.type = ${type} AND ${LIVE_SQL} AND NOT ${EXCLUSIVE_SQL}
+         AND EXISTS (SELECT 1 FROM product_media mm WHERE mm.product_id = p.id)
+       ORDER BY m.pos, m.own DESC, p.created_at DESC, p.id DESC`, params
+    ) : [],
+    picks.length ? db.all(
+      `SELECT p.id, p.sku, p.type, ${LIVE_SQL} AS live, ${EXCLUSIVE_SQL} AS exclusive,
+              (SELECT COALESCE(json_agg(json_build_object('id', m.id, 'url', m.url) ORDER BY m.sort_order, m.id), '[]'::json)
+                 FROM product_media m WHERE m.product_id = p.id AND m.kind = 'image') AS photos
+       FROM products p JOIN product_types pt ON pt.key = p.type WHERE p.sku = ANY($1)`, [picks]
+    ) : [],
+  ]);
+  const countBy = new Map(counts.map((r) => [r.pos, r]));
+  const autoBy = new Map(autos.map((r) => [r.pos, r]));
+  const pickBy = new Map(pickRows.map((r) => [r.sku, r]));
+  const tiles = src.tiles.map((t, pos) => {
+    const c = countBy.get(pos) || { total: 0, live: 0, merged: 0 };
+    const a = autoBy.get(pos);
+    const cfg = saved.tiles[t.key] || {};
+    const pr = cfg.sku ? pickBy.get(cfg.sku) : null;
+    const photos = pr ? (pr.photos || []).map((ph) => ({ id: Number(ph.id), url: toPublicMediaUrl(ph.url) })) : [];
+    return {
+      key: t.key, pos, name: t.name, group: t.group, total: c.total, live: c.live, merged: c.merged,
+      hidden: !!cfg.hidden, sku: cfg.sku || '', mediaId: cfg.mediaId || null,
+      pick: cfg.sku ? (pr ? {
+        sku: pr.sku, rightType: pr.type === picker.productType, live: !!pr.live, exclusive: !!pr.exclusive, photos,
+      } : { sku: cfg.sku, missing: true, photos: [] }) : null,
+      auto: a ? { sku: a.sku, photo: a.photo ? toPublicMediaUrl(a.photo) : '' } : null,
+    };
+  });
+  res.json({
+    data: {
+      key, productType: picker.productType, page: picker.page, source: src.source, param: src.param,
+      sources: Object.entries(picker.sources).map(([value, x]) => ({ value, label: x.label })),
+      manageHref: MANAGE[picker.sources[src.source].kind](src, picker.productType),
+      listType: src.listType || '', listMissing: !!src.listMissing,
+      customOrder: saved.order.length > 0,
+      tiles: applyOrder(tiles, saved.order),
+    },
+  });
+}));
+
+// The pieces a tile can show: the ones in it (or, with ?all=1, every piece
+// of the row's product type), best candidates first, each with its photos.
+router.get('/tiles/:key/options', asyncRoute(async (req, res) => {
+  const key = req.params.key;
+  const picker = pickerOf(key);
+  const saved = await sectionSettings(key);
+  const sourceKey = picker.sources[req.query.source] ? String(req.query.source) : (saved.source || picker.defaultSource);
+  const src = await loadSource(key, sourceKey);
+  const pos = src.tiles.findIndex((t) => t.key === String(req.query.tile || ''));
+  if (pos < 0) throw new ApiError(404, 'That tile no longer exists — refresh the list.');
+  const all = req.query.all === '1';
+  const params = [];
+  const P = (v) => { params.push(v); return '$' + params.length; };
+  const one = { ...src, tiles: [src.tiles[pos]] };
+  const m = matchTable(one, P);
+  const type = P(picker.productType);
+  const rows = await db.all(
+    `SELECT p.id, p.sku, p.title, p.type, p.shape, p.color, p.clarity, p.weight_carat, p.metal, p.gold_color, p.stone_name, p.origin, p.total_price,
+            ${LIVE_SQL} AS live, ${EXCLUSIVE_SQL} AS exclusive, p.created_at,
+            EXISTS (SELECT 1 FROM ${m.table} WHERE ${m.on}) AS in_tile,
+            (SELECT COALESCE(json_agg(json_build_object('id', m3.id, 'url', m3.url) ORDER BY m3.sort_order, m3.id), '[]'::json)
+               FROM product_media m3 WHERE m3.product_id = p.id AND m3.kind = 'image') AS photos
+     FROM products p JOIN product_types pt ON pt.key = p.type
+     WHERE p.type = ${type} ${all ? '' : `AND EXISTS (SELECT 1 FROM ${m.table} WHERE ${m.on})`}
+     ORDER BY in_tile DESC, (EXISTS (SELECT 1 FROM product_media mm WHERE mm.product_id = p.id AND mm.kind = 'image')) DESC,
+              ${LIVE_SQL} DESC, p.created_at DESC, p.id DESC
+     LIMIT 300`, params
+  );
+  res.json({
+    data: {
+      tile: { key: src.tiles[pos].key, name: src.tiles[pos].name },
+      products: rows.map((p) => ({
+        id: Number(p.id), sku: p.sku, title: p.title || '', inTile: !!p.in_tile, live: !!p.live, exclusive: !!p.exclusive,
+        spec: [p.weight_carat ? `${p.weight_carat}ct` : '', p.stone_name, p.shape, p.color, p.clarity,
+          p.type === 'jewelry' ? [p.gold_color, p.metal].filter(Boolean).join(' ') : '', p.origin === 'Lab Created' ? 'Lab' : '']
+          .filter(Boolean).join(' · '),
+        price: p.total_price == null ? null : Number(p.total_price),
+        photos: (p.photos || []).map((ph) => ({ id: Number(ph.id), url: toPublicMediaUrl(ph.url) })),
+      })),
+    },
+  });
+}));
+
+// Body: { tiles?: { "<tile key>": { hidden, sku, mediaId } | null }, order?: [keys] | null }
+// `tiles` changes only the keys it names (null = back to automatic, shown);
+// `order` replaces the tile order (empty / null = the list's own order).
+router.put('/tiles/:key', asyncRoute(async (req, res) => {
+  const key = req.params.key;
+  const picker = pickerOf(key);
+  const def = SECTION_BY_KEY.get(key);
+  const body = req.body || {};
+  const patch = body.tiles && typeof body.tiles === 'object' && !Array.isArray(body.tiles) ? body.tiles : {};
+  // Every chosen piece must exist, be this row's kind of product, and the
+  // chosen photo must be one of its own.
+  for (const [tk, v] of Object.entries(patch)) {
+    if (!v || !v.sku) continue;
+    const prod = await db.get('SELECT id, type FROM products WHERE sku = $1', [String(v.sku)]);
+    if (!prod) throw new ApiError(400, `No product has SKU ${v.sku}.`);
+    if (prod.type !== picker.productType) throw new ApiError(400, `${v.sku} isn't a ${picker.productType} — choose one for this row.`);
+    if (v.mediaId) {
+      const ph = await db.get(`SELECT id FROM product_media WHERE id = $1 AND product_id = $2 AND kind = 'image'`, [Number(v.mediaId) || 0, prod.id]);
+      if (!ph) throw new ApiError(400, `That photo no longer belongs to ${v.sku} — pick it again (tile ${tk}).`);
+    }
+  }
+  const { rows, schemaReady } = await loadSectionRows({ fresh: true });
+  if (!schemaReady) throw new ApiError(409, 'Editing tiles needs the one-time database update shown at the top of this page.');
+  await db.transaction(async (client) => {
+    await ensureRows(client, rows);
+    const row = (await client.query('SELECT settings FROM homepage_sections WHERE key = $1 FOR UPDATE', [key])).rows[0];
+    const cur = sanitizeSettings(def, row && row.settings, { includeHidden: true });
+    const tiles = { ...(cur.tiles || {}) };
+    for (const [tk, v] of Object.entries(patch)) {
+      const clean = v ? sanitizeTileMap({ [tk]: { hidden: v.hidden === true, sku: v.sku ? String(v.sku) : '', mediaId: v.mediaId || null } })[tk] : null;
+      if (clean) tiles[tk] = clean; else delete tiles[tk];
+    }
+    const order = body.order === undefined ? (cur.order || []) : sanitizeKeyList(body.order || []);
+    await client.query(
+      `UPDATE homepage_sections SET settings = COALESCE(settings, '{}'::jsonb) || jsonb_build_object('tiles', $1::jsonb, 'order', $2::jsonb) WHERE key = $3`,
+      [JSON.stringify(tiles), JSON.stringify(order), key]
+    );
+  });
+  await writeAudit({ actor: req.adminUser.full_name, action: 'Edited homepage tiles', target: def.label, module: 'Homepage' });
+  res.json({ data: { saved: true } });
 }));
 
 // ---- Marketing blocks: promo banner, spotlight, story teaser ----

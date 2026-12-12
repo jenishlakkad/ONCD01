@@ -74,6 +74,9 @@ a:hover{color:var(--color-accent-700)}
 .filter-chip input{position:absolute;opacity:0;width:0;height:0;margin:0;}
 .filter-chip:hover{border-color:var(--color-accent-300);}
 .filter-chip:has(input:checked){background:var(--color-accent);border-color:var(--color-accent);color:#fff;font-weight:600;}
+.fc-n{margin-left:6px;font-size:10.5px;opacity:.55;font-weight:500;}
+.filter-chip:has(input:checked) .fc-n{opacity:.85;}
+.filters-aside-body > div:not(.hr) + div:not(.hr){border-top:1px solid var(--color-divider);padding-top:26px;}
 
 /* ── Active filter chips (above the results grid) ─────────────────────── */
 .active-filters-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:18px;}
@@ -202,41 +205,46 @@ a:hover{color:var(--color-accent-700)}
       </div>
       <div class="hr" style="margin:0;"></div>
       </sc-if>
+      <sc-if value="{{ showStoneF }}" hint-placeholder-val="{{ true }}">
       <div>
-        <h6 class="filter-group-head"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3h12l4 5-10 13L2 8Z"/><path d="M2 8h20M9 3 7 8l5 13 5-13-2-5"/></svg>Stone Type</h6>
+        <h6 class="filter-group-head"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3h12l4 5-10 13L2 8Z"/><path d="M2 8h20M9 3 7 8l5 13 5-13-2-5"/></svg>Stone</h6>
         <div class="filter-chip-group">
           <sc-for list="{{ stoneTypes }}" as="st" hint-placeholder-count="5">
-            <label class="filter-chip"><input type="radio" name="stoneType" checked="{{ st.checked }}" onChange="{{ st.select }}"/>{{ st.name }}</label>
+            <label class="filter-chip"><input type="radio" name="stoneType" checked="{{ st.checked }}" onChange="{{ st.select }}"/>{{ st.name }}<sc-if value="{{ st.n }}" hint-placeholder-val="{{ false }}"><span class="fc-n">{{ st.n }}</span></sc-if></label>
           </sc-for>
         </div>
       </div>
-      <div class="hr" style="margin:0;"></div>
+      </sc-if>
+      <sc-if value="{{ showColorF }}" hint-placeholder-val="{{ true }}">
       <div>
         <h6 class="filter-group-head"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13Z"/></svg>Color</h6>
         <div class="filter-chip-group">
           <sc-for list="{{ gemColors }}" as="c" hint-placeholder-count="5">
-            <label class="filter-chip"><input type="radio" name="gemColor" checked="{{ c.checked }}" onChange="{{ c.select }}"/>{{ c.name }}</label>
+            <label class="filter-chip"><input type="radio" name="gemColor" checked="{{ c.checked }}" onChange="{{ c.select }}"/>{{ c.name }}<sc-if value="{{ c.n }}" hint-placeholder-val="{{ false }}"><span class="fc-n">{{ c.n }}</span></sc-if></label>
           </sc-for>
         </div>
       </div>
-      <div class="hr" style="margin:0;"></div>
+      </sc-if>
+      <sc-if value="{{ showShapeF }}" hint-placeholder-val="{{ true }}">
       <div>
         <h6 class="filter-group-head"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12h18M7 7h10M9 17h6"/></svg>Shape / Cut</h6>
         <div class="filter-chip-group">
           <sc-for list="{{ gemShapes }}" as="s" hint-placeholder-count="4">
-            <label class="filter-chip"><input type="radio" name="gemShape" checked="{{ s.checked }}" onChange="{{ s.select }}"/>{{ s.name }}</label>
+            <label class="filter-chip"><input type="radio" name="gemShape" checked="{{ s.checked }}" onChange="{{ s.select }}"/>{{ s.name }}<sc-if value="{{ s.n }}" hint-placeholder-val="{{ false }}"><span class="fc-n">{{ s.n }}</span></sc-if></label>
           </sc-for>
         </div>
       </div>
-      <div class="hr" style="margin:0;"></div>
+      </sc-if>
+      <sc-if value="{{ showCertF }}" hint-placeholder-val="{{ true }}">
       <div>
         <h6 class="filter-group-head"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>Certification</h6>
         <div class="filter-chip-group">
           <sc-for list="{{ gemCerts }}" as="ct" hint-placeholder-count="3">
-            <label class="filter-chip"><input type="radio" name="gemCert" checked="{{ ct.checked }}" onChange="{{ ct.select }}"/>{{ ct.name }}</label>
+            <label class="filter-chip"><input type="radio" name="gemCert" checked="{{ ct.checked }}" onChange="{{ ct.select }}"/>{{ ct.name }}<sc-if value="{{ ct.n }}" hint-placeholder-val="{{ false }}"><span class="fc-n">{{ ct.n }}</span></sc-if></label>
           </sc-for>
         </div>
       </div>
+      </sc-if>
       </div>
       <div class="filters-aside-footer">
         <button onClick="{{ closeFilters }}" class="btn btn-primary btn-block">{{ showResultsLabel }}</button>
@@ -498,7 +506,15 @@ function offerFields(p) {
 class Component extends DCLogic {
   state = {
     cartItems: [], filter: 'all',
-    stoneType: 'Any', gemColor: 'Any', gemShape: 'Any', gemCert: 'Any', search: '',
+    // Links from the homepage "Shop Gemstones by" row: ?stone= (a gemstone
+    // category, e.g. Ruby), ?color=, ?shape=.
+    ...(() => {
+      try {
+        const q = new URLSearchParams(window.location.search);
+        return { gemCategory: q.get('stone') || 'Any', gemColor: q.get('color') || 'Any', gemShape: q.get('shape') || 'Any' };
+      } catch { return { gemCategory: 'Any', gemColor: 'Any', gemShape: 'Any' }; }
+    })(),
+    gemCert: 'Any', search: '', categories: [],
     products: [], loading: true, errorMessage: '', ...readTypeVisibility(),
     onSaleOnly: new URLSearchParams(window.location.search).get('sale') === '1', banners: [],
     customer: (() => { try { return localStorage.getItem('aurum_session_hint') === '1' ? {} : null; } catch { return null; } })(),
@@ -525,9 +541,10 @@ class Component extends DCLogic {
     this.inquiryHelpers = await import('./utils/inquiryItem.js');
     const { fetchProductTypeVisibility } = await import('./utils/productTypes.js');
     fetchProductTypeVisibility().then((v) => this.setState({ showDiamonds: v.diamond, showJewelry: v.jewelry, showGemstones: v.gemstone }));
-    fetch('/api/attributes?type=shape', { credentials: 'same-origin' }).then((r) => r.json()).then((json) => this.setState({ shapeAttrs: json.data || [] })).catch(() => {});
-    fetch('/api/attributes?type=color', { credentials: 'same-origin' }).then((r) => r.json()).then((json) => this.setState({ colorAttrs: json.data || [] })).catch(() => {});
-    fetch('/api/attributes?type=certification', { credentials: 'same-origin' }).then((r) => r.json()).then((json) => this.setState({ certAttrs: json.data || [] })).catch(() => {});
+    fetch('/api/categories?type=gemstone', { credentials: 'same-origin' }).then((r) => r.json()).then((json) => this.setState({ categories: json.data || [] })).catch(() => {});
+    fetch('/api/attributes?type=shape&for=gemstone', { credentials: 'same-origin' }).then((r) => r.json()).then((json) => this.setState({ shapeAttrs: json.data || [] })).catch(() => {});
+    fetch('/api/attributes?type=color&for=gemstone', { credentials: 'same-origin' }).then((r) => r.json()).then((json) => this.setState({ colorAttrs: json.data || [] })).catch(() => {});
+    fetch('/api/attributes?type=certification&for=gemstone', { credentials: 'same-origin' }).then((r) => r.json()).then((json) => this.setState({ certAttrs: json.data || [] })).catch(() => {});
     import('./utils/seo.js').then((m) => m.applySeo('gemstones'));
     import('./utils/settings.js').then((m) => m.fetchPublicSettings()).then((s) => this.setState({ settings: s }));
     import('./utils/customerAuth.js').then((m) => {
@@ -630,29 +647,36 @@ class Component extends DCLogic {
     const cart = this.cart;
     const items = this.state.cartItems;
 
-    const mkGroup = (names, key) => names.map((name) => ({ name, checked: this.state[key] === name, select: () => this.setState({ [key]: name, currentPage: 1 }) }));
-    const stoneTypeOptions = this.filters ? this.filters.distinctValues(this.state.products, 'stoneName') : [];
-    const stoneTypes = mkGroup(['Any', ...stoneTypeOptions], 'stoneType');
-    const gemColors = mkGroup(['Any', ...this.state.colorAttrs.map((a) => a.name)], 'gemColor');
-    const gemShapes = mkGroup(['Any', ...this.state.shapeAttrs.map((a) => a.name)], 'gemShape');
-    const gemCerts = mkGroup(['Any', ...this.state.certAttrs.map((a) => a.name)], 'gemCert');
-    const allCount = this.state.products.length;
-    const natCount = this.state.products.filter((p) => p.origin === 'Natural').length;
-    const labCount = this.state.products.filter((p) => p.origin === 'Lab Created').length;
-
-    const filtered = this.state.products.filter((p) => {
-      if (this.state.onSaleOnly && !p.offer) return false;
-      if (this.state.filter === 'nat' && p.origin !== 'Natural') return false;
-      if (this.state.filter === 'lab' && p.origin !== 'Lab Created') return false;
-      if (this.state.stoneType !== 'Any' && p.stoneName !== this.state.stoneType) return false;
-      if (this.state.gemColor !== 'Any' && !attrIs(this.state.colorAttrs, this.state.gemColor, p.color, p.id)) return false;
-      if (this.state.gemShape !== 'Any' && !attrIs(this.state.shapeAttrs, this.state.gemShape, p.shape, p.id)) return false;
-      if (this.state.gemCert !== 'Any' && !attrIs(this.state.certAttrs, this.state.gemCert, p.certificateAuthority, p.id)) return false;
-      if (this.filters && !this.filters.searchMatch(p, this.state.search, [
-        (x) => x.sku, (x) => x.stoneName, (x) => x.color, (x) => x.shape, (x) => x.origin,
-      ])) return false;
-      return true;
-    });
+    const F = this.filters;
+    const st = this.state;
+    // Search, "On sale" and the Natural / Lab pills narrow everything; the
+    // sidebar groups are faceted (utils/filters.js facetFilter).
+    const pre = st.products.filter((p) => (!st.onSaleOnly || p.offer) && (!F || F.searchMatch(p, st.search, [
+      (x) => x.sku, (x) => x.stoneName, (x) => x.color, (x) => x.shape, (x) => x.origin, (x) => x.category && x.category.name,
+    ])));
+    const allCount = pre.length;
+    const natCount = pre.filter((p) => p.origin === 'Natural').length;
+    const labCount = pre.filter((p) => p.origin === 'Lab Created').length;
+    const inOrigin = pre.filter((p) => (st.filter !== 'nat' || p.origin === 'Natural') && (st.filter !== 'lab' || p.origin === 'Lab Created'));
+    // Stones = Admin › Categories › Gemstones (natural first, then lab).
+    const cats = st.categories.slice().sort((x, y) => (x.groupKey === 'lab') - (y.groupKey === 'lab'));
+    const loose = (g, get) => (F && F.withLooseValues ? F.withLooseValues(g, st.products, get) : g);
+    const groups = [
+      { key: 'gemCategory', value: st.gemCategory, all: 'Any', options: cats.map((c) => c.name), match: (p, o) => !!p.category && p.category.name === o },
+      loose({ key: 'gemColor', value: st.gemColor, all: 'Any', options: st.colorAttrs.map((a) => a.name), match: (p, o) => attrIs(st.colorAttrs, o, p.color, p.id) }, (p) => p.color),
+      loose({ key: 'gemShape', value: st.gemShape, all: 'Any', options: st.shapeAttrs.map((a) => a.name), match: (p, o) => attrIs(st.shapeAttrs, o, p.shape, p.id) }, (p) => p.shape),
+      loose({ key: 'gemCert', value: st.gemCert, all: 'Any', options: st.certAttrs.map((a) => a.name), match: (p, o) => attrIs(st.certAttrs, o, p.certificateAuthority, p.id) }, (p) => p.certificateAuthority),
+    ];
+    const fac = F && F.facetFilter ? F.facetFilter(inOrigin, groups)
+      : { items: inOrigin.filter((p) => groups.every((g) => g.value === g.all || g.match(p, g.value))), counts: {} };
+    const filtered = fac.items;
+    const chipsOf = (g) => (F && F.facetChips
+      ? F.facetChips(g, fac.counts[g.key], (name) => this.setState({ [g.key]: name, currentPage: 1 }))
+      : { chips: [g.all, ...g.options].map((name) => ({ name, n: '', checked: g.value === name, select: () => this.setState({ [g.key]: name, currentPage: 1 }) })), show: true });
+    const [stoneF, colorF, shapeF, certF] = groups.map(chipsOf);
+    const labNames = new Set(cats.filter((c) => c.groupKey === 'lab').map((c) => c.name));
+    const stoneTypes = stoneF.chips.map((c) => ({ ...c, isLab: labNames.has(c.name) }));
+    const gemColors = colorF.chips, gemShapes = shapeF.chips, gemCerts = certF.chips;
 
     // 'newest' needs no client-side sort — GET /api/products already
     // orders by created_at DESC. Price sort treats a masked/invisible
@@ -698,7 +722,7 @@ class Component extends DCLogic {
 
     const activeFilterChips = [];
     if (this.state.onSaleOnly) activeFilterChips.push({ label: 'On sale', remove: () => this.setState({ onSaleOnly: false, currentPage: 1 }) });
-    if (this.state.stoneType !== 'Any') activeFilterChips.push({ label: `Stone: ${this.state.stoneType}`, remove: () => this.setState({ stoneType: 'Any', currentPage: 1 }) });
+    if (this.state.gemCategory !== 'Any') activeFilterChips.push({ label: `Stone: ${this.state.gemCategory}`, remove: () => this.setState({ gemCategory: 'Any', currentPage: 1 }) });
     if (this.state.gemColor !== 'Any') activeFilterChips.push({ label: `Color: ${this.state.gemColor}`, remove: () => this.setState({ gemColor: 'Any', currentPage: 1 }) });
     if (this.state.gemShape !== 'Any') activeFilterChips.push({ label: `Shape: ${this.state.gemShape}`, remove: () => this.setState({ gemShape: 'Any', currentPage: 1 }) });
     if (this.state.gemCert !== 'Any') activeFilterChips.push({ label: `Cert: ${this.state.gemCert}`, remove: () => this.setState({ gemCert: 'Any', currentPage: 1 }) });
@@ -749,14 +773,15 @@ class Component extends DCLogic {
       selectNat: () => this.setState({ filter: 'nat', currentPage: 1 }),
       selectLab: () => this.setState({ filter: 'lab', currentPage: 1 }),
       stoneTypes, gemColors, gemShapes, gemCerts,
+      showStoneF: stoneF.show, showColorF: colorF.show, showShapeF: shapeF.show, showCertF: certF.show,
       search: this.state.search,
       handleSearch: (e) => this.setState({ search: e.target.value, currentPage: 1 }),
-      resetFilters: () => this.setState({ onSaleOnly: false, filter: 'all', stoneType: 'Any', gemColor: 'Any', gemShape: 'Any', gemCert: 'Any', search: '', currentPage: 1 }),
+      resetFilters: () => this.setState({ onSaleOnly: false, filter: 'all', gemCategory: 'Any', gemColor: 'Any', gemShape: 'Any', gemCert: 'Any', search: '', currentPage: 1 }),
       openFilters: () => this.setState({ filtersOpen: true }),
       closeFilters: () => this.setState({ filtersOpen: false }),
       filtersOpenClass: this.state.filtersOpen ? 'open' : '',
-      activeFilterCount: [this.state.onSaleOnly, this.state.stoneType !== 'Any', this.state.gemColor !== 'Any', this.state.gemShape !== 'Any', this.state.gemCert !== 'Any'].filter(Boolean).length,
-      hasActiveFilters: [this.state.onSaleOnly, this.state.stoneType !== 'Any', this.state.gemColor !== 'Any', this.state.gemShape !== 'Any', this.state.gemCert !== 'Any'].some(Boolean),
+      activeFilterCount: [this.state.onSaleOnly, this.state.gemCategory !== 'Any', this.state.gemColor !== 'Any', this.state.gemShape !== 'Any', this.state.gemCert !== 'Any'].filter(Boolean).length,
+      hasActiveFilters: [this.state.onSaleOnly, this.state.gemCategory !== 'Any', this.state.gemColor !== 'Any', this.state.gemShape !== 'Any', this.state.gemCert !== 'Any'].some(Boolean),
       cartItems: items,
       hasCartItems: items.length > 0,
       cartCount: items.reduce((n, i) => n + i.qty, 0),

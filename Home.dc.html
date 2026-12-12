@@ -408,6 +408,138 @@ a:hover{color:var(--color-accent-700)}
 .news-msg.err{color:#a3302f;}
 .end-spacer{height:clamp(52px,7vw,96px);}
 
+/* ── Shop Jewelry by Type: arched "boutique window" cards on a warm band ── */
+.jw-sec{position:relative;padding-top:clamp(44px,5.5vw,72px);padding-bottom:clamp(40px,5vw,64px);background:#f7f0e6;
+  box-shadow:0 0 0 100vmax #f7f0e6;clip-path:inset(0 -100vmax);}
+.jw-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px 32px;flex-wrap:wrap;margin-bottom:clamp(24px,3vw,36px);}
+.jw-head .sec-title{font-size:clamp(27px,3.3vw,42px);}
+.jw-sub{font-size:14px;opacity:.7;margin:10px 0 0;max-width:520px;line-height:1.55;}
+.jw-side{display:flex;align-items:center;gap:18px;}
+.jw-all{font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--color-text);text-decoration:none;border-bottom:1px solid var(--color-accent);padding-bottom:3px;white-space:nowrap;transition:color .2s;}
+.jw-all:hover{color:var(--color-accent-800);}
+.jw-nav{display:flex;gap:8px;}
+.jw-btn{width:46px;height:46px;border-radius:50%;border:1px solid color-mix(in srgb, var(--color-text) 22%, transparent);background:transparent;color:var(--color-text);
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .25s,color .25s,border-color .25s,opacity .25s;}
+.jw-btn:hover:not(:disabled){background:var(--color-text);color:#f7f0e6;border-color:var(--color-text);}
+.jw-btn:disabled{opacity:.3;cursor:default;}
+.jw-btn:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px;}
+.jw-wrap{position:relative;--card:196px;}
+@media (min-width:1024px){.jw-wrap{--card:212px;}}
+@media (min-width:1440px){.jw-wrap{--card:228px;}}
+.jw-track{gap:clamp(16px,2vw,26px);padding:14px 2px 18px;margin-top:-8px;scroll-behavior:smooth;}
+.jw-wrap.is-slider .jw-track{cursor:grab;}
+.jw-wrap.dragging .jw-track{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto;}
+.jw-wrap.dragging .jw-card{pointer-events:none;}
+.jw-wrap:not(.is-slider) .jw-track{justify-content:center;}
+.jw-card{flex:0 0 var(--card);scroll-snap-align:start;text-decoration:none;color:inherit;-webkit-user-drag:none;user-select:none;outline:none;display:block;}
+.jw-arch{position:relative;display:block;aspect-ratio:4/5.4;border-radius:999px 999px 18px 18px;overflow:hidden;background:#efe3cf;
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 14px 30px -18px rgba(60,40,15,.45);transition:transform .6s cubic-bezier(.2,.8,.2,1),box-shadow .6s;}
+.jw-arch product-media,.jw-arch .jw-art{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;transition:transform 1.1s cubic-bezier(.2,.8,.2,1);}
+.jw-arch::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(28,20,12,.62) 100%);opacity:.78;transition:opacity .5s;pointer-events:none;}
+.jw-frame{position:absolute;inset:9px;border-radius:999px 999px 12px 12px;border:1px solid rgba(255,248,232,.85);opacity:0;transform:scale(.94);
+  transition:opacity .5s,transform .7s cubic-bezier(.2,.8,.2,1);pointer-events:none;z-index:2;}
+.jw-num{position:absolute;top:22%;right:14px;z-index:2;font-family:var(--font-heading);font-size:12px;letter-spacing:.12em;color:rgba(255,250,240,.9);
+  writing-mode:vertical-rl;text-shadow:0 1px 6px rgba(0,0,0,.25);}
+.jw-meta{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:0 16px 16px;color:#fff;display:flex;flex-direction:column;align-items:flex-start;}
+.jw-name{font-family:var(--font-heading);font-size:clamp(19px,1.7vw,23px);line-height:1.15;text-shadow:0 1px 10px rgba(0,0,0,.25);
+  max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.jw-count{font-size:11.5px;letter-spacing:.06em;opacity:.85;margin-top:3px;}
+.jw-count.req{font-style:italic;color:#f3dca2;opacity:1;}
+.jw-cta{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#f3dca2;
+  max-height:0;opacity:0;overflow:hidden;transform:translateY(6px);transition:max-height .45s,opacity .45s,transform .45s,margin .45s;}
+.jw-art-panel .jw-meta{color:var(--color-text);}
+.jw-art-panel::after{background:linear-gradient(180deg,transparent 60%,rgba(120,90,40,.16) 100%);}
+.jw-art-panel .jw-name{text-shadow:none;}
+.jw-art-panel .jw-num{color:rgba(120,90,40,.55);text-shadow:none;}
+.jw-art-panel .jw-cta{color:var(--color-accent-800);}
+.jw-art-panel .jw-frame{border-color:rgba(168,130,58,.55);}
+.jw-art-panel .jw-count.req{color:var(--color-accent-800);}
+.jw-card:hover .jw-arch,.jw-card:focus-visible .jw-arch{transform:translateY(-8px);box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 26px 40px -20px rgba(60,40,15,.55);}
+.jw-card:hover .jw-arch product-media,.jw-card:hover .jw-art,.jw-card:focus-visible .jw-art{transform:scale(1.07);}
+.jw-card:hover .jw-frame,.jw-card:focus-visible .jw-frame{opacity:1;transform:none;}
+.jw-card:hover .jw-arch::after,.jw-card:focus-visible .jw-arch::after{opacity:1;}
+.jw-card:hover .jw-cta,.jw-card:focus-visible .jw-cta{max-height:20px;opacity:1;transform:none;margin-top:8px;}
+.jw-card:active .jw-arch{transform:translateY(-3px) scale(.985);}
+.jw-card:focus-visible .jw-arch{outline:2px solid var(--color-accent);outline-offset:3px;}
+.jw-wrap.anim .jw-card{opacity:0;transform:translateY(34px);}
+.jw-wrap.anim .jw-card .jw-arch product-media,.jw-wrap.anim .jw-card .jw-art{transform:scale(1.18);}
+.jw-wrap.anim.is-in .jw-card{opacity:1;transform:none;transition:opacity .8s ease,transform .9s cubic-bezier(.2,.8,.2,1);}
+.jw-wrap.anim.is-in .jw-card .jw-arch product-media,.jw-wrap.anim.is-in .jw-card .jw-art{transform:none;transition-delay:inherit;}
+.jw-wrap.anim.is-in .jw-card:hover .jw-arch product-media,.jw-wrap.anim.is-in .jw-card:hover .jw-art{transform:scale(1.07);transition-delay:0s;}
+.jw-foot{display:flex;align-items:center;gap:16px;margin-top:22px;}
+.jw-count-ix{font-family:var(--font-heading);font-size:13px;letter-spacing:.1em;white-space:nowrap;opacity:.75;}
+.jw-line{position:relative;flex:1;height:1px;background:color-mix(in srgb, var(--color-text) 16%, transparent);overflow:hidden;}
+.jw-line span{position:absolute;top:0;bottom:0;background:var(--color-text);transition:left .4s ease,width .4s ease;}
+@media (hover:none){.jw-nav{display:none;}.jw-cta{max-height:20px;opacity:1;transform:none;margin-top:6px;}}
+
+/* ── Shop Gemstones by Stone: jewel-tone lozenges on dark velvet ── */
+.gm-panel{position:relative;border-radius:28px;overflow:hidden;color:#f4ede2;padding:clamp(40px,5vw,68px) clamp(18px,4vw,56px) clamp(34px,4vw,52px);
+  background:radial-gradient(120% 80% at 50% -10%,#3a2b1f 0%,#1a1410 55%,#100c09 100%);isolation:isolate;}
+.gm-panel::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;pointer-events:none;
+  background:radial-gradient(1.2px 1.2px at 12% 22%,#fff8,transparent 60%),radial-gradient(1px 1px at 78% 14%,#fff7,transparent 60%),
+  radial-gradient(1.4px 1.4px at 64% 72%,#fff6,transparent 60%),radial-gradient(1px 1px at 30% 82%,#fff5,transparent 60%),
+  radial-gradient(1.2px 1.2px at 90% 60%,#fff6,transparent 60%),radial-gradient(1px 1px at 46% 30%,#fff4,transparent 60%);
+  animation:gmTwinkle 6s ease-in-out infinite alternate;}
+@keyframes gmTwinkle{from{opacity:.25;}to{opacity:.6;}}
+.gm-head{text-align:center;margin-bottom:clamp(22px,3vw,34px);}
+.gm-head .sec-kicker{color:#d9b876;}
+.gm-head .sec-title{color:#fbf6ee;font-size:clamp(27px,3.3vw,42px);}
+.gm-sub{font-size:14px;color:rgba(244,237,226,.68);margin:10px auto 0;max-width:540px;line-height:1.55;}
+.gm-wrap{position:relative;--gem:118px;--fl:0px;--fr:0px;}
+@media (min-width:1024px){.gm-wrap{--gem:132px;}}
+.gm-track{gap:clamp(18px,2.6vw,40px);padding:52px 26px 30px;margin:-26px 0 -18px;scroll-behavior:smooth;justify-content:center;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%);}
+.gm-wrap.is-slider .gm-track{justify-content:flex-start;cursor:grab;}
+.gm-wrap.is-slider.can-prev{--fl:60px;}
+.gm-wrap.is-slider.can-next{--fr:60px;}
+.gm-wrap.dragging .gm-track{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto;}
+.gm-wrap.dragging .gm-tile{pointer-events:none;}
+.gm-tile{flex:0 0 calc(var(--gem) * 1.25);scroll-snap-align:center;text-decoration:none;color:inherit;text-align:center;-webkit-user-drag:none;user-select:none;outline:none;}
+.gm-stage{position:relative;display:block;width:var(--gem);height:var(--gem);margin:0 auto;animation:gmFloat 5.5s ease-in-out infinite;}
+.gm-glow{position:absolute;inset:-22%;border-radius:50%;filter:blur(16px);opacity:.42;transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1);pointer-events:none;}
+.gm-loz{position:absolute;inset:14.6%;transform:rotate(45deg);border-radius:14px;overflow:hidden;border:1px solid rgba(217,184,118,.38);
+  box-shadow:0 18px 40px -16px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.04);transition:border-color .45s,transform .6s cubic-bezier(.2,.8,.2,1);}
+.gm-loz-in{position:absolute;inset:-21%;transform:rotate(-45deg);display:block;}
+.gm-loz-in product-media,.gm-loz-in .gm-art{display:block;width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.2,.8,.2,1);}
+.gm-loz-in .gm-art{object-fit:contain;padding:3%;box-sizing:border-box;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5));}
+.gm-loz::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.38) 50%,transparent 60%);
+  transform:translateX(-80%);transition:transform 1s ease;pointer-events:none;}
+.gm-name{display:block;margin-top:18px;font-family:var(--font-heading);font-size:clamp(16px,1.4vw,19px);color:#fbf6ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gm-meta{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:rgba(217,184,118,.85);margin-top:4px;}
+.gm-meta.req{font-style:italic;text-transform:none;letter-spacing:.02em;}
+.gm-lab{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;border:1px solid rgba(217,184,118,.4);font-size:9.5px;letter-spacing:.08em;}
+.gm-tile:hover .gm-glow,.gm-tile:focus-visible .gm-glow{opacity:.95;transform:scale(1.12);}
+.gm-tile:hover .gm-loz,.gm-tile:focus-visible .gm-loz{border-color:rgba(243,220,162,.9);transform:rotate(45deg) scale(1.06);}
+.gm-tile:hover .gm-loz::after,.gm-tile:focus-visible .gm-loz::after{transform:translateX(80%);}
+.gm-tile:hover .gm-loz-in product-media,.gm-tile:hover .gm-art{transform:scale(1.1);}
+.gm-tile:hover .gm-stage{animation-play-state:paused;}
+.gm-tile:focus-visible .gm-loz{outline:2px solid #d9b876;outline-offset:4px;}
+.gm-tile:active .gm-loz{transform:rotate(45deg) scale(.97);}
+@keyframes gmFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+.gm-wrap.anim .gm-tile{opacity:0;transform:scale(.7) rotate(-8deg);filter:blur(4px);}
+.gm-wrap.anim.is-in .gm-tile{opacity:1;transform:none;filter:none;transition:opacity .7s ease,transform .9s cubic-bezier(.2,1.3,.4,1),filter .7s ease;}
+.gm-arrow{position:absolute;top:calc(26px + var(--gem) / 2);z-index:3;width:44px;height:44px;margin-top:-22px;border-radius:50%;
+  border:1px solid rgba(217,184,118,.45);background:rgba(20,15,11,.6);color:#f3dca2;backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s,background .25s,transform .3s;}
+.gm-arrow.prev{left:-4px;transform:translateX(8px);}
+.gm-arrow.next{right:-4px;transform:translateX(-8px);}
+.gm-wrap.can-prev .gm-arrow.prev,.gm-wrap.can-next .gm-arrow.next{opacity:1;pointer-events:auto;transform:none;}
+.gm-arrow:hover{background:#d9b876;color:#1a1410;}
+.gm-arrow:focus-visible{outline:2px solid #d9b876;outline-offset:2px;}
+.gm-progress{position:relative;height:3px;max-width:240px;margin:22px auto 0;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;}
+.gm-progress span{position:absolute;top:0;bottom:0;border-radius:3px;transition:left .35s ease,width .35s ease;}
+.gm-foot{text-align:center;margin-top:24px;}
+.gm-all{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#f3dca2;text-decoration:none;
+  border:1px solid rgba(217,184,118,.45);border-radius:999px;padding:11px 22px;transition:background .25s,color .25s;}
+.gm-all:hover{background:#d9b876;color:#1a1410;}
+@media (hover:none){.gm-arrow{display:none;}}
+@media (prefers-reduced-motion:reduce){
+  .gm-stage,.gm-panel::before{animation:none;}
+  .jw-arch,.jw-arch product-media,.jw-art,.gm-loz,.gm-loz-in product-media,.gm-art{transition:none;}
+  .jw-track,.gm-track{scroll-behavior:auto;}
+}
+
 /* ── Phones & small tablets: every section tuned for touch ───────────────
    (section side padding below 1024px is clamp(16px,5vw,32px) — forced by
    the shared stylesheet — so the edge-to-edge rails use the same value.) */
@@ -426,6 +558,14 @@ a:hover{color:var(--color-accent-700)}
   .shape-wrap{--tile:92px;}
   .shape-track{gap:14px;}
   .shape-tile-label{margin-top:10px;font-size:12.5px;}
+  .jw-wrap{--card:min(56vw,210px);}
+  .jw-head{align-items:flex-start;}
+  .jw-side{width:100%;justify-content:space-between;}
+  .gm-panel{margin-left:calc(-1 * clamp(16px,5vw,32px));margin-right:calc(-1 * clamp(16px,5vw,32px));border-radius:0;padding-left:0;padding-right:0;}
+  .gm-head{padding:0 clamp(16px,5vw,32px);}
+  .gm-wrap{--gem:96px;}
+  .gm-track{padding:44px clamp(16px,5vw,32px) 24px;gap:16px;}
+  .gm-name{font-size:15px;margin-top:14px;}
   /* Swiping is the gesture here; the arrow pair only wrapped under the title. */
   .rank-nav{display:none;}
   .rank-card{flex-basis:min(60vw,230px);}
@@ -762,6 +902,92 @@ a:hover{color:var(--color-accent-700)}
         <sc-if value="{{ shapeSlider }}" hint-placeholder-val="{{ false }}">
           <div class="shape-progress" aria-hidden="true"><span style="left:{{ shapeBarLeft }};width:{{ shapeBarWidth }};"></span></div>
         </sc-if>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ sec.view === 'jewelryPicker' }}" hint-placeholder-val="{{ false }}">
+      <section class="hs jw-sec" aria-labelledby="jw-heading">
+        <div class="jw-head">
+          <div>
+            <sc-if value="{{ sec.kicker }}" hint-placeholder-val="{{ true }}"><p class="sec-kicker">{{ sec.kicker }}</p></sc-if>
+            <h2 class="sec-title" id="jw-heading">{{ sec.title }}</h2>
+            <sc-if value="{{ sec.subtitle }}" hint-placeholder-val="{{ true }}"><p class="jw-sub">{{ sec.subtitle }}</p></sc-if>
+          </div>
+          <div class="jw-side">
+            <sc-if value="{{ sec.ctaLabel }}" hint-placeholder-val="{{ true }}"><a href="Jewelry.dc.html" class="jw-all">{{ sec.ctaLabel }}</a></sc-if>
+            <sc-if value="{{ jewelRail.slider }}" hint-placeholder-val="{{ true }}">
+              <div class="jw-nav">
+                <button type="button" class="jw-btn" onClick="{{ jewelRail.prev }}" disabled="{{ jewelRail.noPrev }}" aria-label="Previous jewelry types"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+                <button type="button" class="jw-btn" onClick="{{ jewelRail.next }}" disabled="{{ jewelRail.noNext }}" aria-label="More jewelry types"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+        <div class="jw-wrap {{ jewelRail.wrapClass }}" ref="{{ jewelWrapRef }}" role="region" aria-roledescription="carousel" aria-label="Jewelry types">
+          <div class="rail jw-track" ref="{{ jewelRef }}" onPointerDown="{{ jewelRail.dragStart }}" onPointerEnter="{{ jewelRail.hoverIn }}" onPointerLeave="{{ jewelRail.hoverOut }}" onFocus="{{ jewelRail.hoverIn }}" onBlur="{{ jewelRail.hoverOut }}">
+            <sc-if value="{{ feedLoading }}" hint-placeholder-val="{{ false }}">
+              <sc-for list="{{ skeletonCards }}" as="k" hint-placeholder-count="0">
+                <div class="jw-card" aria-hidden="true"><span class="jw-arch skel"></span></div>
+              </sc-for>
+            </sc-if>
+            <sc-for list="{{ jewelTiles }}" as="jt" hint-placeholder-count="5">
+              <a href="{{ jt.href }}" class="jw-card" style="transition-delay:{{ jt.delay }};" draggable="false" onClick="{{ jt.onClick }}" aria-label="{{ jt.aria }}">
+                <span class="jw-arch {{ jt.archClass }}">
+                  <sc-if value="{{ jt.hasMedia }}" hint-placeholder-val="{{ true }}"><product-media media="{{ jt.media }}" shape="rect" fit="cover" placeholder="{{ jt.name }}"></product-media></sc-if>
+                  <sc-if value="{{ !jt.hasMedia }}" hint-placeholder-val="{{ false }}"><img class="jw-art" src="{{ jt.art }}" alt="" draggable="false"/></sc-if>
+                  <span class="jw-frame"></span>
+                  <span class="jw-num" aria-hidden="true">{{ jt.num }}</span>
+                  <span class="jw-meta">
+                    <span class="jw-name">{{ jt.name }}</span>
+                    <sc-if value="{{ jt.showCount }}" hint-placeholder-val="{{ true }}"><span class="jw-count {{ jt.countClass }}">{{ jt.countLabel }}</span></sc-if>
+                    <span class="jw-cta">Explore <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+                  </span>
+                </span>
+              </a>
+            </sc-for>
+          </div>
+        </div>
+        <sc-if value="{{ jewelRail.slider }}" hint-placeholder-val="{{ false }}">
+          <div class="jw-foot" aria-hidden="true">
+            <span class="jw-count-ix">{{ jewelRail.indexLabel }}</span>
+            <span class="jw-line"><span style="left:{{ jewelRail.barLeft }};width:{{ jewelRail.barWidth }};"></span></span>
+          </div>
+        </sc-if>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ sec.view === 'gemPicker' }}" hint-placeholder-val="{{ false }}">
+      <section class="hs" aria-labelledby="gm-heading">
+        <div class="gm-panel">
+          <div class="gm-head">
+            <sc-if value="{{ sec.kicker }}" hint-placeholder-val="{{ true }}"><p class="sec-kicker">{{ sec.kicker }}</p></sc-if>
+            <h2 class="sec-title" id="gm-heading">{{ sec.title }}</h2>
+            <sc-if value="{{ sec.subtitle }}" hint-placeholder-val="{{ true }}"><p class="gm-sub">{{ sec.subtitle }}</p></sc-if>
+          </div>
+          <div class="gm-wrap {{ gemRail.wrapClass }}" ref="{{ gemWrapRef }}" role="region" aria-roledescription="carousel" aria-label="Gemstones">
+            <button type="button" class="gm-arrow prev" onClick="{{ gemRail.prev }}" aria-label="Previous gemstones" tabindex="{{ gemRail.prevTab }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg></button>
+            <div class="rail gm-track" ref="{{ gemRef }}" onPointerDown="{{ gemRail.dragStart }}" onPointerEnter="{{ gemRail.hoverIn }}" onPointerLeave="{{ gemRail.hoverOut }}" onFocus="{{ gemRail.hoverIn }}" onBlur="{{ gemRail.hoverOut }}">
+              <sc-for list="{{ gemTilesView }}" as="gt" hint-placeholder-count="6">
+                <a href="{{ gt.href }}" class="gm-tile" style="transition-delay:{{ gt.delay }};" draggable="false" onClick="{{ gt.onClick }}" aria-label="{{ gt.aria }}">
+                  <span class="gm-stage" style="animation-delay:{{ gt.floatDelay }};">
+                    <span class="gm-glow" style="background:{{ gt.glow }};"></span>
+                    <span class="gm-loz" style="background:{{ gt.bg }};"><span class="gm-loz-in">
+                      <sc-if value="{{ gt.hasMedia }}" hint-placeholder-val="{{ false }}"><product-media media="{{ gt.media }}" shape="rect" fit="cover" placeholder="{{ gt.name }}"></product-media></sc-if>
+                      <sc-if value="{{ !gt.hasMedia }}" hint-placeholder-val="{{ true }}"><img class="gm-art" src="{{ gt.art }}" alt="" draggable="false"/></sc-if>
+                    </span></span>
+                  </span>
+                  <span class="gm-name">{{ gt.name }}</span>
+                  <span class="gm-meta {{ gt.countClass }}"><sc-if value="{{ gt.showCount }}" hint-placeholder-val="{{ true }}">{{ gt.countLabel }}</sc-if><sc-if value="{{ gt.isLab }}" hint-placeholder-val="{{ false }}"><span class="gm-lab">LAB</span></sc-if></span>
+                </a>
+              </sc-for>
+            </div>
+            <button type="button" class="gm-arrow next" onClick="{{ gemRail.next }}" aria-label="More gemstones" tabindex="{{ gemRail.nextTab }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button>
+          </div>
+          <sc-if value="{{ gemRail.slider }}" hint-placeholder-val="{{ false }}">
+            <div class="gm-progress" aria-hidden="true"><span style="left:{{ gemRail.barLeft }};width:{{ gemRail.barWidth }};background:{{ gemStrip }};"></span></div>
+          </sc-if>
+          <sc-if value="{{ sec.ctaLabel }}" hint-placeholder-val="{{ true }}"><div class="gm-foot"><a href="Gemstones.dc.html" class="gm-all">{{ sec.ctaLabel }} <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div></sc-if>
+        </div>
       </section>
     </sc-if>
 
@@ -1294,6 +1520,15 @@ const BENTO_LAYOUTS = {
 };
 const ANNOUNCE_DISMISS_KEY = 'oncd_announcement_dismissed';
 
+// The three "Shop by" sliders: which homepage section each belongs to (for
+// its autoplay setting), its tile selector and autoplay pace.
+const RAILS = {
+  shape: { section: 'shapePicker', tile: '.shape-tile', interval: 3400 },
+  jewel: { section: 'jewelryPicker', tile: '.jw-card', interval: 4200 },
+  gem: { section: 'gemPicker', tile: '.gm-tile', interval: 3000 },
+};
+const RAIL_UI = { slider: false, canPrev: false, canNext: false, barLeft: 0, barWidth: 1, inView: false, dragging: false, first: 0 };
+
 class Component extends DCLogic {
   state = {
     cartItems: [], ...readTypeVisibility(),
@@ -1307,11 +1542,17 @@ class Component extends DCLogic {
     inquiryOpen: false, inquiryProduct: null, inquiryNote: '', showScrollTop: false,
     newsletterEmail: '', newsletterStatus: 'idle', newsletterError: '',
     announcementDismissed: (() => { try { return localStorage.getItem(ANNOUNCE_DISMISS_KEY) || ''; } catch { return ''; } })(),
-    shapeUi: { slider: false, canPrev: false, canNext: false, barLeft: 0, barWidth: 1, inView: false, dragging: false },
+    shapeUi: { ...RAIL_UI }, jewelUi: { ...RAIL_UI }, gemUi: { ...RAIL_UI },
   };
   favRef = React.createRef();
   shapeRef = React.createRef();
   shapeWrapRef = React.createRef();
+  jewelRef = React.createRef();
+  jewelWrapRef = React.createRef();
+  gemRef = React.createRef();
+  gemWrapRef = React.createRef();
+  // Per-slider runtime (elements, observers, timers, drag/hover flags).
+  rail = { shape: {}, jewel: {}, gem: {} };
   reducedMotion = typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   async componentDidMount() {
@@ -1342,6 +1583,7 @@ class Component extends DCLogic {
     import('./utils/settings.js').then((m) => m.fetchPublicSettings()).then((s) => this.setState({ settings: s }));
     import('./utils/inquiryItem.js').then((m) => { this.inquiryHelpers = m; this.forceUpdate(); });
     import('./utils/shapeIcon.js').then((m) => { this.shapeIcons = m; this.forceUpdate(); });
+    import('./utils/shopArt.js').then((m) => { this.shopArt = m; this.forceUpdate(); });
 
     // Independent requests, each rendering its part of the page as soon as
     // it lands instead of the whole page waiting on the slowest one.
@@ -1384,7 +1626,7 @@ class Component extends DCLogic {
     window.removeEventListener('scroll', this._onScroll);
     window.removeEventListener('resize', this._onResize);
     clearInterval(this._heroTimer);
-    this.unbindShapeTrack();
+    for (const k of Object.keys(RAILS)) this.unbindRail(k);
   }
 
   // Recently viewed + recommendations are built from SKUs this browser
@@ -1472,122 +1714,156 @@ class Component extends DCLogic {
   closeInquiry() { this.setState({ inquiryOpen: false }); }
   favScroll(dir) { const el = this.favRef.current; if (el) el.scrollBy({ left: dir * 300, behavior: 'smooth' }); }
 
-  // ---- Shop by Shape slider ----
-  // The track is wired up once it exists (the section renders after the
+  // ---- "Shop by" sliders: shapes, jewelry types, gemstones ----
+  // Each track is wired up once it exists (the sections render after the
   // homepage data arrives) and re-measured on scroll/resize; arrows, faded
   // edges, the progress bar and autoplay all follow from that measurement.
-  componentDidUpdate() { this.bindShapeTrack(); }
-  bindShapeTrack() {
-    const el = this.shapeRef.current;
-    if (el === this._shapeEl) return;
-    this.unbindShapeTrack();
-    this._shapeEl = el;
-    if (!el) return;
-    this._onShapeScroll = () => {
-      if (this._shapeRaf) return;
-      this._shapeRaf = requestAnimationFrame(() => { this._shapeRaf = 0; this.measureShapes(); });
-    };
-    el.addEventListener('scroll', this._onShapeScroll, { passive: true });
-    window.addEventListener('resize', this._onShapeScroll);
-    if (window.ResizeObserver) { this._shapeRO = new ResizeObserver(this._onShapeScroll); this._shapeRO.observe(el); }
-    const wrap = this.shapeWrapRef.current;
-    if (wrap && window.IntersectionObserver) {
-      this._shapeIO = new IntersectionObserver((entries) => {
-        const vis = entries.some((x) => x.isIntersecting);
-        this._shapeVisible = vis;
-        if (vis && !this.state.shapeUi.inView) this.setShapeUi({ inView: true });
-      }, { threshold: 0.25 });
-      this._shapeIO.observe(wrap);
-    } else {
-      this._shapeVisible = true;
-      this.setShapeUi({ inView: true });
+  componentDidUpdate() { for (const k of Object.keys(RAILS)) this.bindRail(k); }
+  railRefs(k) {
+    return { shape: [this.shapeRef, this.shapeWrapRef], jewel: [this.jewelRef, this.jewelWrapRef], gem: [this.gemRef, this.gemWrapRef] }[k];
+  }
+  bindRail(k) {
+    const r = this.rail[k];
+    const [trackRef, wrapRef] = this.railRefs(k);
+    const el = trackRef.current;
+    if (el === r.el) {
+      // Same track, different tiles (skeletons -> real ones, a setting
+      // changed): measure again — a size observer can't see content change.
+      if (el && el.childElementCount !== r.n) { r.n = el.childElementCount; this.measureRail(k); }
+      return;
     }
-    this.measureShapes();
-    clearInterval(this._shapeTimer);
-    this._shapeTimer = setInterval(() => this.shapeAutoplay(), 3400);
+    this.unbindRail(k);
+    r.el = el;
+    if (!el) return;
+    r.n = el.childElementCount;
+    r.onScroll = () => {
+      if (r.raf) return;
+      r.raf = requestAnimationFrame(() => { r.raf = 0; this.measureRail(k); });
+    };
+    el.addEventListener('scroll', r.onScroll, { passive: true });
+    window.addEventListener('resize', r.onScroll);
+    if (window.ResizeObserver) { r.ro = new ResizeObserver(r.onScroll); r.ro.observe(el); }
+    const wrap = wrapRef.current;
+    if (wrap && window.IntersectionObserver) {
+      r.io = new IntersectionObserver((entries) => {
+        const vis = entries.some((x) => x.isIntersecting);
+        r.visible = vis;
+        if (vis && !this.state[k + 'Ui'].inView) this.setRailUi(k, { inView: true });
+      }, { threshold: 0.2 });
+      r.io.observe(wrap);
+    } else {
+      r.visible = true;
+      this.setRailUi(k, { inView: true });
+    }
+    this.measureRail(k);
+    clearInterval(r.timer);
+    r.timer = setInterval(() => this.railAutoplay(k), RAILS[k].interval);
   }
-  unbindShapeTrack() {
-    const el = this._shapeEl;
-    if (el) el.removeEventListener('scroll', this._onShapeScroll);
-    window.removeEventListener('resize', this._onShapeScroll);
-    if (this._shapeRO) this._shapeRO.disconnect();
-    if (this._shapeIO) this._shapeIO.disconnect();
-    clearInterval(this._shapeTimer);
-    this._shapeRO = null; this._shapeIO = null; this._shapeEl = null;
+  unbindRail(k) {
+    const r = this.rail[k];
+    if (r.el) r.el.removeEventListener('scroll', r.onScroll);
+    if (r.onScroll) window.removeEventListener('resize', r.onScroll);
+    if (r.ro) r.ro.disconnect();
+    if (r.io) r.io.disconnect();
+    clearInterval(r.timer);
+    r.ro = null; r.io = null; r.el = null;
   }
-  setShapeUi(patch) {
-    const cur = this.state.shapeUi;
-    if (Object.keys(patch).every((k) => cur[k] === patch[k])) return;
-    this.setState({ shapeUi: { ...cur, ...patch } });
+  setRailUi(k, patch) {
+    const cur = this.state[k + 'Ui'];
+    if (Object.keys(patch).every((x) => cur[x] === patch[x])) return;
+    this.setState({ [k + 'Ui']: { ...cur, ...patch } });
   }
-  measureShapes() {
-    const el = this._shapeEl;
+  measureRail(k) {
+    const el = this.rail[k].el;
     if (!el) return;
     const max = el.scrollWidth - el.clientWidth;
     const slider = max > 4;
     const x = Math.max(0, Math.min(max, el.scrollLeft));
     const barWidth = slider ? Math.max(0.12, el.clientWidth / el.scrollWidth) : 1;
-    this.setShapeUi({
-      slider, canPrev: slider && x > 4, canNext: slider && x < max - 4,
+    // Which tile is first in view (for the "03 / 08" counter).
+    const tile = el.querySelector(RAILS[k].tile);
+    const gap = parseFloat(getComputedStyle(el).columnGap) || 20;
+    const per = tile ? tile.getBoundingClientRect().width + gap : 0;
+    const first = per ? Math.min(Math.round(x / per), Math.max(0, el.querySelectorAll(RAILS[k].tile).length - 1)) : 0;
+    this.setRailUi(k, {
+      slider, canPrev: slider && x > 4, canNext: slider && x < max - 4, first,
       barWidth: Math.round(barWidth * 1000) / 1000,
       barLeft: slider ? Math.round(((x / max) * (1 - barWidth)) * 1000) / 1000 : 0,
     });
   }
-  shapeStepSize() {
-    const el = this._shapeEl;
-    const tile = el && el.querySelector('.shape-tile');
+  railStepSize(k) {
+    const el = this.rail[k].el;
+    const tile = el && el.querySelector(RAILS[k].tile);
     if (!tile) return 240;
     const gap = parseFloat(getComputedStyle(el).columnGap) || 20;
     const per = tile.getBoundingClientRect().width + gap;
     // Move by most of a screenful, whole tiles at a time.
     return per * Math.max(1, Math.floor((el.clientWidth * 0.8) / per));
   }
-  shapeStep(dir) {
-    const el = this._shapeEl;
-    if (!el) return;
-    this._shapeIdleUntil = Date.now() + 8000; // a manual move pauses autoplay a while
-    el.scrollBy({ left: dir * this.shapeStepSize(), behavior: this.reducedMotion ? 'auto' : 'smooth' });
+  railStep(k, dir) {
+    const r = this.rail[k];
+    if (!r.el) return;
+    r.idleUntil = Date.now() + 8000; // a manual move pauses autoplay a while
+    r.el.scrollBy({ left: dir * this.railStepSize(k), behavior: this.reducedMotion ? 'auto' : 'smooth' });
   }
-  shapeAutoplay() {
-    const el = this._shapeEl;
-    const cfg = this.sectionMap().shapePicker;
-    if (!el || !this.state.shapeUi.slider || this.reducedMotion) return;
+  railAutoplay(k) {
+    const r = this.rail[k];
+    const el = r.el;
+    const cfg = this.sectionMap()[RAILS[k].section];
+    if (!el || !this.state[k + 'Ui'].slider || this.reducedMotion) return;
     if (cfg && cfg.settings.autoplay === false) return;
-    if (this._shapeHover || this.state.shapeUi.dragging || !this._shapeVisible || document.hidden) return;
-    if (this._shapeIdleUntil && Date.now() < this._shapeIdleUntil) return;
+    if (r.hover || this.state[k + 'Ui'].dragging || !r.visible || document.hidden) return;
+    if (r.idleUntil && Date.now() < r.idleUntil) return;
     const max = el.scrollWidth - el.clientWidth;
     if (el.scrollLeft >= max - 4) el.scrollTo({ left: 0, behavior: 'smooth' });
     else {
-      const tile = el.querySelector('.shape-tile');
+      const tile = el.querySelector(RAILS[k].tile);
       const gap = parseFloat(getComputedStyle(el).columnGap) || 20;
       el.scrollBy({ left: tile ? tile.getBoundingClientRect().width + gap : 140, behavior: 'smooth' });
     }
   }
   // Mouse drag-to-scroll (touch already swipes natively). A drag never
   // counts as a click on the tile it ends on.
-  shapeDragStart(e) {
-    const el = this._shapeEl;
-    if (!el || e.pointerType !== 'mouse' || e.button !== 0 || !this.state.shapeUi.slider) return;
+  railDragStart(k, e) {
+    const r = this.rail[k];
+    const el = r.el;
+    if (!el || e.pointerType !== 'mouse' || e.button !== 0 || !this.state[k + 'Ui'].slider) return;
     const startX = e.clientX;
     const startLeft = el.scrollLeft;
     let moved = false;
-    this._shapeDragged = false;
+    r.dragged = false;
     const move = (ev) => {
       const dx = ev.clientX - startX;
-      if (!moved && Math.abs(dx) > 6) { moved = true; this._shapeDragged = true; this.setShapeUi({ dragging: true }); }
+      if (!moved && Math.abs(dx) > 6) { moved = true; r.dragged = true; this.setRailUi(k, { dragging: true }); }
       if (moved) { ev.preventDefault(); el.scrollLeft = startLeft - dx; }
     };
     const up = () => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);
-      this._shapeIdleUntil = Date.now() + 8000;
-      if (moved) this.setShapeUi({ dragging: false });
-      setTimeout(() => { this._shapeDragged = false; }, 0);
+      r.idleUntil = Date.now() + 8000;
+      if (moved) this.setRailUi(k, { dragging: false });
+      setTimeout(() => { r.dragged = false; }, 0);
     };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', up);
+  }
+  // Everything a slider's markup binds to.
+  railVals(k) {
+    const u = this.state[k + 'Ui'];
+    return {
+      slider: u.slider, noPrev: !u.canPrev, noNext: !u.canNext,
+      wrapClass: [u.slider && 'is-slider', u.slider && u.canPrev && 'can-prev', u.slider && u.canNext && 'can-next',
+        !this.reducedMotion && 'anim', (u.inView || this.reducedMotion) && 'is-in', u.dragging && 'dragging'].filter(Boolean).join(' '),
+      barLeft: `${(u.barLeft * 100).toFixed(2)}%`, barWidth: `${(u.barWidth * 100).toFixed(2)}%`,
+      prev: () => this.railStep(k, -1), next: () => this.railStep(k, 1),
+      prevTab: u.slider && u.canPrev ? '0' : '-1', nextTab: u.slider && u.canNext ? '0' : '-1',
+      dragStart: (e) => this.railDragStart(k, e),
+      hoverIn: () => { this.rail[k].hover = true; }, hoverOut: () => { this.rail[k].hover = false; },
+      first: u.first || 0,
+      dragGuard: (e) => { if (this.rail[k].dragged) { e.preventDefault(); this.rail[k].dragged = false; } },
+    };
   }
 
   async submitNewsletter(e) {
@@ -1702,6 +1978,7 @@ class Component extends DCLogic {
     const welcomeShowNew = !!(cfg.welcomeBar && cfg.welcomeBar.settings.showNewSince && welcomeNewTotal > 0);
 
     // Shapes
+    const shapeRail = this.railVals('shape');
     const shapeCfg = cfg.shapePicker;
     const shapeTiles = (feed ? feed.shapeTiles : []).map((t, i) => {
       const rep = t.sku ? product(t.sku) : null;
@@ -1717,12 +1994,63 @@ class Component extends DCLogic {
         showCount: !!(shapeCfg && shapeCfg.settings.showCounts),
         countLabel: inStock ? `${t.count} available` : 'On request', countClass: inStock ? '' : 'req',
         aria: inStock ? `${t.name} diamonds, ${t.count} available` : `${t.name} diamonds, available on request`,
-        onClick: (e) => { if (this._shapeDragged) { e.preventDefault(); this._shapeDragged = false; } },
+        onClick: shapeRail.dragGuard,
       };
     });
-    const ss = this.state.shapeUi;
-    const shapeWrapClass = [ss.slider && 'is-slider', ss.slider && ss.canPrev && 'can-prev', ss.slider && ss.canNext && 'can-next',
-      !this.reducedMotion && 'anim', (ss.inView || this.reducedMotion) && 'is-in', ss.dragging && 'dragging'].filter(Boolean).join(' ');
+    const shapeWrapClass = shapeRail.wrapClass;
+
+    // Shop Jewelry by Type / Shop Gemstones by Stone (lib/shopTiles.js):
+    // the admin's (or newest) photographed piece, else a drawing.
+    const jewelRail = this.railVals('jewel');
+    const gemRail = this.railVals('gem');
+    const tilePhoto = (t) => {
+      const rep = t.sku ? product(t.sku) : null;
+      return (t.media || (rep && rep.media) || []).filter((m) => m.kind === 'image').slice(0, 1);
+    };
+    const jwCfg = cfg.jewelryPicker;
+    const jwFeed = feed && feed.jewelryTiles;
+    const jwTilesRaw = jwFeed ? jwFeed.tiles : [];
+    const jewelTiles = jwTilesRaw.map((t, i) => {
+      const photo = tilePhoto(t);
+      const inStock = t.count > 0;
+      return {
+        name: t.name, num: String(i + 1).padStart(2, '0'), delay: `${Math.min(i, 10) * 80}ms`,
+        href: inStock ? `Jewelry.dc.html?${jwFeed.param}=${encodeURIComponent(t.name)}` : `Contact.dc.html?subject=${encodeURIComponent(t.name + ' — availability')}`,
+        media: JSON.stringify(photo), hasMedia: photo.length > 0, archClass: photo.length ? '' : 'jw-art-panel',
+        art: !photo.length && this.shopArt ? this.shopArt.jewelryArtDataUri(t.name) : '',
+        showCount: !!(jwCfg && jwCfg.settings.showCounts),
+        countLabel: inStock ? `${t.count} ${t.count === 1 ? 'piece' : 'pieces'}` : 'On request', countClass: inStock ? '' : 'req',
+        aria: inStock ? `${t.name}, ${t.count} pieces` : `${t.name}, available on request`,
+        onClick: jewelRail.dragGuard,
+      };
+    });
+    jewelRail.indexLabel = jewelTiles.length
+      ? `${String(Math.min(jewelRail.first + 1, jewelTiles.length)).padStart(2, '0')} / ${String(jewelTiles.length).padStart(2, '0')}` : '';
+    const gmCfg = cfg.gemPicker;
+    const gmFeed = feed && feed.gemTiles;
+    const gmSource = gmFeed ? gmFeed.source : 'stone';
+    const gemTilesView = (gmFeed ? gmFeed.tiles : []).map((t, i) => {
+      const photo = tilePhoto(t);
+      const inStock = t.count > 0;
+      const asShape = gmSource === 'shape';
+      const tone = this.shopArt ? this.shopArt.gemTone(asShape ? 'white' : t.name) : { base: '#b08a3e', light: '#f3dca2', deep: '#5e4514' };
+      return {
+        name: t.name, delay: `${Math.min(i, 12) * 70}ms`, floatDelay: `${-((i * 0.9) % 5.5).toFixed(1)}s`,
+        href: inStock ? `Gemstones.dc.html?${gmFeed.param}=${encodeURIComponent(t.name)}` : `Contact.dc.html?subject=${encodeURIComponent(t.name + ' — availability')}`,
+        media: JSON.stringify(photo), hasMedia: photo.length > 0,
+        art: !photo.length && this.shopArt ? this.shopArt.gemArtDataUri(t.name, { asShape }) : '',
+        glow: `radial-gradient(circle, ${tone.base} 0%, ${tone.deep}00 68%)`,
+        bg: `radial-gradient(circle at 50% 38%, ${tone.deep} 0%, #15100c 78%)`,
+        tone: tone.base,
+        isLab: t.group === 'Lab-grown',
+        showCount: !!(gmCfg && gmCfg.settings.showCounts),
+        countLabel: inStock ? `${t.count} ${t.count === 1 ? 'stone' : 'stones'}` : 'On request', countClass: inStock ? '' : 'req',
+        aria: `${t.name}${t.group ? ` (${t.group})` : ''}, ${inStock ? `${t.count} available` : 'available on request'}`,
+        onClick: gemRail.dragGuard,
+      };
+    });
+    const gemTones = gemTilesView.map((g) => g.tone);
+    const gemStrip = gemTones.length > 1 ? `linear-gradient(90deg, ${gemTones.join(', ')})` : '#d9b876';
 
     // Collections (a switched-off product type's tile is dropped, matching
     // how the nav and footer already hide it)
@@ -1805,6 +2133,8 @@ class Component extends DCLogic {
       welcomeBar: !!fullName,
       trustBar: trustBadges.length > 0,
       shapePicker: feedLoading || shapeTiles.length > 0,
+      jewelryPicker: feedLoading || jewelTiles.length > 0,
+      gemPicker: gemTilesView.length > 0,
       promoBanner: hasBlock(promo),
       collections: collections.length > 0,
       featured: featuredItems.length > 0,
@@ -1872,11 +2202,14 @@ class Component extends DCLogic {
       feedLoading,
       skeletonShapes: [1, 2, 3, 4, 5, 6, 7, 8],
       shapeRef: this.shapeRef, shapeWrapRef: this.shapeWrapRef, shapeWrapClass,
-      shapeSlider: ss.slider, shapeBarLeft: `${(ss.barLeft * 100).toFixed(2)}%`, shapeBarWidth: `${(ss.barWidth * 100).toFixed(2)}%`,
-      shapePrev: () => this.shapeStep(-1), shapeNext: () => this.shapeStep(1),
-      shapePrevTab: ss.slider && ss.canPrev ? '0' : '-1', shapeNextTab: ss.slider && ss.canNext ? '0' : '-1',
-      shapeDragStart: (e) => this.shapeDragStart(e),
-      shapeHoverIn: () => { this._shapeHover = true; }, shapeHoverOut: () => { this._shapeHover = false; },
+      shapeSlider: shapeRail.slider, shapeBarLeft: shapeRail.barLeft, shapeBarWidth: shapeRail.barWidth,
+      shapePrev: shapeRail.prev, shapeNext: shapeRail.next,
+      shapePrevTab: shapeRail.prevTab, shapeNextTab: shapeRail.nextTab,
+      jewelRef: this.jewelRef, jewelWrapRef: this.jewelWrapRef, jewelRail, jewelTiles,
+      gemRef: this.gemRef, gemWrapRef: this.gemWrapRef, gemRail, gemTilesView, gemStrip,
+      skeletonCards: [1, 2, 3, 4, 5, 6],
+      shapeDragStart: shapeRail.dragStart,
+      shapeHoverIn: shapeRail.hoverIn, shapeHoverOut: shapeRail.hoverOut,
       skeletonCards: Array.from({ length: cols }, (_, i) => i),
 
       welcomeGreeting: `${(cfg.welcomeBar && cfg.welcomeBar.title) || 'Welcome back'}${firstName ? ', ' + firstName : ''}`,

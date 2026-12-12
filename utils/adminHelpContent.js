@@ -1,0 +1,388 @@
+// "How this page works" guides for every Admin page (shown by the
+// <oncd-help page="…"> button — utils/adminShell.js). Plain text with two
+// bits of markup: **bold** and [label](href). Keep each guide in step with
+// its page when a feature changes.
+//
+// Shape: { title, intro, sections: [{ h, icon, text?, steps?|items? }], tip?, related? }
+// The first section opens by itself; the rest start folded.
+
+export const HELP = {
+  dashboard: {
+    title: 'Dashboard',
+    intro: 'Your starting point: what needs attention today, and shortcuts to the pages you use most.',
+    sections: [
+      { h: 'What you see here', icon: '◎', items: [
+        '**Snapshot** — accounts waiting for approval, total products, inquiries this week and how many product types are switched on.',
+        '**Pending User Approvals** — the newest sign-ups waiting for you. “View all →” opens User Approval.',
+        '**Recent Inquiries** — the latest requests from customers, newest first.',
+        '**Recent Audit Activity** — the last changes made by anyone on the team.',
+      ] },
+      { h: 'A good daily routine', icon: '✓', steps: [
+        'Answer new **Inquiries** (the red number in the menu shows how many are waiting).',
+        'Read new **Contact Messages**.',
+        'Approve or reject new accounts in **User Approval** so buyers can see prices.',
+        'Add or update stock in **Products**.',
+      ] },
+      { h: 'How the admin panel fits together', icon: '⇄', items: [
+        '**Customers** — Inquiries, Contact Messages, User Approval and Exclusive Collection: everything about the people who buy from you.',
+        '**Catalog** — Products, plus the lists they use: Categories (how shoppers browse), Attributes (shape, colour, metal…), Sales & Discounts and Product Types (which catalogs are online).',
+        '**Website** — Homepage, About Page and SEO: what visitors read.',
+        '**System** — Settings (contact details, prices), Roles (who can open what) and Audit Reports (the change log).',
+      ] },
+      { h: 'Setting up a new catalog — the order that works', icon: '①', steps: [
+        '[Product Types](AdminProductTypes.dc.html): make sure the catalog is switched on.',
+        '[Categories](AdminCategories.dc.html): create the collections, piece types or stones shoppers will browse by.',
+        '[Attributes](AdminAttributes.dc.html): set up the lists for shape, colour, metal, certificate.',
+        '[Products](AdminProducts.dc.html): add pieces one by one or import an Excel sheet.',
+        '[Homepage](AdminHomepage.dc.html): choose which sections and tiles show them off.',
+      ] },
+    ],
+    tip: 'Every page has this **How this page works** button in the top right. The menu only shows the pages your role can open.',
+  },
+
+  inquiries: {
+    title: 'Inquiries',
+    intro: 'Every request a customer sends — from the cart or a product’s **Inquire** button — lands here. You reply here, and the customer sees your reply in their account and by email.',
+    sections: [
+      { h: 'Answer an inquiry', icon: '✉', steps: [
+        'Pick an inquiry from the list (newest first). “Awaiting reply” ones need you.',
+        'Read the pieces they asked about and any note they added.',
+        'Write your reply at the bottom and send it. The status turns to **Replied** and the customer is emailed.',
+        'When the conversation is finished, set it to **Closed**.',
+      ] },
+      { h: 'Finding an inquiry', icon: '⌕', items: [
+        'Search by reference number, #id, Customer ID, name, company, email or SKU.',
+        'Filter by channel (WhatsApp, Email, LINE, Skype) and by registered customers or guests.',
+        'Open the customer’s profile from an inquiry to see their account and other inquiries.',
+      ] },
+      { h: 'How it works', icon: '⚙', items: [
+        'A customer’s reply moves the inquiry back to **Awaiting reply**, so nothing gets missed.',
+        'The red number in the menu counts inquiries waiting for you.',
+        'Inquiries record the price the customer saw at the time, including any discount.',
+        'Changing a status also updates the customer’s own Inquiry History.',
+      ] },
+    ],
+    tip: 'If you see “Turn on conversation threads”, run the SQL shown once in Supabase — it adds reference numbers and in-app replies. Statuses work without it.',
+    related: [['User Approval', 'AdminUsers.dc.html'], ['Contact Messages', 'AdminContact.dc.html']],
+  },
+
+  contact: {
+    title: 'Contact Messages',
+    intro: 'Messages sent from the website’s Contact page. Unlike inquiries, they aren’t about a specific product.',
+    sections: [
+      { h: 'Handle a message', icon: '✉', steps: [
+        'Click **Open** on a message.',
+        'Reply in the conversation box — or use the Email, Call and WhatsApp buttons to contact them directly.',
+        'Set the status as you go: **New → In Progress → Replied → Closed**.',
+      ] },
+      { h: 'Good to know', icon: 'i', items: [
+        'If the sender has an account, “Registered customer →” links to it, and “Their inquiries →” shows what they asked about before.',
+        '“Customer replied” marks messages where they wrote back.',
+        'Delete only spam — deleted messages can’t be brought back.',
+      ] },
+    ],
+    related: [['Inquiries', 'AdminInquiries.dc.html'], ['User Approval', 'AdminUsers.dc.html']],
+  },
+
+  users: {
+    title: 'User Approval',
+    intro: 'Every customer account. New sign-ups start as **Pending** — approving them lets them log in and (depending on Settings) see prices.',
+    sections: [
+      { h: 'Approve a new customer', icon: '✓', steps: [
+        'Filter by **Pending** (or follow the Dashboard link).',
+        'Click **Details** to check their company, country, business type and the message they left.',
+        'Click **Approve** to give access, or **Reject** if they aren’t a fit.',
+      ] },
+      { h: 'The statuses', icon: '◐', items: [
+        '**Pending** — signed up, waiting for you. Can’t log in yet.',
+        '**Approved** — can log in, send inquiries and see prices when Settings allow it.',
+        '**Suspended** — access removed for now; **Reactivate** brings it back.',
+        '**Rejected** — sign-up declined.',
+      ] },
+      { h: 'Finding people', icon: '⌕', items: [
+        'Every account has a 6-digit **Customer ID** — customers quote it when they call you.',
+        'Search by ID, name, email, phone, company, city or country; filter by email-verified, country or Exclusive members.',
+        '“Email not verified” means they haven’t clicked the link in their welcome email yet.',
+      ] },
+      { h: 'Exclusive Collection access', icon: '◆', text: 'In an approved customer’s details you can give or remove Exclusive Collection access and email them an invitation. The full member list lives on the Exclusive Collection page.' },
+    ],
+    related: [['Exclusive Collection', 'AdminExclusive.dc.html'], ['Settings › Price Visibility', 'AdminSettings.dc.html']],
+  },
+
+  exclusive: {
+    title: 'Exclusive Collection',
+    intro: 'Members-only stock. Pieces you add here are seen **only** by the customers you make members. Everyone else never sees them, or any sign the collection exists.',
+    sections: [
+      { h: 'Add members', icon: '+', steps: [
+        'Click **+ Add members**.',
+        'Search approved customers and tick the ones to invite.',
+        'Optionally add a note for your team and tick “Email each new member a personal invitation”.',
+      ] },
+      { h: 'Add pieces', icon: '◆', steps: [
+        'Click **+ Add pieces**, search and tick pieces — or paste a list of SKUs.',
+        'Ticked pieces disappear from the public site at once and appear for members only.',
+        'You can also tick “Exclusive” in a product’s form, use the bulk action in Products, or the Exclusive column in Excel.',
+      ] },
+      { h: 'How privacy works', icon: '🔒', items: [
+        'For non-members the pieces don’t exist: not in catalogs, search, filters, counts, homepage, recommendations — a direct link says “not found”.',
+        'Members see them in the normal catalogs with a small badge, plus their own homepage section, menu link and collection page.',
+        'Access needs an approved account. Removing access or suspending the account takes effect on their very next click.',
+      ] },
+      { h: 'Naming', icon: '✎', text: 'The collection’s name, intro and badge text come from the Homepage section “Exclusive Collection”.' },
+    ],
+    tip: 'Don’t create a category called “Exclusive Collection” — a category is shown to every shopper. Use this page instead.',
+    related: [['User Approval', 'AdminUsers.dc.html'], ['Products', 'AdminProducts.dc.html'], ['Homepage', 'AdminHomepage.dc.html']],
+  },
+
+  products: {
+    title: 'Products',
+    intro: 'Every diamond, jewelry piece and gemstone. Switch between the three catalogs with the tabs at the top.',
+    sections: [
+      { h: 'Add a product', icon: '+', steps: [
+        'Pick the catalog tab (Diamonds, Jewelry or Gemstones) and click **+ Add**.',
+        'Add photos and videos — drag to reorder; the first one is the cover shoppers see.',
+        'Fill in the SKU, choose its **Collection** (or **Stone** for gemstones, plus **Piece type** for jewelry), then the details.',
+        'Set the price, and optionally a discount or a price-visibility override.',
+        'Click **Save Product**. Nothing is saved before that.',
+      ] },
+      { h: 'Add or update many at once (Excel)', icon: '⇪', steps: [
+        '**Download Template** for the catalog you’re on, or **Export** existing stock to edit it.',
+        'Fill one row per product. Existing SKUs are updated, new SKUs are created.',
+        '**Import Excel** shows a preview first — new, updated, unchanged and any problems — before anything is saved.',
+      ] },
+      { h: 'Working with many products', icon: '☰', items: [
+        'Tick products (or a whole page) to **Make Active / Hide**, **★ Feature** on the homepage, make Exclusive, set price visibility, add a **Discount…** or **Delete**.',
+        'Filter by status, featured, on sale, exclusive, category, missing photos or metal; search by SKU, category or specs.',
+        '**Active** products are on the site; **Hidden** ones stay here only.',
+      ] },
+      { h: 'Dropdowns come from your lists', icon: '⇄', items: [
+        'Collection, Piece type and Stone come from [Categories](AdminCategories.dc.html).',
+        'Shape, Colour, Certificate, Metal, Gold purity and Metal colour come from [Attributes](AdminAttributes.dc.html) — each catalog uses its own lists.',
+        'A gemstone’s **Origin** follows its Stone: “Lab Ruby” is always Lab Created. Its **Display name** (e.g. “Burma Ruby”) is optional — blank uses the stone’s name, and that automatic name follows the stone if you change it later.',
+      ] },
+      { h: 'Photos & videos', icon: '▣', items: [
+        'Everything is made square automatically; use ✎ Edit to move or zoom the frame.',
+        'Videos are compressed and muted on save; phone videos up to 200 MB are fine.',
+        'For certificates, paste the lab’s verify link ending where the report number goes — the number is added automatically.',
+      ] },
+    ],
+    related: [['Categories', 'AdminCategories.dc.html'], ['Attributes', 'AdminAttributes.dc.html'], ['Sales & Discounts', 'AdminSales.dc.html']],
+  },
+
+  categories: {
+    title: 'Categories',
+    intro: 'Categories are how shoppers **browse**. Each product sits in exactly one. Details a product *has* — shape, colour, metal, certificate — are Attributes, not categories.',
+    sections: [
+      { h: 'What each catalog has', icon: '▦', items: [
+        '**Diamonds › Collections** — the pills at the top of the Diamonds page.',
+        '**Jewelry › Collections** — the pills at the top of the Jewelry page (e.g. Bridal, Gold Jewelry).',
+        '**Jewelry › Piece types** — Rings, Earrings, Pendants… the “Piece type” filter and the homepage “Shop Jewelry by Type” row.',
+        '**Gemstones › Natural / Lab-created stones** — Ruby, Lab Ruby… the “Stone” filter and the homepage “Shop Gemstones” row. The stone also sets a gemstone’s origin.',
+      ] },
+      { h: 'Add, rename, reorder', icon: '+', steps: [
+        'Choose the catalog card, then the list (if it has more than one).',
+        'Click **+ Add …**, type the name and save.',
+        '**Rename** changes the name everywhere; the products stay where they are.',
+        'Drag ⠿ to change the order shoppers see. It saves by itself.',
+      ] },
+      { h: 'The “On the site” column', icon: '●', items: [
+        '**Showing** — switched on and has live products; shoppers can pick it.',
+        '**Hidden while empty** — switched on but nothing live in it yet; it appears by itself once a product goes live.',
+        '**Switched off** — never shown. Its products still appear under “All”.',
+      ] },
+      { h: 'Overlaps — keep lists clean', icon: '!', items: [
+        'An “Overlaps” tag means the entry repeats something the site already does — for example “Natural Diamonds” (that’s about the stone, not a way to browse), “Certified Diamonds” (the Certification filter does this) or “Exclusive Collection” (use the Exclusive Collection page).',
+        'Because a product can sit in only one category, mixing ideas forces you to choose — a certified natural diamond can’t be in both.',
+        '**Switch off** is the safe fix: nothing is deleted.',
+      ] },
+      { h: 'Deleting', icon: '✕', text: 'Delete only works when no product uses the entry. Otherwise move those products to another category first — or just switch it off.' },
+    ],
+    tip: 'Rule of thumb: if shoppers would want to combine it with other choices (“oval AND GIA AND under 2ct”), it’s an Attribute. If it’s a shelf they walk to, it’s a Category.',
+    related: [['Attributes', 'AdminAttributes.dc.html'], ['Products', 'AdminProducts.dc.html'], ['Homepage', 'AdminHomepage.dc.html']],
+  },
+
+  attributes: {
+    title: 'Attributes',
+    intro: 'The lists of details a product has — shapes, colours, certificates, metals. They fill the product-form dropdowns, the storefront filters and the homepage “Shop by” rows. Diamonds, Jewelry and Gemstones each keep their own lists.',
+    sections: [
+      { h: 'Manage a list', icon: '☰', steps: [
+        'Choose the catalog card, then the list tab (e.g. Jewelry › Metals).',
+        '**+ Add** a value; drag to reorder; switch a value off to hide it from shoppers.',
+        '**Edit** a value to rename it — leave the box ticked to update the products that use it too (that catalog only).',
+      ] },
+      { h: 'Setting up a catalog’s own list', icon: '✦', steps: [
+        'A tab marked “not set up” uses the Diamonds list for now (or has no list yet).',
+        'Pick how to start: the values your products already use, a copy of the Diamonds list, or both.',
+        'Click a value to leave it out, add more, then **Create the list**. From then on it’s independent of Diamonds.',
+      ] },
+      { h: 'Misspellings & merging', icon: '⇉', items: [
+        '“Missing” values are ones typed on products that aren’t in the list (e.g. “Cushion Modified”).',
+        '**Merge** one into a list value: shoppers filtering by that value then find those products too. You can merge all of them or only the stones you tick.',
+        'A row’s count shows “own” products plus merged ones.',
+      ] },
+      { h: 'Where lists show up', icon: '⇄', items: [
+        'Product form dropdowns (and Excel import checks) for that catalog.',
+        'Storefront filters — with counts; values with no products are hidden automatically.',
+        'Homepage rows: Shop Diamonds by Shape; Shop Gemstones by colour or shape.',
+      ] },
+    ],
+    tip: 'If a Jewelry/Gemstones tab shows a one-time SQL box, run it once in Supabase — it lets those catalogs keep their own lists.',
+    related: [['Categories', 'AdminCategories.dc.html'], ['Products', 'AdminProducts.dc.html'], ['Homepage', 'AdminHomepage.dc.html']],
+  },
+
+  sales: {
+    title: 'Sales & Discounts',
+    intro: 'Run a **sale** to discount many products at once, or give single products **their own discount**. Shoppers see the badge, the sale price and the original price crossed out.',
+    sections: [
+      { h: 'Create a sale', icon: '%', steps: [
+        'Click **+ New sale** and give it a name (and optionally the label shoppers see).',
+        'Choose % off or $ off and the amount.',
+        'Choose what it applies to: the whole store; product types, jewelry piece types and a price range; or a list of SKUs (with exceptions).',
+        'Set start and end (blank start = now; quick buttons for +3 days, +1 week…).',
+        'Optionally show a **catalog banner** with a countdown and a “Shop the sale” button.',
+      ] },
+      { h: 'Single-product discounts', icon: '★', items: [
+        '**+ Discount products** — pick products and set their own discount.',
+        'Also possible in the product form, the Products bulk “Discount…” action and the Excel Discount columns.',
+        '“Never discount” keeps a product at full price during every sale.',
+      ] },
+      { h: 'Which discount wins', icon: '⚖', items: [
+        'A product’s own discount always wins while it runs.',
+        'Otherwise, when several sales cover it, the customer gets the biggest saving. Discounts never stack.',
+        'Where a visitor can’t see prices, they still see the badge — never the numbers.',
+      ] },
+    ],
+    related: [['Products', 'AdminProducts.dc.html'], ['Settings › Price Visibility', 'AdminSettings.dc.html']],
+  },
+
+  producttypes: {
+    title: 'Product Types',
+    intro: 'Switch a whole catalog — Diamonds, Jewelry or Gemstones — on or off for customers.',
+    sections: [
+      { h: 'What switching off does', icon: '⏻', items: [
+        'Hides the catalog everywhere straight away: menus, footer, homepage sections, slides and banners linking to it, its pages, recommendations, saved items and the cart.',
+        'Nothing is deleted. Products stay here in the admin and come back exactly as they were when you switch it on.',
+        'Its homepage sections show “Hidden — … switched off” in the Homepage builder.',
+      ] },
+      { h: 'Where did the other switches go?', icon: '?', items: [
+        'Prices are now controlled in one place: [Settings › Price Visibility](AdminSettings.dc.html) (site-wide) or per product in its form.',
+        'The old “Videos” and “Certificates” switches were removed — they didn’t change anything on the site.',
+      ] },
+    ],
+    related: [['Settings', 'AdminSettings.dc.html'], ['Homepage', 'AdminHomepage.dc.html']],
+  },
+
+  homepage: {
+    title: 'Homepage',
+    intro: 'Build the homepage from sections: choose which show, in what order, and what they say. Changes go live as soon as you save.',
+    sections: [
+      { h: 'Arrange the page', icon: '⇅', steps: [
+        'Drag sections (or use the arrows) to change their order.',
+        'Use the switch to hide or show a section.',
+        'Click **Customize** to edit its headings, text and settings. **Reset to defaults** undoes your edits.',
+        'The chip next to a name tells you why a section may not show (e.g. “Hidden until you star products”).',
+      ] },
+      { h: 'The “Shop by” rows (Shape, Jewelry, Gemstones)', icon: '◇', items: [
+        'Each tile comes from a list: diamond shapes (Attributes), jewelry piece types or collections, gemstone stones, colours or shapes (Categories / Attributes).',
+        'In **Customize › Tiles** you can hide tiles, change their order and choose **which piece and photo** each tile shows — or leave it on Automatic (newest live piece with a photo).',
+        'Tiles with nothing in stock can be hidden or shown as “On request”.',
+      ] },
+      { h: 'The other tabs', icon: '▤', items: [
+        '**Hero Carousel Slides** — the big slides at the top: photo, text and buttons.',
+        '**Content Blocks** — the promo banner, editor’s-pick spotlight and “Our Story” teaser.',
+        '**Collections** — the Diamonds / Jewelry / Gemstones cards; a card hides itself while its catalog is switched off.',
+        '**Why Choose Us** — the homepage selling points (the About page has its own list).',
+      ] },
+      { h: 'Featured & favourites', icon: '★', text: 'The Featured section shows products you star in Products (★ Feature). Customer Favourites ranks the most-requested pieces and appears once 3+ products have inquiries.' },
+    ],
+    tip: 'Use **View live homepage ↗** to check your changes the way visitors see them.',
+    related: [['Products', 'AdminProducts.dc.html'], ['Categories', 'AdminCategories.dc.html'], ['Attributes', 'AdminAttributes.dc.html']],
+  },
+
+  about: {
+    title: 'About Page',
+    intro: 'Everything on the public About page, section by section.',
+    sections: [
+      { h: 'Sections you can edit', icon: '✎', items: [
+        '**Page Text** — the intro, “Our Story”, Mission and Vision.',
+        '**Our Team** — people with photo, name and role.',
+        '**Timeline / Milestones** — your company history.',
+        '**Certifications** — memberships and certificates you hold.',
+        '**Factory & Manufacturing Gallery** — photos and videos; the first is the large featured tile.',
+        '**Why Choose Us** — the About page’s own selling points (separate from the homepage ones).',
+      ] },
+      { h: 'Tips', icon: 'i', items: [
+        '**Our Team** and **Timeline** cards can be dragged to change their order.',
+        'To hide something, delete it — there is no on/off switch on this page.',
+        'Gallery photos look best at 1600×1200 px (4:3).',
+      ] },
+    ],
+    related: [['Homepage', 'AdminHomepage.dc.html'], ['SEO', 'AdminSeo.dc.html']],
+  },
+
+  seo: {
+    title: 'SEO',
+    intro: 'What Google and social media show for your main pages: the title and the short description under it.',
+    sections: [
+      { h: 'Writing good meta text', icon: '✎', items: [
+        '**Meta Title** — about 50–60 characters. Lead with what you sell: “Certified Loose Diamonds | ONCD”.',
+        '**Meta Description** — about 140–160 characters. Say who it’s for and why to click.',
+        'Each page should have its own title and description.',
+      ] },
+      { h: 'How it works', icon: '⚙', text: 'Click Save — search engines pick up the change the next time they visit the page, which can take a few days.' },
+    ],
+    related: [['Settings', 'AdminSettings.dc.html']],
+  },
+
+  settings: {
+    title: 'Settings',
+    intro: 'Your business details, where inquiries go, who sees prices, and your own password.',
+    sections: [
+      { h: 'Site Identity & Inquiry Channels', icon: '✉', items: [
+        '**Site Name** and **Support Email** appear in the footer and emails.',
+        '**WhatsApp**, **Email for Inquiries** and **LINE ID** are the ways customers can send you an inquiry. Leave WhatsApp or LINE empty and that option disappears from the inquiry basket. Email is always offered — if Email for Inquiries is empty, the Support Email is used.',
+      ] },
+      { h: 'Price Visibility — the one place for prices', icon: '$', items: [
+        '**Show Prices to Everyone** — anyone can see prices.',
+        '**Show Prices Only to Approved Users** — guests and accounts still waiting for approval see a “log in to view price” message instead.',
+        '**Contact for Price** — no prices; shoppers are asked to inquire.',
+        '**Hide Prices Entirely** — no prices anywhere.',
+        'A single product can override this in its form (“Price Visibility”).',
+      ] },
+      { h: 'Your password', icon: '🔑', text: 'Changes your own admin login. Forgot it? Use “Forgot password” on the sign-in page.' },
+    ],
+    related: [['Product Types', 'AdminProductTypes.dc.html'], ['Roles', 'AdminRoles.dc.html']],
+  },
+
+  roles: {
+    title: 'Roles',
+    intro: 'Who on your team can open which admin pages.',
+    sections: [
+      { h: 'Reading the table', icon: '▦', items: [
+        '**Full** — can open the page and make changes.',
+        '**View** — can look but not change.',
+        '**—** — no access; the page is hidden from that person’s menu.',
+        'The card marked **You** is your own role.',
+      ] },
+      { h: 'Changing roles', icon: '⚙', text: 'Adding team members, changing someone’s role or what a role can open is done by your developer. A change takes effect on that person’s next page load.' },
+    ],
+    related: [['Audit Reports', 'AdminAudit.dc.html']],
+  },
+
+  audit: {
+    title: 'Audit Reports',
+    intro: 'A record of every change made in the admin panel — who did what, and when.',
+    sections: [
+      { h: 'Download a report', icon: '⇩', steps: [
+        'Choose **Monthly**, **Yearly** or **Custom Range**.',
+        'Pick the period.',
+        'Click **Download CSV** — it opens in Excel or Google Sheets.',
+      ] },
+      { h: 'What’s recorded', icon: '☰', items: [
+        'Product additions, edits, deletions and imports; price, discount and settings changes; category and attribute changes; account approvals; homepage edits.',
+        'Each line shows the date, time, who did it, the action, what it affected and which page.',
+      ] },
+    ],
+    related: [['Roles', 'AdminRoles.dc.html'], ['Dashboard', 'AdminDashboard.dc.html']],
+  },
+};

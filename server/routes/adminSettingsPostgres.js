@@ -14,11 +14,16 @@ router.use(requireAdmin, requirePermission('settings', 'manage'));
 
 router.get('/', asyncRoute(async (req, res) => {
   const s = (await db.get('SELECT * FROM site_settings WHERE id = 1')) || {};
+  // The old "Prices" master switch (feature_flags.prices) used to live on
+  // Product Types. It still overrides every mode below when it's off, so
+  // Settings shows it and can switch it back on.
+  const flag = await db.get("SELECT enabled FROM feature_flags WHERE key = 'prices'").catch(() => null);
   res.json({
     data: {
       siteName: s.site_name || '', supportEmail: s.support_email || '',
       whatsappNumber: s.whatsapp_number || '', inquiryEmail: s.inquiry_email || '',
       lineId: s.line_id || '', skypeId: s.skype_id || '', priceMode: s.price_mode || 'approved',
+      pricesMasterOff: !!flag && flag.enabled === false,
     },
   });
 }));
@@ -43,6 +48,12 @@ router.put('/', asyncRoute(async (req, res) => {
     await writeAudit({ actor: req.adminUser.full_name, action: 'Updated settings', target: 'Site Settings', module: 'Settings' });
   }
   res.json({ data: { updated: true } });
+}));
+
+router.post('/prices-master-on', asyncRoute(async (req, res) => {
+  await db.query("UPDATE feature_flags SET enabled = TRUE WHERE key = 'prices'");
+  await writeAudit({ actor: req.adminUser.full_name, action: 'Turned prices back on', target: 'Old prices master switch', module: 'Settings' });
+  res.json({ data: { pricesMasterOff: false } });
 }));
 
 module.exports = router;

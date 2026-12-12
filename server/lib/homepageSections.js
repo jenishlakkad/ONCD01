@@ -119,7 +119,7 @@ const SECTIONS = [
   },
   {
     key: 'shapePicker', label: 'Shop by Shape', defaultEnabled: true,
-    description: 'Round tiles for every enabled shape in Attributes > Shapes, in that order — each opens the Diamonds page filtered to that shape. Choose each shape\'s preview stone (or hide a shape here) with Edit in Attributes > Shapes. More shapes than fit on screen become a swipeable slider.',
+    description: 'Round tiles for every enabled shape in Attributes › Diamonds › Shapes — each opens the Diamonds page filtered to that shape. Choose each tile\'s stone and photo, hide tiles and change their order under Tiles below. More shapes than fit on screen become a swipeable slider.',
     text: {
       kicker: { label: 'Small heading', default: 'Start Your Search', maxLength: 60 },
       title: { label: 'Heading', default: 'Shop Diamonds by Shape', maxLength: 90 },
@@ -135,6 +135,63 @@ const SECTIONS = [
       // Edited in Admin > Attributes (not in the section form), and never
       // sent to the storefront as-is (see stripHidden()).
       { name: 'tiles', type: 'tileMap', hidden: true, default: {} },
+      // Homepage-only tile order (tile keys); empty = the list's own order.
+      { name: 'order', type: 'keyList', hidden: true, default: [] },
+    ],
+  },
+  {
+    key: 'jewelryPicker', label: 'Shop Jewelry by Type', defaultEnabled: true,
+    description: 'Arched photo cards for each jewelry type (Rings, Earrings… from Categories › Subcategories) or each jewelry collection — each opens the Jewelry page filtered to it. Choose each card\'s piece and photo, hide cards and change their order under Tiles below. More cards than fit become a swipeable slider.',
+    text: {
+      kicker: { label: 'Small heading', default: 'Find Your Piece', maxLength: 60 },
+      title: { label: 'Heading', default: 'Shop Jewelry by Type', maxLength: 90 },
+      subtitle: { label: 'Line under the heading (optional)', default: 'Fine jewelry crafted in 18K gold and set with natural and lab-grown diamonds.', maxLength: 200 },
+      ctaLabel: { label: 'Link to the Jewelry page', default: 'View all jewelry', maxLength: 40 },
+    },
+    settings: [
+      {
+        name: 'source', type: 'select', label: 'Cards show', default: 'type',
+        options: [
+          { value: 'type', label: 'Jewelry types — Rings, Earrings, Pendants… (Categories › Subcategories)' },
+          { value: 'collection', label: 'Collections — Gold Jewelry, Diamond Jewelry… (Categories › Jewelry)' },
+        ],
+      },
+      { name: 'showCounts', type: 'toggle', label: 'Show how many pieces are in each', default: true },
+      {
+        name: 'emptyTiles', type: 'select', label: 'Types with no pieces in stock', default: 'hide',
+        options: [{ value: 'hide', label: 'Hide them' }, { value: 'show', label: 'Show them, marked "On request"' }],
+      },
+      { name: 'autoplay', type: 'toggle', label: 'Slide on its own when there are more cards than fit on screen', default: true },
+      { name: 'tiles', type: 'tileMap', hidden: true, default: {} },
+      { name: 'order', type: 'keyList', hidden: true, default: [] },
+    ],
+  },
+  {
+    key: 'gemPicker', label: 'Shop Gemstones by Stone', defaultEnabled: true,
+    description: 'Jewel-toned tiles on a dark band, one per gemstone (Ruby, Sapphire… from Categories › Gemstones) — or per gemstone colour or shape from Attributes › Gemstones. Each opens the Gemstones page filtered to it. Choose each tile\'s stone and photo, hide tiles and change their order under Tiles below.',
+    text: {
+      kicker: { label: 'Small heading', default: 'The Colour Edit', maxLength: 60 },
+      title: { label: 'Heading', default: 'Shop Gemstones by Stone', maxLength: 90 },
+      subtitle: { label: 'Line under the heading (optional)', default: 'Rubies, sapphires, emeralds and rare colours — natural and lab-grown.', maxLength: 200 },
+      ctaLabel: { label: 'Link to the Gemstones page', default: 'View all gemstones', maxLength: 40 },
+    },
+    settings: [
+      {
+        name: 'source', type: 'select', label: 'Tiles show', default: 'stone',
+        options: [
+          { value: 'stone', label: 'Gemstones — Ruby, Sapphire, Emerald… (Categories › Gemstones)' },
+          { value: 'color', label: 'Colours (Attributes › Gemstones › Colours)' },
+          { value: 'shape', label: 'Shapes (Attributes › Gemstones › Shapes)' },
+        ],
+      },
+      { name: 'showCounts', type: 'toggle', label: 'Show how many stones are in each', default: true },
+      {
+        name: 'emptyTiles', type: 'select', label: 'Stones with none in stock', default: 'hide',
+        options: [{ value: 'hide', label: 'Hide them' }, { value: 'show', label: 'Show them, marked "On request"' }],
+      },
+      { name: 'autoplay', type: 'toggle', label: 'Slide on its own when there are more tiles than fit on screen', default: true },
+      { name: 'tiles', type: 'tileMap', hidden: true, default: {} },
+      { name: 'order', type: 'keyList', hidden: true, default: [] },
     ],
   },
   {
@@ -303,7 +360,7 @@ const SECTION_BY_KEY = new Map(SECTIONS.map((d) => [d.key, d]));
 const FLOW_KEYS = SECTIONS.filter((d) => !d.pinned).map((d) => d.key);
 // Sections added after sites may already have saved their order — see
 // flowOrder(). A saved order missing only these still counts as saved.
-const NEW_SINCE_ORDER = ['exclusive'];
+const NEW_SINCE_ORDER = ['exclusive', 'jewelryPicker', 'gemPicker'];
 const TEXT_FIELDS = [
   ['kicker', 'kicker'], ['title', 'title'], ['subtitle', 'subtitle'], ['ctaLabel', 'cta_label'], ['ctaHref', 'cta_href'],
 ];
@@ -344,6 +401,7 @@ function sanitizeSettings(def, input, { includeHidden = false } = {}) {
     if (raw === undefined) continue;
     if (s.hidden && !includeHidden) continue;
     if (s.type === 'tileMap') { out[s.name] = sanitizeTileMap(raw); continue; }
+    if (s.type === 'keyList') { out[s.name] = sanitizeKeyList(raw); continue; }
     if (s.type === 'toggle') out[s.name] = raw === true || raw === 'true' || raw === 1;
     else if (s.type === 'number') {
       const n = Math.round(Number(raw));
@@ -373,12 +431,16 @@ function sanitizeSettings(def, input, { includeHidden = false } = {}) {
   return out;
 }
 
-// { "<attribute id>": { sku, mediaId, hidden } } — anything else is dropped.
+// Tile keys: "<attribute id>" (shapes), "a<attribute id>", "s<subcategory id>",
+// "c<category id>" — see lib/shopTiles.js.
+const TILE_KEY_RE = /^[asc]?\d{1,18}$/;
+
+// { "<tile key>": { sku, mediaId, hidden } } — anything else is dropped.
 function sanitizeTileMap(raw) {
   const out = {};
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
   for (const [key, v] of Object.entries(raw).slice(0, 500)) {
-    if (!/^\d+$/.test(key) || !v || typeof v !== 'object') continue;
+    if (!TILE_KEY_RE.test(key) || !v || typeof v !== 'object') continue;
     const sku = cleanString(v.sku, 80);
     const mediaId = Number.isSafeInteger(Number(v.mediaId)) && Number(v.mediaId) > 0 ? Number(v.mediaId) : null;
     const hidden = v.hidden === true;
@@ -386,6 +448,12 @@ function sanitizeTileMap(raw) {
     out[key] = { sku, mediaId: sku ? mediaId : null, hidden };
   }
   return out;
+}
+
+// ["<tile key>", …] — unique, valid keys only.
+function sanitizeKeyList(raw) {
+  if (!Array.isArray(raw)) return [];
+  return [...new Set(raw.map(String).filter((k) => TILE_KEY_RE.test(k)))].slice(0, 500);
 }
 
 // A merged section without its hidden settings — for the storefront and the
@@ -512,4 +580,6 @@ module.exports = {
   describeForAdmin,
   stripHidden,
   isExpired,
+  sanitizeTileMap,
+  sanitizeKeyList,
 };

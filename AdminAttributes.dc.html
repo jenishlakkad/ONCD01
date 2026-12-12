@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#201d18">
 <script src="./utils/diamondLoader.js"></script>
+<script src="./utils/adminShell.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -152,36 +153,86 @@ a:hover{color:var(--color-accent-700)}
 }
 .setup-box{border:1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);background:var(--color-accent-100);border-radius:10px;padding:12px 14px;margin-top:12px;font-size:12.5px;}
 .setup-box pre{max-height:170px;overflow:auto;background:var(--color-bg);border:1px solid var(--color-divider);border-radius:6px;padding:8px;font-size:11px;margin:8px 0;white-space:pre;}
+/* Catalog switch (Diamonds / Jewelry / Gemstones) */
+.scope-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px;}
+.scope-tab{display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--color-divider);background:var(--color-bg);border-radius:14px;padding:12px 14px;cursor:pointer;font:inherit;color:inherit;transition:border-color .2s,box-shadow .2s,transform .2s;}
+.scope-tab:hover{border-color:var(--color-accent-300);transform:translateY(-1px);}
+.scope-tab.on{border-color:var(--color-accent);box-shadow:0 0 0 3px color-mix(in srgb, var(--color-accent) 18%, transparent);background:color-mix(in srgb, var(--color-accent-100) 45%, var(--color-bg));}
+.scope-tab:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px;}
+.scope-ico{flex:none;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--color-surface);color:var(--color-accent-700);border:1px solid var(--color-divider);}
+.scope-tab.on .scope-ico{background:var(--color-accent);color:#fff;border-color:var(--color-accent);}
+.scope-txt{display:flex;flex-direction:column;min-width:0;}
+.scope-name{font-weight:700;font-size:14.5px;}
+.scope-sub{font-size:11.5px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.scope-sub.todo{opacity:1;color:var(--color-accent-700);}
+.seg-opt.pending{opacity:.75;font-style:italic;}
+.grp-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;}
+.grp-row .seg{flex-wrap:wrap;}
+@media (max-width:700px){
+  .scope-row{grid-template-columns:1fr;gap:8px;}
+  .scope-tab{padding:10px 12px;}
+}
+/* Setting a catalog's own list up */
+.su-card{border:1px solid var(--color-divider);border-radius:16px;padding:22px 24px;background:linear-gradient(180deg,color-mix(in srgb, var(--color-accent-100) 55%, var(--color-bg)),var(--color-bg) 140px);}
+.su-top{display:flex;gap:14px;align-items:flex-start;}
+.su-top h4{margin:2px 0 6px;font-size:17px;}
+.su-top p{margin:0;font-size:13px;line-height:1.55;opacity:.8;max-width:720px;}
+.su-badge{flex:none;width:44px;height:44px;border-radius:12px;background:var(--color-accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;}
+.su-h{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.6;margin:20px 0 8px;}
+.su-h .su-hint{font-weight:500;letter-spacing:0;text-transform:none;opacity:.9;margin-left:6px;}
+.su-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;}
+.su-chips{display:flex;flex-wrap:wrap;gap:7px;}
+.su-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--color-accent-300);background:var(--color-bg);color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer;transition:background .15s,opacity .15s;}
+.su-chip:hover{background:var(--color-accent-100);}
+.su-chip .n{font-size:10.5px;font-weight:700;color:var(--color-accent-800);background:var(--color-accent-100);border-radius:999px;padding:2px 6px;}
+.su-chip.out{opacity:.45;text-decoration:line-through;border-style:dashed;border-color:var(--color-divider);}
+.su-chip.new{border-style:dashed;}
+.su-add{margin-top:12px;max-width:520px;}
+.su-actions{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid var(--color-divider);}
+.su-note{font-size:12px;opacity:.65;max-width:560px;line-height:1.45;}
 </style>
 </helmet>
 
 <div class="adm-shell" style="background:var(--color-bg);color:var(--color-text);">
   <aside style="background:var(--color-neutral-900);color:var(--color-neutral-300);padding:24px 16px;display:flex;flex-direction:column;gap:4px;">
     <div style="font-family:var(--font-heading);font-weight:600;font-size:17px;color:#f8f4f4;letter-spacing:.08em;padding:0 8px 20px;"><a href="AdminDashboard.dc.html" class="brand-link" aria-label="Admin dashboard">ONCD ADMIN</a></div>
-    <a href="AdminDashboard.dc.html" class="side-item">Dashboard</a>
-    <a href="AdminUsers.dc.html" class="side-item">User Approval</a>
-    <a href="AdminContact.dc.html" class="side-item">Contact Messages
-      <sc-if value="{{ hasNewContact }}" hint-placeholder-val="{{ false }}">
-        <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newContactCount }}</span>
-      </sc-if>
-    </a>
-    <a href="AdminInquiries.dc.html" class="side-item">Inquiries
-      <sc-if value="{{ hasNewInquiry }}" hint-placeholder-val="{{ false }}">
-        <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newInquiryCount }}</span>
-      </sc-if>
-    </a>
-    <a href="AdminProducts.dc.html" class="side-item">Products</a>
-    <a href="AdminSales.dc.html" class="side-item">Sales &amp; Discounts</a>
-    <a href="AdminExclusive.dc.html" class="side-item">Exclusive Collection</a>
-    <a href="AdminCategories.dc.html" class="side-item">Categories</a>
-    <a href="AdminAttributes.dc.html" class="side-item active">Attributes</a>
-    <a href="AdminProductTypes.dc.html" class="side-item">Product Types</a>
-    <a href="AdminHomepage.dc.html" class="side-item">Homepage</a>
-    <a href="AdminAbout.dc.html" class="side-item">About Page</a>
-    <a href="AdminSeo.dc.html" class="side-item">SEO</a>
-    <a href="AdminRoles.dc.html" class="side-item">Roles</a>
-    <a href="AdminAudit.dc.html" class="side-item">Audit Reports</a>
-    <a href="AdminSettings.dc.html" class="side-item">Settings</a>
+    <button type="button" class="adm-menu-btn" aria-expanded="false" aria-label="Open the admin menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu<span class="cur"></span></button>
+    <a href="AdminDashboard.dc.html" class="side-item" data-perm="dashboard">Dashboard</a>
+    <div class="side-sec" data-sec="customers">
+      <div class="side-h">Customers</div>
+      <a href="AdminInquiries.dc.html" class="side-item" data-perm="contact">Inquiries
+        <sc-if value="{{ hasNewInquiry }}" hint-placeholder-val="{{ false }}">
+          <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newInquiryCount }}</span>
+        </sc-if>
+      </a>
+      <a href="AdminContact.dc.html" class="side-item" data-perm="contact">Contact Messages
+        <sc-if value="{{ hasNewContact }}" hint-placeholder-val="{{ false }}">
+          <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newContactCount }}</span>
+        </sc-if>
+      </a>
+      <a href="AdminUsers.dc.html" class="side-item" data-perm="users">User Approval</a>
+      <a href="AdminExclusive.dc.html" class="side-item" data-perm="exclusive">Exclusive Collection</a>
+    </div>
+    <div class="side-sec" data-sec="catalog">
+      <div class="side-h">Catalog</div>
+      <a href="AdminProducts.dc.html" class="side-item" data-perm="products">Products</a>
+      <a href="AdminCategories.dc.html" class="side-item" data-perm="categories">Categories</a>
+      <a href="AdminAttributes.dc.html" class="side-item active" data-perm="categories" aria-current="page">Attributes</a>
+      <a href="AdminSales.dc.html" class="side-item" data-perm="products">Sales &amp; Discounts</a>
+      <a href="AdminProductTypes.dc.html" class="side-item" data-perm="producttypes">Product Types</a>
+    </div>
+    <div class="side-sec" data-sec="website">
+      <div class="side-h">Website</div>
+      <a href="AdminHomepage.dc.html" class="side-item" data-perm="homepage">Homepage</a>
+      <a href="AdminAbout.dc.html" class="side-item" data-perm="about">About Page</a>
+      <a href="AdminSeo.dc.html" class="side-item" data-perm="seo">SEO</a>
+    </div>
+    <div class="side-sec" data-sec="system">
+      <div class="side-h">System</div>
+      <a href="AdminSettings.dc.html" class="side-item" data-perm="settings">Settings</a>
+      <a href="AdminRoles.dc.html" class="side-item" data-perm="roles">Roles</a>
+      <a href="AdminAudit.dc.html" class="side-item" data-perm="audit">Audit Reports</a>
+    </div>
     <div class="adm-back" style="margin-top:auto;padding-top:20px;border-top:1px solid rgba(248,244,244,.1);">
       <a href="Home.dc.html" class="side-item" style="color:var(--color-neutral-300);">← Back to Website</a>
     </div>
@@ -191,25 +242,81 @@ a:hover{color:var(--color-accent-700)}
     <div class="adm-page-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
       <div><h6 style="color:var(--color-accent-700);">Catalog</h6><h1 style="font-size:28px;margin-top:6px;">Attributes</h1></div>
       <div style="display:flex;align-items:center;gap:12px;">
+        <oncd-help page="attributes"></oncd-help>
         <div class="tag tag-outline">Admin: {{ adminName }}</div>
         <button onClick="{{ handleLogout }}" class="btn btn-ghost" style="padding:6px 10px;font-size:12px;">Log Out</button>
       </div>
     </div>
-    <p style="opacity:.65;font-size:13px;margin-top:-16px;margin-bottom:20px;">Shape, Color and Certification are shared across Diamonds, Jewelry and Gemstones — they drive both the product form dropdowns and the storefront filter pills, and changes here reflect on the site immediately.</p>
+    <p style="opacity:.65;font-size:13px;margin-top:-16px;margin-bottom:20px;">Diamonds, Jewelry and Gemstones each keep their own lists. They drive the product form dropdowns, the storefront filters and the homepage “Shop by” rows, and changes here reflect on the site immediately.</p>
 
     <sc-if value="{{ errorMessage }}" hint-placeholder-val="{{ false }}">
       <p style="font-size:13px;color:var(--color-accent-700);margin-bottom:16px;">{{ errorMessage }}</p>
     </sc-if>
     <sc-if value="{{ flash }}" hint-placeholder-val="{{ false }}"><div class="notice-ok" role="status">{{ flash }}</div></sc-if>
 
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
-      <div class="seg">
-        <label class="seg-opt"><input type="radio" name="type" checked="{{ isShapeTab }}" onChange="{{ selectShapeTab }}"/>Shapes ({{ shapeCount }})</label>
-        <label class="seg-opt"><input type="radio" name="type" checked="{{ isColorTab }}" onChange="{{ selectColorTab }}"/>Colors ({{ colorCount }})</label>
-        <label class="seg-opt"><input type="radio" name="type" checked="{{ isCertTab }}" onChange="{{ selectCertTab }}"/>Certifications ({{ certCount }})</label>
-      </div>
-      <button onClick="{{ openAdd }}" class="btn btn-primary">{{ addButtonLabel }}</button>
+    <div class="scope-row" role="tablist" aria-label="Catalog">
+      <sc-for list="{{ scopeTabs }}" as="sc" hint-placeholder-count="3">
+        <button type="button" class="scope-tab {{ sc.cls }}" onClick="{{ sc.select }}" role="tab" aria-selected="{{ sc.selected }}">
+          <span class="scope-ico">
+            <sc-if value="{{ sc.isDiamond }}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M12 21 8 9l4-6 4 6-4 12"/></svg></sc-if>
+            <sc-if value="{{ sc.isJewelry }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><circle cx="12" cy="15" r="6.5"/><path d="m9 5 3-3 3 3-3 3.5z"/></svg></sc-if>
+            <sc-if value="{{ sc.isGem }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2 20 7v10l-8 5-8-5V7z"/><path d="M12 2v6m0 8v6M4 7l5 3m11-3-5 3M4 17l5-3m11 3-5-3M9 10h6v4H9z"/></svg></sc-if>
+          </span>
+          <span class="scope-txt"><span class="scope-name">{{ sc.label }}</span><span class="scope-sub {{ sc.subCls }}">{{ sc.sub }}</span></span>
+        </button>
+      </sc-for>
     </div>
+
+    <div class="grp-row">
+      <div class="seg">
+        <sc-for list="{{ groupTabs }}" as="gt" hint-placeholder-count="3">
+          <label class="seg-opt {{ gt.cls }}"><input type="radio" name="type" checked="{{ gt.checked }}" onChange="{{ gt.select }}"/>{{ gt.text }}</label>
+        </sc-for>
+      </div>
+      <sc-if value="{{ groupReady }}" hint-placeholder-val="{{ true }}"><button onClick="{{ openAdd }}" class="btn btn-primary">{{ addButtonLabel }}</button></sc-if>
+    </div>
+
+    <sc-if value="{{ !groupReady }}" hint-placeholder-val="{{ false }}">
+      <div class="su-card">
+        <div class="su-top">
+          <span class="su-badge"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h9M3 6h.01M3 12h.01M3 18h.01"/></svg></span>
+          <div><h4>{{ suTitle }}</h4><p>{{ suText }}</p></div>
+        </div>
+        <sc-if value="{{ suNeedsSql }}" hint-placeholder-val="{{ false }}">
+          <div class="setup-box" style="margin-top:16px;">
+            <strong>One-time setup:</strong> run this once in the Supabase SQL Editor. It only lets the attributes table hold Jewelry and Gemstone lists — nothing existing changes. Then click “Check again”.
+            <pre>{{ suSql }}</pre>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" style="font-size:12px;padding:6px 12px;" onClick="{{ copySuSql }}">{{ copySuLabel }}</button>
+              <button type="button" class="btn btn-secondary" style="font-size:12px;padding:6px 12px;" onClick="{{ recheckScopes }}">I've run it — check again</button>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ suHasOptions }}" hint-placeholder-val="{{ true }}">
+          <div class="su-h">Start the list with</div>
+          <div class="su-opts mode-row" role="radiogroup" aria-label="Start the list with">
+            <sc-for list="{{ suOptions }}" as="o" hint-placeholder-count="3">
+              <label class="mode"><input type="radio" name="suMode" checked="{{ o.checked }}" onChange="{{ o.select }}"/><span>{{ o.label }}<small>{{ o.hint }}</small></span></label>
+            </sc-for>
+          </div>
+        </sc-if>
+        <div class="su-h">{{ suChipsTitle }}<span class="su-hint">{{ suChipsHint }}</span></div>
+        <div class="su-chips">
+          <sc-for list="{{ suChips }}" as="c" hint-placeholder-count="6">
+            <button type="button" class="su-chip {{ c.cls }}" onClick="{{ c.toggle }}" aria-pressed="{{ c.pressed }}" title="{{ c.title }}">{{ c.name }}<sc-if value="{{ c.n }}" hint-placeholder-val="{{ true }}"><span class="n">{{ c.n }}</span></sc-if></button>
+          </sc-for>
+          <sc-if value="{{ suNoChips }}" hint-placeholder-val="{{ false }}"><span class="muted" style="font-size:12.5px;">{{ suNoChipsText }}</span></sc-if>
+        </div>
+        <div class="su-add"><input class="input" value="{{ suExtra }}" onChange="{{ suSetExtra }}" placeholder="{{ suExtraPh }}" aria-label="Add more values" style="width:100%;box-sizing:border-box;"/></div>
+        <sc-if value="{{ suError }}" hint-placeholder-val="{{ false }}"><p class="warn">{{ suError }}</p></sc-if>
+        <div class="su-actions">
+          <span class="su-note">{{ suNote }}</span>
+          <button type="button" class="btn btn-primary" onClick="{{ suCreate }}" disabled="{{ suDisabled }}">{{ suCta }}</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ groupReady }}" hint-placeholder-val="{{ true }}">
 
     <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
       <div style="position:relative;flex:1;min-width:220px;max-width:360px;">
@@ -272,6 +379,7 @@ a:hover{color:var(--color-accent-700)}
         </div>
       </div>
     </sc-if>
+    </sc-if>
 
     <sc-if value="{{ mergeOpen }}" hint-placeholder-val="{{ false }}">
       <div class="dialog-backdrop" style="z-index:100;" onClick="{{ closeMerge }}">
@@ -293,14 +401,14 @@ a:hover{color:var(--color-accent-700)}
             </div>
           </sc-if>
 
-          <div class="mg-step"><span class="mg-num">1</span>Which stones</div>
-          <div class="mode-row mg-modes" role="radiogroup" aria-label="Which stones to merge">
-            <label class="mode"><input type="radio" name="mgMode" checked="{{ mgIsAll }}" onChange="{{ mgSetAll }}"/><span>{{ mgAllLabel }}<small>Stones added later with this {{ typeWord }} are included automatically.</small></span></label>
-            <label class="mode"><input type="radio" name="mgMode" checked="{{ mgIsPick }}" onChange="{{ mgSetPick }}"/><span>Only the stones I tick<small>Pick them below — the rest stay listed as “missing”.</small></span></label>
+          <div class="mg-step"><span class="mg-num">1</span>Which {{ unitMany }}</div>
+          <div class="mode-row mg-modes" role="radiogroup" aria-label="Which to merge">
+            <label class="mode"><input type="radio" name="mgMode" checked="{{ mgIsAll }}" onChange="{{ mgSetAll }}"/><span>{{ mgAllLabel }}<small>{{ unitManyCap }} added later with this {{ typeWord }} are included automatically.</small></span></label>
+            <label class="mode"><input type="radio" name="mgMode" checked="{{ mgIsPick }}" onChange="{{ mgSetPick }}"/><span>Only the {{ unitMany }} I tick<small>Pick them below — the rest stay listed as “missing”.</small></span></label>
           </div>
           <sc-if value="{{ mgNeedsIdsSetup }}" hint-placeholder-val="{{ false }}">
             <div class="setup-box">
-              Ticking individual stones needs one more small database update. Run this in the Supabase SQL Editor, then click “Check again”.
+              Ticking individual {{ unitMany }} needs one more small database update. Run this in the Supabase SQL Editor, then click “Check again”.
               <pre>{{ mgIdsSql }}</pre>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="button" class="btn btn-primary" style="font-size:12px;padding:6px 12px;" onClick="{{ copyIdsSql }}">{{ copyIdsLabel }}</button>
@@ -310,8 +418,8 @@ a:hover{color:var(--color-accent-700)}
           </sc-if>
 
           <div class="mg-tools">
-            <input class="input" value="{{ mgSearch }}" onChange="{{ mgSetSearch }}" placeholder="Search SKU, carat, colour, clarity, cert…" aria-label="Search stones" style="flex:1 1 220px;min-width:0;"/>
-            <div class="chips" role="group" aria-label="Filter stones">
+            <input class="input" value="{{ mgSearch }}" onChange="{{ mgSetSearch }}" placeholder="Search SKU, carat, colour, clarity, cert…" aria-label="Search" style="flex:1 1 220px;min-width:0;"/>
+            <div class="chips" role="group" aria-label="Filter">
               <sc-for list="{{ mgFilters }}" as="f" hint-placeholder-count="3"><button type="button" class="chip {{ f.activeClass }}" onClick="{{ f.select }}">{{ f.label }}</button></sc-for>
             </div>
           </div>
@@ -321,7 +429,7 @@ a:hover{color:var(--color-accent-700)}
               <span class="mg-bar-actions"><button type="button" class="link-btn" onClick="{{ mgTickShown }}">Tick all shown</button><button type="button" class="link-btn" onClick="{{ mgUntickShown }}">Untick all shown</button></span>
             </sc-if>
           </div>
-          <sc-if value="{{ mgLoading }}" hint-placeholder-val="{{ false }}"><oncd-loader label="Loading stones" style="min-height:160px;"></oncd-loader></sc-if>
+          <sc-if value="{{ mgLoading }}" hint-placeholder-val="{{ false }}"><oncd-loader label="Loading" style="min-height:160px;"></oncd-loader></sc-if>
           <sc-if value="{{ mgLoadError }}" hint-placeholder-val="{{ false }}"><p class="warn">{{ mgLoadError }}</p></sc-if>
           <div class="mg-list-wrap">
             <sc-for list="{{ mgStones }}" as="st" hint-placeholder-count="4">
@@ -442,11 +550,13 @@ a:hover{color:var(--color-accent-700)}
 class Component extends DCLogic {
   state = {
     admin: null, errorMessage: '', newContactCount: 0,
-    activeType: 'shape', search: '',
+    activeScope: 'diamond', activeType: 'shape', search: '',
+    scopes: null, scopeSchema: { ready: true, sql: '' },
+    su: { type: '', mode: '', excluded: new Set(), extra: '', busy: false, error: '' }, suCopied: false,
     attributes: [],
     dialogOpen: false, editingId: null,
     form: { name: '', renameProducts: true }, dialogError: '', saving: false,
-    draggingId: null, unlisted: { shape: [], color: [], certification: [] }, addingUnlisted: '', flash: '',
+    draggingId: null, unlisted: {}, addingUnlisted: '', flash: '',
     editRow: null,
     merges: { ready: true, productIds: true, migrationSql: '', productIdsSql: '' }, merge: null, mergeTarget: null, mergeError: '', mergeBusy: false, mergeCopied: false, idsCopied: false,
     hp: { loading: false, error: '', data: null, hidden: false, mode: 'auto', sku: '', mediaId: null, search: '', all: false },
@@ -461,7 +571,44 @@ class Component extends DCLogic {
     import('./utils/contactBadge.js').then((m) => m.fetchInboxCounts().then((c) => this.setState({ newContactCount: c.contact, newInquiryCount: c.inquiries })));
     this.filters = await import('./utils/filters.js');
     import('./utils/shapeIcon.js').then((m) => { this.shapeIcons = m; this.forceUpdate(); });
+    // Deep links (e.g. from Admin > Homepage): ?scope=gemstone&list=gemstone:color
+    try {
+      const q = new URLSearchParams(window.location.search);
+      const scope = q.get('scope'); const list = q.get('list');
+      if (['diamond', 'jewelry', 'gemstone'].includes(scope)) {
+        this.setState({ activeScope: scope, activeType: list && (scope === 'diamond' ? !list.includes(':') : list.startsWith(scope + ':')) ? list : (scope === 'diamond' ? 'shape' : scope === 'jewelry' ? 'jewelry:metal' : 'gemstone:shape') });
+      }
+    } catch { /* ignore */ }
     this.loadAll();
+  }
+  selectScope(pt) {
+    if (pt === this.state.activeScope) return;
+    const sc = this.state.scopes && this.state.scopes[pt];
+    const first = sc ? sc.groups[0].type : (pt === 'diamond' ? 'shape' : pt === 'jewelry' ? 'jewelry:metal' : 'gemstone:shape');
+    this.setState({ activeScope: pt, activeType: first, search: '' });
+  }
+  // ── A catalog's own list, set up for the first time ──
+  setSu(patch) { this.setState({ su: { ...this.state.su, ...patch, error: patch.error || '' } }); }
+  async createList(type, values, su) {
+    this.setState({ su: { ...su, busy: true, error: '' } });
+    try {
+      const res = await fetch('/api/admin/attributes/setup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ type, values }) });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Could not create the list.');
+      this.setState({ su: { type: '', mode: '', excluded: new Set(), extra: '', busy: false, error: '' } });
+      this.showFlash(`List created with ${json.data.created} value${json.data.created === 1 ? '' : 's'} — the product form, storefront filters and homepage now use it.`);
+      await this.loadAll();
+    } catch (err) {
+      this.setState({ su: { ...su, busy: false, error: err.message } });
+    }
+  }
+  async recheckScopes() {
+    try {
+      const res = await fetch('/api/admin/attributes/scopes/recheck', { method: 'POST', credentials: 'same-origin' });
+      const json = await res.json();
+      if (json.data && json.data.ready) { this.setState({ scopeSchema: json.data }); this.showFlash('Database updated — you can create the list now.'); }
+      else this.setState({ su: { ...this.state.su, type: this.state.activeType, error: 'The update isn\'t there yet — run the SQL above in Supabase, then check again.' } });
+    } catch (err) { this.setState({ su: { ...this.state.su, type: this.state.activeType, error: err.message } }); }
   }
 
   async loadAll() {
@@ -469,7 +616,11 @@ class Component extends DCLogic {
       const res = await fetch('/api/admin/attributes', { credentials: 'same-origin' });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to load attributes.');
-      this.setState({ attributes: json.data, unlisted: json.unlisted || { shape: [], color: [], certification: [] }, merges: json.merges || { ready: true, productIds: true, migrationSql: '', productIdsSql: '' }, errorMessage: '' });
+      this.setState({
+        attributes: json.data, unlisted: json.unlisted || {}, scopes: json.scopes || null,
+        scopeSchema: json.scopeSchema || { ready: true, sql: '' },
+        merges: json.merges || { ready: true, productIds: true, migrationSql: '', productIdsSql: '' }, errorMessage: '',
+      });
     } catch (err) {
       this.setState({ errorMessage: err.message });
     }
@@ -511,7 +662,7 @@ class Component extends DCLogic {
       const res = await fetch('/api/admin/attributes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ attributeType: type, name }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Could not add it.');
-      this.showFlash(`Added "${name}" — it now appears in the filters${type === 'shape' ? ' and on the homepage shape slider' : ''}.`);
+      this.showFlash(`Added "${name}" — it now appears in the product form and the storefront filters${type === 'shape' ? ', and on the homepage shape slider' : ''}.`);
       await this.loadAll();
     } catch (err) {
       this.setState({ errorMessage: err.message });
@@ -680,7 +831,11 @@ class Component extends DCLogic {
   }
 
   async remove(row) {
-    if (!window.confirm(`Delete "${row.name}"? This cannot be undone.`)) return;
+    const last = this.state.attributes.filter((a) => a.attributeType === row.attributeType).length === 1 && row.attributeType.includes(':');
+    const msg = last
+      ? `Delete "${row.name}"? It is the last value in this list, so this catalog goes back to using the Diamonds list. This cannot be undone.`
+      : `Delete "${row.name}"? This cannot be undone.`;
+    if (!window.confirm(msg)) return;
     try {
       const res = await fetch(`/api/admin/attributes/${row.id}`, { method: 'DELETE', credentials: 'same-origin' });
       const json = await res.json();
@@ -750,7 +905,74 @@ class Component extends DCLogic {
 
   renderVals() {
     const activeType = this.state.activeType;
-    const typeLabel = { shape: 'Shape', color: 'Color', certification: 'Certification' }[activeType];
+    const activeScope = this.state.activeScope;
+    const scopes = this.state.scopes;
+    const scope = scopes ? scopes[activeScope] : null;
+    const group = scope ? (scope.groups.find((g) => g.type === activeType) || scope.groups[0]) : null;
+    const typeLabel = group ? group.one : ({ shape: 'Shape', color: 'Colour', certification: 'Certification' }[activeType] || 'Value');
+    // Before the first load, assume the list exists (no setup card flash).
+    const groupReady = !group || group.ready;
+    const unitMany = activeScope === 'jewelry' ? 'pieces' : 'stones';
+    const unitOne = activeScope === 'jewelry' ? 'piece' : 'stone';
+    const SCOPE_ORDER = ['diamond', 'jewelry', 'gemstone'];
+    const scopeTabs = SCOPE_ORDER.map((pt) => {
+      const sc = scopes ? scopes[pt] : null;
+      const readyN = sc ? sc.groups.filter((g) => g.ready).length : 0;
+      const sub = !sc ? '' : pt === 'diamond' ? `${sc.productCount} diamonds · ${sc.groups.length} lists`
+        : readyN === 0 ? `${sc.productCount} ${sc.many} · using the Diamonds lists`
+        : `${sc.productCount} ${sc.many} · ${readyN} of ${sc.groups.length} own lists`;
+      return {
+        label: sc ? sc.label : ({ diamond: 'Diamonds', jewelry: 'Jewelry', gemstone: 'Gemstones' }[pt]),
+        sub, subCls: sc && pt !== 'diamond' && readyN < sc.groups.length ? 'todo' : '',
+        cls: pt === activeScope ? 'on' : '', selected: pt === activeScope ? 'true' : 'false',
+        isDiamond: pt === 'diamond', isJewelry: pt === 'jewelry', isGem: pt === 'gemstone',
+        select: () => this.selectScope(pt),
+      };
+    });
+    const groupTabs = (scope ? scope.groups : []).map((g) => ({
+      text: g.ready ? `${g.label} (${g.count})` : `${g.label} · not set up`,
+      cls: g.ready ? '' : 'pending', checked: g.type === activeType,
+      select: () => this.setState({ activeType: g.type, search: '' }),
+    }));
+
+    // Setup card for a list that doesn't exist yet.
+    const su = this.state.su.type === activeType ? this.state.su : { type: activeType, mode: '', excluded: new Set(), extra: '', busy: false, error: '' };
+    const used = group ? group.used : [];
+    const copy = group ? group.copy : [];
+    const hasFallback = !!(group && group.fallback);
+    const defaultMode = !hasFallback ? 'used' : (activeType === 'gemstone:color' ? 'used' : (used.length ? 'both' : 'copy'));
+    const mode = su.mode || defaultMode;
+    const usedCount = new Map(used.map((u) => [u.name.toLowerCase(), u.productCount]));
+    const pool = [];
+    const addPool = (name) => { if (!pool.some((x) => x.toLowerCase() === name.toLowerCase())) pool.push(name); };
+    // Diamonds-list spelling and order first, then values only this catalog uses.
+    if (mode === 'copy' || mode === 'both') copy.forEach(addPool);
+    if (mode === 'used' || mode === 'both') used.forEach((u) => addPool(copy.find((c) => c.toLowerCase() === u.name.toLowerCase()) || u.name));
+    const extra = su.extra.split(',').map((x) => x.trim()).filter(Boolean);
+    const extraNew = extra.filter((x) => !pool.some((p) => p.toLowerCase() === x.toLowerCase()));
+    const finalValues = [...pool.filter((n) => !su.excluded.has(n.toLowerCase())), ...extraNew]
+      .filter((n, i, arr) => arr.findIndex((x) => x.toLowerCase() === n.toLowerCase()) === i);
+    const setSuState = (patch) => this.setState({ su: { ...su, ...patch, error: '' } });
+    const suOptions = !group ? [] : (hasFallback ? [
+      { k: 'used', label: `Only what your ${scope.many} use (${used.length})`, hint: used.length ? used.slice(0, 5).map((u) => u.name).join(', ') + (used.length > 5 ? '…' : '') : 'None of them have one yet.' },
+      { k: 'copy', label: `A copy of the Diamonds list (${copy.length})`, hint: 'The same values diamonds use today — edit freely afterwards.' },
+      { k: 'both', label: `Both (${new Set([...used.map((u) => u.name.toLowerCase()), ...copy.map((c) => c.toLowerCase())]).size})`, hint: 'Everything in use, plus the Diamonds list.' },
+    ] : (used.length ? [{ k: 'used', label: `What your ${scope.many} use (${used.length})`, hint: used.slice(0, 5).map((u) => u.name).join(', ') }] : []))
+      .map((o) => ({ ...o, checked: mode === o.k, select: () => setSuState({ mode: o.k, excluded: new Set() }) }));
+    const suChips = [
+      ...pool.map((name) => {
+        const out = su.excluded.has(name.toLowerCase());
+        const n = usedCount.get(name.toLowerCase());
+        return {
+          name, n: n ? String(n) : '', cls: out ? 'out' : '', pressed: out ? 'false' : 'true',
+          title: out ? 'Left out — click to include' : (n ? `${n} ${n === 1 ? scope.one : scope.many} use this — click to leave out` : 'Click to leave out'),
+          toggle: () => { const ex = new Set(su.excluded); if (ex.has(name.toLowerCase())) ex.delete(name.toLowerCase()); else ex.add(name.toLowerCase()); setSuState({ excluded: ex }); },
+        };
+      }),
+      ...extraNew.map((name) => ({ name, n: '', cls: 'new', pressed: 'true', title: 'Added by you', toggle: () => {} })),
+    ];
+    const scopeSql = !this.state.scopeSchema.ready;
+    const suNoun = group ? group.label.toLowerCase() : '';
 
     const rows = this.state.attributes.filter((a) => a.attributeType === activeType);
     const totalForTab = rows.length;
@@ -765,7 +987,8 @@ class Component extends DCLogic {
     const visibleRows = filteredRows.map((r) => ({
       id: r.id, name: r.name, productCount: r.productCount || 0,
       totalCount: (r.productCount || 0) + (r.mergedCount || 0),
-      breakdown: [breakdownOf(r.byType), r.mergedCount ? `+ ${r.mergedCount} merged` : ''].filter(Boolean).join(' · '),
+      // Each list counts one catalog only, so the breakdown is just merges.
+      breakdown: r.mergedCount ? `${r.productCount || 0} own · + ${r.mergedCount} merged` : '',
       hasMerged: !!(r.merged && r.merged.length),
       merged: (r.merged || []).map((m) => ({
         ...m, unmerge: () => this.unmerge(r, m), unmergeLabel: `Un-merge ${m.alias} from ${r.name}`,
@@ -790,7 +1013,7 @@ class Component extends DCLogic {
     }));
 
     // Values products use that aren't on this list.
-    const unl = (this.state.unlisted[activeType] || []);
+    const unl = groupReady ? (this.state.unlisted[activeType] || []) : [];
     const unlistedRows = unl.map((u) => ({
       name: u.name,
       countLabel: u.partialMerge ? `${u.productCount} not merged · ${u.partialMerge.merged} in ${u.partialMerge.into}` : `${u.productCount} product${u.productCount === 1 ? '' : 's'}`,
@@ -880,13 +1103,29 @@ class Component extends DCLogic {
       hasNewInquiry: this.state.newInquiryCount > 0,
       errorMessage: this.state.errorMessage,
 
-      isShapeTab: activeType === 'shape', isColorTab: activeType === 'color', isCertTab: activeType === 'certification',
-      selectShapeTab: () => this.setState({ activeType: 'shape', search: '' }),
-      selectColorTab: () => this.setState({ activeType: 'color', search: '' }),
-      selectCertTab: () => this.setState({ activeType: 'certification', search: '' }),
-      shapeCount: this.state.attributes.filter((a) => a.attributeType === 'shape').length,
-      colorCount: this.state.attributes.filter((a) => a.attributeType === 'color').length,
-      certCount: this.state.attributes.filter((a) => a.attributeType === 'certification').length,
+      scopeTabs, groupTabs, groupReady,
+      unitMany, unitManyCap: unitMany.charAt(0).toUpperCase() + unitMany.slice(1),
+      suTitle: !group ? '' : hasFallback
+        ? `${scope.label} · using the Diamonds ${group.label.toLowerCase()} for now`
+        : `Set up a ${group.label.toLowerCase()} list for ${scope.label}`,
+      suText: !group ? '' : hasFallback
+        ? `Right now the product form, the ${scope.label} filters${activeType === 'gemstone:shape' ? ' and the homepage gemstone row (when it shows shapes)' : ''} use your ${copy.length} Diamond ${suNoun}.${activeType === 'gemstone:color' ? ' The homepage gemstone row can only show colours once this list exists.' : ''} Give ${scope.many} their own list — then editing it never affects diamonds, and diamonds' list never affects ${scope.many}.`
+        : `There's no ${group.one.toLowerCase()} list for ${scope.label} yet — it's typed freely in the product form. A list gives you counts, spotting misspellings (“missing” values), merging, one-click renames and suggestions in the product form.`,
+      suNeedsSql: scopeSql, suSql: this.state.scopeSchema.sql,
+      copySuLabel: this.state.suCopied ? 'Copied ✓' : 'Copy SQL',
+      copySuSql: async () => { try { await navigator.clipboard.writeText(this.state.scopeSchema.sql); this.setState({ suCopied: true }); setTimeout(() => this.setState({ suCopied: false }), 2500); } catch {} },
+      recheckScopes: () => this.recheckScopes(),
+      suHasOptions: suOptions.length > 1, suOptions,
+      suChipsTitle: `The list will start with ${finalValues.length} value${finalValues.length === 1 ? '' : 's'}`,
+      suChipsHint: pool.length ? 'Click a value to leave it out.' : '',
+      suChips, suNoChips: suChips.length === 0, suNoChipsText: `No ${scope ? scope.many : ''} have a ${typeLabel.toLowerCase()} yet — type the first values below.`,
+      suExtra: su.extra, suSetExtra: (e) => setSuState({ extra: e.target.value }),
+      suExtraPh: `Add more, separated by commas${activeType === 'jewelry:metal' ? ' — e.g. 14K Gold, Platinum' : activeType === 'gemstone:color' ? ' — e.g. Purple, Yellow' : ''}`,
+      suError: su.error,
+      suNote: hasFallback ? `Until you create it, ${scope ? scope.many : ''} keep using the Diamonds list — nothing changes on the site.` : 'You can add, rename, merge and reorder values afterwards.',
+      suCta: su.busy ? 'Creating…' : `Create the list (${finalValues.length})`,
+      suDisabled: su.busy || scopeSql || finalValues.length === 0,
+      suCreate: () => this.createList(activeType, finalValues, su),
 
       search: this.state.search,
       handleSearch: (e) => this.handleSearch(e),
@@ -899,11 +1138,11 @@ class Component extends DCLogic {
       typeWord: typeLabel.toLowerCase(),
       mergeOpen: !!mg, closeMerge: () => this.setState({ merge: null }),
       mergeTitle: mg ? (mg.editId ? `Merged: “${mg.name}”` : `Merge “${mg.name}”`) : '',
-      mergeExplain: mg ? `The stones you choose are shown under the ${typeLabel.toLowerCase()} you pick — in the storefront filters${activeType === 'shape' ? ', the homepage shape tile and its count' : ''} — while each one keeps “${mg.name}” on its own page and in your data. You can change or un-merge it at any time.` : '',
+      mergeExplain: mg ? `The ${unitMany} you choose are shown under the ${typeLabel.toLowerCase()} you pick — in the storefront filters${activeType === 'shape' ? ', the homepage shape tile and its count' : ''} — while each one keeps “${mg.name}” on its own page and in your data. You can change or un-merge it at any time.` : '',
       mgIsEdit: !!(mg && mg.editId),
       mgUnmerge: () => { const row = rows.find((r) => r.id === this.state.mergeTarget); const mm = row && (row.merged || []).find((x) => x.alias === mg.name); if (row && mm) { this.setState({ merge: null }); this.unmerge(row, mm); } },
       mgIsAll: !!mg && mg.mode === 'all', mgIsPick: !!mg && mg.mode === 'pick',
-      mgAllLabel: `All ${mgProducts.length} stone${mgProducts.length === 1 ? '' : 's'} with “${mg ? mg.name : ''}”`,
+      mgAllLabel: `All ${mgProducts.length} ${mgProducts.length === 1 ? unitOne : unitMany} with “${mg ? mg.name : ''}”`,
       mgSetAll: () => this.setMerge({ mode: 'all' }),
       mgSetPick: () => this.setMerge({ mode: 'pick', ticked: mg.mode === 'all' ? new Set(mgProducts.map((p) => p.id)) : mg.ticked }),
       mgNeedsIdsSetup: !!mg && mgReady && !idsReady && mg.mode === 'pick',
@@ -912,7 +1151,7 @@ class Component extends DCLogic {
       copyIdsSql: async () => { try { await navigator.clipboard.writeText(this.state.merges.productIdsSql); this.setState({ idsCopied: true }); setTimeout(() => this.setState({ idsCopied: false }), 2500); } catch {} },
       mgSearch: mg ? mg.search : '', mgSetSearch: (e) => this.setMerge({ search: e.target.value }),
       mgFilters: mgFilterDefs.map(([k, label]) => ({ label, activeClass: mg && mg.filter === k ? 'active' : '', select: () => this.setMerge({ filter: k }) })),
-      mgTickedCount: mgCount, mgTotal: mgProducts.length, mgTickedWord: mg && mg.mode === 'all' ? 'stones will be merged' : 'stones ticked',
+      mgTickedCount: mgCount, mgTotal: mgProducts.length, mgTickedWord: mg && mg.mode === 'all' ? `${unitMany} will be merged` : `${unitMany} ticked`,
       mgTickShown: () => { const t = new Set(mg.ticked); mgShown.forEach((p) => t.add(p.id)); this.setMerge({ ticked: t }); },
       mgUntickShown: () => { const t = new Set(mg.ticked); mgShown.forEach((p) => t.delete(p.id)); this.setMerge({ ticked: t }); },
       mgLoading: !!mg && mg.loading, mgLoadError: mg ? mg.loadError : '',
@@ -929,7 +1168,7 @@ class Component extends DCLogic {
         };
       }),
       mgNoStones: !!mg && !mg.loading && mgShown.length === 0,
-      mgNoStonesText: mgProducts.length ? 'No stones match.' : 'No products carry this value any more.',
+      mgNoStonesText: mgProducts.length ? `No ${unitMany} match.` : 'No products carry this value any more.',
       mergeNeedsSetup: !!mg && !mgReady, mergeSql: this.state.merges.migrationSql,
       copyMergeLabel: this.state.mergeCopied ? 'Copied ✓' : 'Copy SQL',
       copyMergeSql: async () => { try { await navigator.clipboard.writeText(this.state.merges.migrationSql); this.setState({ mergeCopied: true }); setTimeout(() => this.setState({ mergeCopied: false }), 2500); } catch {} },
@@ -940,13 +1179,14 @@ class Component extends DCLogic {
       })),
       mergeResult: mg && mgTarget && !mg.loading ? `${mgTarget.name} will then show ${mgTargetNow + mgCount} products (${mgTargetNow} + ${mgCount} “${mg.name}”).` : '',
       mergeError: this.state.mergeError,
+      stoneWord: unitOne,
       mergeDisabled: !mg || mg.loading || !mgTarget || !mgReady || (mg.mode === 'pick' && (!idsReady || !mgTicked.size)) || this.state.mergeBusy,
       mergeCta: this.state.mergeBusy ? 'Saving…' : !mgTarget ? 'Choose where to show it'
         : mg && mg.editId ? 'Save changes' : `Merge ${mgCount} into ${mgTarget.name}`,
       saveMerge: () => this.saveMerge(),
       hasUnlisted: unlistedRows.length > 0, unlistedRows,
       unlistedTitle: `${unlistedRows.length} ${typeLabel.toLowerCase()} value${unlistedRows.length === 1 ? '' : 's'} used by products but missing from this list`,
-      unlistedText: `${unlistedTotal} product${unlistedTotal === 1 ? '' : 's'} carry these values, but because they aren't on the list they can't be picked in the storefront filters${activeType === 'shape' ? ' or the homepage shape slider' : ''}. Add the ones you want customers to browse by (spelling variations are best fixed on the products instead).`,
+      unlistedText: `${unlistedTotal} ${scope ? (unlistedTotal === 1 ? scope.one : scope.many) : 'products'} carry these values, but because they aren't on the list they can't be picked in the storefront filters${activeType === 'shape' ? ' or the homepage shape slider' : ''}. Add the ones you want customers to browse by (spelling variations are best fixed on the products instead).`,
 
       dialogClass: isShapeEdit ? 'wide' : '',
       showRename: renamed && er.productCount > 0,
