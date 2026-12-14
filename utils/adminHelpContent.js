@@ -222,7 +222,8 @@ export const HELP = {
       ] },
       { h: 'Where lists show up', icon: '⇄', items: [
         'Product form dropdowns (and Excel import checks) for that catalog.',
-        'Storefront filters — with counts; values with no products are hidden automatically.',
+        'Storefront filters — **only the Enabled values** of these lists (plus values merged into them), each with a count. A value with no products, a Disabled value, or one in the “missing from this list” box is never shown to shoppers.',
+        'To stop a value appearing in the filter: **Disable** it. To make a “missing” value filterable: **Merge** it into a list value (best for spelling variants) or **+ Add** it.',
         'Homepage rows: Shop Diamonds by Shape; Shop Gemstones by colour or shape.',
       ] },
     ],

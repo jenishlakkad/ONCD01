@@ -719,14 +719,16 @@ class Component extends DCLogic {
       select: () => this.setState({ activeCategory: name, currentPage: 1 }),
     }));
     const inCat = pre.filter((p) => st.activeCategory === 'All' || (p.category && p.category.name === st.activeCategory));
-    const clarityOptions = F ? F.distinctValues(st.products, 'clarity').sort((x, y) => F.clarityRank(x) - F.clarityRank(y) || String(x).localeCompare(String(y))) : [];
-    const loose = (g, get) => (F && F.withLooseValues ? F.withLooseValues(g, st.products, get) : g);
+    // Clarity: the standard grades only (FL → I3) — a typo'd value never
+    // becomes a filter option. "vs 1" still matches VS1.
+    const clarityOptions = F && F.CLARITY_GRADES ? F.CLARITY_GRADES : [];
+    const clarityOf = (p) => String(p.clarity || '').toUpperCase().replace(/\s+/g, '');
     const groups = [
-      loose({ key: 'shape', value: st.shape, all: 'All Shapes', options: st.shapeAttrs.map((a) => a.name), match: (p, o) => attrIs(st.shapeAttrs, o, p.shape, p.id) }, (p) => p.shape),
+      { key: 'shape', value: st.shape, all: 'All Shapes', options: st.shapeAttrs.map((a) => a.name), match: (p, o) => attrIs(st.shapeAttrs, o, p.shape, p.id) },
       { key: 'caratRange', value: st.caratRange, all: 'Any', options: Object.keys(CARAT_RANGES), match: (p, o) => { const t = CARAT_RANGES[o]; return !!t && t(Number(p.weightCarat) || 0); } },
-      loose({ key: 'color', value: st.color, all: 'Any', options: st.colorAttrs.map((a) => a.name), match: (p, o) => attrIs(st.colorAttrs, o, p.color, p.id) }, (p) => p.color),
-      { key: 'clarity', value: st.clarity, all: 'Any', options: clarityOptions, match: (p, o) => p.clarity === o },
-      loose({ key: 'cert', value: st.cert, all: 'Any', options: st.certAttrs.map((a) => a.name), match: (p, o) => attrIs(st.certAttrs, o, p.certificateAuthority, p.id) }, (p) => p.certificateAuthority),
+      { key: 'color', value: st.color, all: 'Any', options: st.colorAttrs.map((a) => a.name), match: (p, o) => attrIs(st.colorAttrs, o, p.color, p.id) },
+      { key: 'clarity', value: st.clarity, all: 'Any', options: clarityOptions, match: (p, o) => clarityOf(p) === o },
+      { key: 'cert', value: st.cert, all: 'Any', options: st.certAttrs.map((a) => a.name), match: (p, o) => attrIs(st.certAttrs, o, p.certificateAuthority, p.id) },
     ];
     const fac = F && F.facetFilter ? F.facetFilter(inCat, groups)
       : { items: inCat.filter((p) => groups.every((g) => g.value === g.all || g.match(p, g.value))), counts: {} };

@@ -62,30 +62,9 @@ export function facetChips(group, counted, onSelect) {
 }
 
 // Diamond clarity grades, best first; anything unknown sorts after.
-const CLARITY_ORDER = ['FL', 'IF', 'VVS1', 'VVS2', 'VS1', 'VS2', 'SI1', 'SI2', 'SI3', 'I1', 'I2', 'I3'];
+export const CLARITY_GRADES = ['FL', 'IF', 'VVS1', 'VVS2', 'VS1', 'VS2', 'SI1', 'SI2', 'SI3', 'I1', 'I2', 'I3'];
+const CLARITY_ORDER = CLARITY_GRADES;
 export function clarityRank(v) {
   const i = CLARITY_ORDER.indexOf(String(v || '').toUpperCase().replace(/\s+/g, ''));
   return i < 0 ? 99 : i;
-}
-
-// An attribute-driven group (Admin › Attributes) plus any value products
-// actually carry that no attribute in the list covers — e.g. gemstone
-// colours before a Gemstone colour list exists, or a typo'd import value.
-// Nothing a product has can become unfilterable; extras sort A→Z after
-// the list's own order and match by trimmed, case-insensitive text.
-export function withLooseValues(group, items, get) {
-  const norm = (v) => String(v == null ? '' : v).trim().toLowerCase();
-  const known = new Set(group.options.map(norm));
-  const extra = new Map();
-  for (const p of items) {
-    const raw = String(get(p) == null ? '' : get(p)).trim();
-    const k = norm(raw);
-    if (!k || known.has(k) || extra.has(k)) continue;
-    if (group.options.some((o) => group.match(p, o))) continue;
-    extra.set(k, raw);
-  }
-  if (!extra.size) return group;
-  const names = [...extra.values()].sort((a, b) => a.localeCompare(b));
-  const isExtra = new Set(names);
-  return { ...group, options: [...group.options, ...names], match: (p, o) => (isExtra.has(o) ? norm(get(p)) === norm(o) : group.match(p, o)) };
 }

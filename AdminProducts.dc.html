@@ -432,9 +432,9 @@ a:hover{color:var(--color-accent-700)}
 
           <sc-if value="{{ isJewelryForm }}" hint-placeholder-val="{{ false }}">
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px;">
-              <div class="field"><label>Metal</label><input class="input" value="{{ form.metal }}" onChange="{{ fh.metal }}" list="dl-metal" autocomplete="off"/></div>
-              <div class="field"><label>Gold Purity</label><input class="input" value="{{ form.gold_purity }}" onChange="{{ fh.gold_purity }}" list="dl-purity" autocomplete="off"/></div>
-              <div class="field"><label>Gold Color</label><input class="input" value="{{ form.gold_color }}" onChange="{{ fh.gold_color }}" list="dl-metalcolor" autocomplete="off"/></div>
+              <div class="field"><label>Metal</label><input class="input" value="{{ form.metal }}" onChange="{{ fh.metal }}" list="dl-metal" autocomplete="off"/><sc-if value="{{ metalOffList }}" hint-placeholder-val="{{ false }}"><span style="font-size:11.5px;color:var(--color-accent-700);margin-top:4px;display:block;">Not on the Metals list — shoppers can't filter by it. Pick a suggestion, or add it in Attributes › Jewelry.</span></sc-if></div>
+              <div class="field"><label>Gold Purity</label><input class="input" value="{{ form.gold_purity }}" onChange="{{ fh.gold_purity }}" list="dl-purity" autocomplete="off"/><sc-if value="{{ purityOffList }}" hint-placeholder-val="{{ false }}"><span style="font-size:11.5px;color:var(--color-accent-700);margin-top:4px;display:block;">Not on the Purity list — shoppers can't filter by it. Pick a suggestion, or add it in Attributes › Jewelry.</span></sc-if></div>
+              <div class="field"><label>Gold Color</label><input class="input" value="{{ form.gold_color }}" onChange="{{ fh.gold_color }}" list="dl-metalcolor" autocomplete="off"/><sc-if value="{{ metalColorOffList }}" hint-placeholder-val="{{ false }}"><span style="font-size:11.5px;color:var(--color-accent-700);margin-top:4px;display:block;">Not on the Metal colour list — shoppers can't filter by it. Pick a suggestion, or add it in Attributes › Jewelry.</span></sc-if></div>
               <datalist id="dl-metal"><sc-for list="{{ metalSuggest }}" as="opt" hint-placeholder-count="2"><option value="{{ opt }}"></option></sc-for></datalist>
               <datalist id="dl-purity"><sc-for list="{{ puritySuggest }}" as="opt" hint-placeholder-count="2"><option value="{{ opt }}"></option></sc-for></datalist>
               <datalist id="dl-metalcolor"><sc-for list="{{ metalColorSuggest }}" as="opt" hint-placeholder-count="2"><option value="{{ opt }}"></option></sc-for></datalist>
@@ -923,17 +923,9 @@ class Component extends DCLogic {
     const names = (t) => rows.filter((a) => a.attributeType === t).map((a) => a.name);
     const mine = names(own);
     if (mine.length || productType === 'diamond') return mine;
-    // A gemstone's colour is not a diamond colour grade (D–Z), so until
-    // Gemstones has its own Colours list, offer the colours gemstones
-    // already carry plus the common ones. (Jewelry's "Stone Color" is
-    // usually a diamond grade, so it keeps the Diamonds list.)
-    if (kind === 'color' && productType === 'gemstone') {
-      const seen = new Map();
-      const add = (v) => { const t = String(v || '').trim(); if (t && !seen.has(t.toLowerCase())) seen.set(t.toLowerCase(), t); };
-      (this.state.products || []).filter((p) => p.type === productType).forEach((p) => add(p.color));
-      ['White', 'Colorless', 'Yellow', 'Orange', 'Pink', 'Red', 'Purple', 'Violet', 'Blue', 'Teal', 'Green', 'Brown', 'Black', 'Grey', 'Multi-color'].forEach(add);
-      return [...seen.values()].sort((a, b) => a.localeCompare(b));
-    }
+    // Only list values, so every product lands on a value the storefront
+    // filters offer (Admin › Attributes). Until a catalog has its own list
+    // it uses the Diamonds one.
     return ['shape', 'color', 'certification'].includes(kind) ? names(kind) : [];
   }
 
@@ -2012,6 +2004,12 @@ class Component extends DCLogic {
       certOptions: withCurrent(this.attrOptions(activeType, 'certification'), this.state.form.certificate_authority),
       // Suggestions only — these stay free text (Admin > Attributes > Jewelry).
       metalSuggest: this.attrOptions('jewelry', 'metal'), puritySuggest: this.attrOptions('jewelry', 'purity'), metalColorSuggest: this.attrOptions('jewelry', 'metalColor'),
+      // Typed value not on its (enabled) list → it won't be a shop filter.
+      ...(() => {
+        const off = (list, v) => { const t = String(v || '').trim().toLowerCase().replace(/\s+/g, ''); return !!t && list.length > 0 && !list.some((x) => String(x).toLowerCase().replace(/\s+/g, '') === t); };
+        const f = this.state.form || {};
+        return { metalOffList: off(this.attrOptions('jewelry', 'metal'), f.metal), purityOffList: off(this.attrOptions('jewelry', 'purity'), f.gold_purity), metalColorOffList: off(this.attrOptions('jewelry', 'metalColor'), f.gold_color) };
+      })(),
       globalPriceModeLabel: this.state.globalPriceModeLabel,
       isDiamondForm: activeType === 'diamond', isJewelryForm: activeType === 'jewelry', isGemstoneForm: activeType === 'gemstone',
       saveForm: () => this.saveForm(),

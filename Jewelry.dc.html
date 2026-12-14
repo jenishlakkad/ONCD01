@@ -583,7 +583,7 @@ class Component extends DCLogic {
     cardMetal: {}, hoverMetal: null,
     settings: (() => { try { return JSON.parse(localStorage.getItem('oncd_public_settings_v1') || 'null') || {}; } catch { return {}; } })(),
     inquiryOpen: false, inquiryProduct: null, inquiryNote: '',
-    sortBy: 'newest', currentPage: 1, metalAttrs: [],
+    sortBy: 'newest', currentPage: 1, metalAttrs: [], purityAttrs: [], metalColorAttrs: [],
   };
   pageSize = 24;
 
@@ -604,7 +604,12 @@ class Component extends DCLogic {
     fetchProductTypeVisibility().then((v) => this.setState({ showDiamonds: v.diamond, showJewelry: v.jewelry, showGemstones: v.gemstone }));
     fetch('/api/categories?type=jewelry', { credentials: 'same-origin' }).then((r) => r.json()).then((json) => this.setState({ categories: json.data || [] })).catch(() => {});
     fetch('/api/categories/subcategories', { credentials: 'same-origin' }).then((r) => r.json()).then((json) => this.setState({ subcategories: json.data || [] })).catch(() => {});
-    fetch('/api/attributes?type=jewelry:metal', { credentials: 'same-origin' }).then((r) => r.json()).then((json) => this.setState({ metalAttrs: json.data || [] })).catch(() => {});
+    // Metal / Purity / Metal colour filters = the Jewelry lists in Admin ›
+    // Attributes (enabled entries only, plus values merged into them).
+    const loadList = (type, key) => fetch('/api/attributes?type=' + type, { credentials: 'same-origin' }).then((r) => r.json()).then((json) => this.setState({ [key]: json.data || [] })).catch(() => {});
+    loadList('jewelry:metal', 'metalAttrs');
+    loadList('jewelry:purity', 'purityAttrs');
+    loadList('jewelry:metalColor', 'metalColorAttrs');
     import('./utils/seo.js').then((m) => m.applySeo('jewelry'));
     import('./utils/settings.js').then((m) => m.fetchPublicSettings()).then((s) => this.setState({ settings: s }));
     import('./utils/customerAuth.js').then((m) => {
@@ -727,17 +732,19 @@ class Component extends DCLogic {
     const inCat = pre.filter((p) => st.activeCategory === 'All' || (p.category && p.category.name === st.activeCategory));
     // Metals: the Jewelry › Metals list (Admin › Attributes) once it
     // exists, else the metals the pieces actually carry.
-    const metalOptions = st.metalAttrs.length ? st.metalAttrs.map((a) => a.name)
-      : [...new Set(st.products.map((p) => String(p.metal || '').trim()).filter(Boolean))].sort();
-    const metalMatch = (p, o) => (st.metalAttrs.length ? attrIs(st.metalAttrs, o, p.metal, p.id) : String(p.metal || '').trim().toLowerCase() === o.toLowerCase());
-    const purityOptions = [...new Set(st.products.map((p) => normPurity(p.goldPurity)).filter(Boolean))].sort();
-    const colorOptions = [...new Set(st.products.flatMap(productColors))].sort((a, b) => metalRank(a) - metalRank(b) || a.localeCompare(b));
-    const loose = (g, get) => (F && F.withLooseValues ? F.withLooseValues(g, st.products, get) : g);
+    const metalOptions = st.metalAttrs.map((a) => a.name);
+    const metalMatch = (p, o) => attrIs(st.metalAttrs, o, p.metal, p.id);
+    // Purity "18 k" = "18K"; colour "White" is shown as "White Gold".
+    const purityOptions = [...new Set(st.purityAttrs.map((a) => normPurity(a.name)).filter(Boolean))];
+    const purityAttrOf = (o) => st.purityAttrs.find((a) => normPurity(a.name) === o);
+    const colorOptions = [...new Set(st.metalColorAttrs.map((a) => colorFromText(a.name, '')).filter(Boolean))]
+      .sort((a, b) => metalRank(a) - metalRank(b));
+    const colorAttrOf = (o) => st.metalColorAttrs.find((a) => colorFromText(a.name, '') === o);
     const groups = [
       { key: 'subcat', value: st.subcat, all: 'All Pieces', options: st.subcategories.map((x) => x.name), match: (p, o) => !!p.subcategory && p.subcategory.name === o },
-      loose({ key: 'metal', value: st.metal, all: 'Any', options: metalOptions, match: metalMatch }, (p) => p.metal),
-      { key: 'goldPurity', value: st.goldPurity, all: 'Any', options: purityOptions, match: (p, o) => normPurity(p.goldPurity) === o },
-      { key: 'goldColor', value: st.goldColor, all: 'Any', options: colorOptions, match: (p, o) => productColors(p).includes(o) },
+      { key: 'metal', value: st.metal, all: 'Any', options: metalOptions, match: metalMatch },
+      { key: 'goldPurity', value: st.goldPurity, all: 'Any', options: purityOptions, match: (p, o) => normPurity(p.goldPurity) === o || (!!purityAttrOf(o) && attrIs(st.purityAttrs, purityAttrOf(o).name, p.goldPurity, p.id)) },
+      { key: 'goldColor', value: st.goldColor, all: 'Any', options: colorOptions, match: (p, o) => productColors(p).includes(o) || (!!colorAttrOf(o) && attrIs(st.metalColorAttrs, colorAttrOf(o).name, p.goldColor, p.id)) },
     ];
     const fac = F && F.facetFilter ? F.facetFilter(inCat, groups)
       : { items: inCat.filter((p) => groups.every((g) => g.value === g.all || g.match(p, g.value))), counts: {} };
