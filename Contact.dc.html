@@ -108,7 +108,7 @@ a:hover{color:var(--color-accent-700)}
 
     <div>
       <sc-if value="{{ submitted }}" hint-placeholder-val="{{ false }}">
-        <div style="border:1px solid var(--color-divider);border-radius:var(--radius-lg);padding:40px;text-align:center;">
+        <div class="form-card" style="border:1px solid var(--color-divider);border-radius:var(--radius-lg);padding:40px;text-align:center;">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent-700)" stroke-width="2" style="margin:0 auto 16px;"><path d="M5 13l4 4L19 7"/></svg>
           <h3>Message Sent</h3>
           <p style="opacity:.75;font-size:14px;">{{ sentLine }}</p>
@@ -121,7 +121,7 @@ a:hover{color:var(--color-accent-700)}
         </div>
       </sc-if>
       <sc-if value="{{ !submitted }}" hint-placeholder-val="{{ true }}">
-      <form onSubmit="{{ handleSubmit }}" style="border:1px solid var(--color-divider);border-radius:var(--radius-lg);padding:32px;display:flex;flex-direction:column;gap:16px;">
+      <form class="form-card" onSubmit="{{ handleSubmit }}" style="border:1px solid var(--color-divider);border-radius:var(--radius-lg);padding:32px;display:flex;flex-direction:column;gap:16px;">
         <p style="font-size:12px;opacity:.6;margin:-6px 0 4px;">All fields are required — this helps us respond only to genuine inquiries.</p>
         <div class="field"><label>Full Name</label><input class="input" value="{{ form.fullName }}" onChange="{{ fh.fullName }}" required=""/></div>
         <div class="field"><label>Email</label><input class="input" type="email" value="{{ form.email }}" onChange="{{ fh.email }}" required=""/></div>
@@ -183,7 +183,7 @@ a:hover{color:var(--color-accent-700)}
         <h6 style="color:#f8f4f4;opacity:.6;">Reach the Desk</h6>
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px;font-size:13px;">
           <sc-if value="{{ footerEmail }}" hint-placeholder-val="{{ true }}"><a href="mailto:{{ footerEmail }}" style="color:var(--color-neutral-300);">{{ footerEmailUser }}<wbr>{{ footerEmailAt }}</a></sc-if>
-          <sc-if value="{{ footerPhone }}" hint-placeholder-val="{{ true }}"><span>{{ footerPhone }}</span></sc-if>
+          <sc-if value="{{ footerPhone }}" hint-placeholder-val="{{ true }}"><a href="{{ footerPhoneHref }}" style="color:var(--color-neutral-300);">{{ footerPhone }}</a></sc-if>
           <a href="Contact.dc.html" style="color:var(--color-neutral-300);">Send us a message &rarr;</a>
         </div>
       </div>
@@ -304,6 +304,7 @@ class Component extends DCLogic {
       footerEmail: s.supportEmail || s.inquiryEmail || '',
       ...splitEmail(s.supportEmail || s.inquiryEmail || ''),
       footerPhone: s.whatsapp || '',
+      footerPhoneHref: 'tel:' + String(s.whatsapp || '').replace(/[^\d+]/g, ''),
       // Only channels actually set up in Admin > Settings get a button.
       waHref: s.whatsapp ? 'https://wa.me/' + String(s.whatsapp).replace(/[^\d]/g, '') : '',
       telHref: s.whatsapp ? 'tel:' + String(s.whatsapp).replace(/[^\d+]/g, '') : '',

@@ -225,7 +225,7 @@ a:hover{color:var(--color-accent-700)}
         <h6 style="color:#f8f4f4;opacity:.6;">Reach the Desk</h6>
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px;font-size:13px;">
           <sc-if value="{{ footerEmail }}" hint-placeholder-val="{{ true }}"><a href="mailto:{{ footerEmail }}" style="color:var(--color-neutral-300);">{{ footerEmailUser }}<wbr>{{ footerEmailAt }}</a></sc-if>
-          <sc-if value="{{ footerPhone }}" hint-placeholder-val="{{ true }}"><span>{{ footerPhone }}</span></sc-if>
+          <sc-if value="{{ footerPhone }}" hint-placeholder-val="{{ true }}"><a href="{{ footerPhoneHref }}" style="color:var(--color-neutral-300);">{{ footerPhone }}</a></sc-if>
           <a href="Contact.dc.html" style="color:var(--color-neutral-300);">Send us a message &rarr;</a>
         </div>
       </div>
@@ -314,6 +314,7 @@ class Component extends DCLogic {
       footerEmail: this.state.settings.supportEmail || this.state.settings.inquiryEmail || '',
       ...splitEmail(this.state.settings.supportEmail || this.state.settings.inquiryEmail || ''),
       footerPhone: this.state.settings.whatsapp || '',
+      footerPhoneHref: 'tel:' + String(this.state.settings.whatsapp || '').replace(/[^\d+]/g, ''),
       isLoggedIn: !!this.state.customer,
       ...memberNavVals(this.state.customer),
       handleLogout: (e) => { e.preventDefault(); this.logoutCustomer && this.logoutCustomer(); },

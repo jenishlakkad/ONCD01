@@ -111,6 +111,7 @@ a.icd-name:hover{color:var(--color-accent-800);}
 .icd-channels.n-2{grid-template-columns:repeat(2,minmax(0,1fr));}
 .icd-channels.n-1{grid-template-columns:1fr;}
 @media (max-width:380px){.icd-channels.n-4{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media (pointer:coarse){.icd-qty button{width:38px;height:38px;}.icd-rm{width:40px;height:40px;}.icd-x{width:44px;height:44px;}}
 .icd-ch{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:58px;padding:8px 4px;border:1px solid var(--color-divider);border-radius:var(--radius-md);background:#fff;color:var(--color-text);font:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s;}
 .icd-ch:hover{border-color:var(--color-accent);}
 .icd-ch[aria-checked="true"]{border-color:var(--color-accent);background:var(--color-accent-100);color:var(--color-accent-900);box-shadow:inset 0 0 0 1px var(--color-accent);}

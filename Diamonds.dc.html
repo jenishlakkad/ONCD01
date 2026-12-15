@@ -195,7 +195,7 @@ a:hover{color:var(--color-accent-700)}
     <a href="Home.dc.html" style="color:inherit;">Home</a> / Diamonds
   </div>
 
-  <section style="padding:24px clamp(20px,6vw,56px) 12px;">
+  <section class="cat-head" style="padding:24px clamp(20px,6vw,56px) 12px;">
     <h1 style="font-size:38px;">Diamonds</h1>
     <p style="max-width:640px;opacity:.75;">Certified loose diamonds — natural and lab-grown — for trade buyers and private collectors.</p>
     <div style="position:relative;max-width:420px;margin-top:24px;">
@@ -209,7 +209,7 @@ a:hover{color:var(--color-accent-700)}
     </div>
   </section>
 
-  <section class="filter-shell" style="gap:40px;padding:32px clamp(20px,6vw,56px) 96px;align-items:start;">
+  <section class="filter-shell cat-body" style="gap:40px;padding:32px clamp(20px,6vw,56px) 96px;align-items:start;">
     <aside class="filters-aside {{ filtersOpenClass }}">
       <div class="filters-aside-header">
         <h3 style="margin:0;">Filters</h3>
@@ -315,9 +315,9 @@ a:hover{color:var(--color-accent-700)}
           <button class="clear-all-link" onClick="{{ resetFilters }}">Clear all</button>
         </div>
       </sc-if>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;font-size:13px;opacity:.7;flex-wrap:wrap;gap:12px;">
+      <div class="cat-toolbar" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;font-size:13px;opacity:.7;flex-wrap:wrap;gap:12px;">
         <span><strong style="color:var(--color-text);">{{ resultCount }}</strong> results</span>
-        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div class="cat-tools" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
           <div class="sort-select-wrap">
             <span>Sort by</span>
             <select class="input sort-select" value="{{ sortBy }}" onChange="{{ handleSort }}">
@@ -436,7 +436,7 @@ a:hover{color:var(--color-accent-700)}
         <h6 style="color:#f8f4f4;opacity:.6;">Reach the Desk</h6>
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px;font-size:13px;">
           <sc-if value="{{ footerEmail }}" hint-placeholder-val="{{ true }}"><a href="mailto:{{ footerEmail }}" style="color:var(--color-neutral-300);">{{ footerEmailUser }}<wbr>{{ footerEmailAt }}</a></sc-if>
-          <sc-if value="{{ footerPhone }}" hint-placeholder-val="{{ true }}"><span>{{ footerPhone }}</span></sc-if>
+          <sc-if value="{{ footerPhone }}" hint-placeholder-val="{{ true }}"><a href="{{ footerPhoneHref }}" style="color:var(--color-neutral-300);">{{ footerPhone }}</a></sc-if>
           <a href="Contact.dc.html" style="color:var(--color-neutral-300);">Send us a message &rarr;</a>
         </div>
       </div>
@@ -845,6 +845,7 @@ class Component extends DCLogic {
       footerEmail: this.state.settings.supportEmail || this.state.settings.inquiryEmail || '',
       ...splitEmail(this.state.settings.supportEmail || this.state.settings.inquiryEmail || ''),
       footerPhone: this.state.settings.whatsapp || '',
+      footerPhoneHref: 'tel:' + String(this.state.settings.whatsapp || '').replace(/[^\d+]/g, ''),
       resetFilters: () => this.setState({ onSaleOnly: false, activeCategory: 'All', shape: 'All Shapes', color: 'Any', cert: 'Any', clarity: 'Any', caratRange: 'Any', search: '', currentPage: 1 }),
       openFilters: () => this.setState({ filtersOpen: true }),
       closeFilters: () => this.setState({ filtersOpen: false }),

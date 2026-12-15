@@ -398,23 +398,8 @@ img,svg,video,canvas{max-width:100%;height:auto;}
   .adm-shell > aside{position:sticky;top:0;height:100vh;overflow-y:auto;}
 }
 
-/* Home hero: 88vh (its desktop height, meant for a dramatic full-bleed
-   banner) has no ceiling, so on a phone or narrow/tall tablet window it
-   renders 700–900px+ tall before any real page content appears. Clamped
-   to a fixed, much more modest range below desktop widths regardless of
-   device height. */
-@media (max-width:1023px){
-  .hero-section{height:clamp(440px,62vh,600px) !important;min-height:0 !important;}
-  /* The prev/next circular buttons sit vertically centered across the
-     whole hero, same as the text block — desktop's extra width keeps
-     them clear of the (up to 640px wide) text, but as the viewport
-     narrows towards that same 640px the text runs edge to edge and the
-     buttons land right on top of it. The slides auto-rotate every 6s and
-     every dot below is independently tappable, so the arrows are a
-     desktop-only convenience, not the only way to navigate — simplest
-     correct fix is to not render them here at all. */
-  .hero-nav-btn{display:none !important;}
-}
+/* (The Home hero sizes itself from its banner picture's proportions —
+   see .hero-section in Home.dc.html — so it has no rules here.) */
 @media (max-width:1023px){
   .adm-shell{grid-template-columns:1fr;}
   .adm-shell > aside{
@@ -741,8 +726,13 @@ img,svg,video,canvas{max-width:100%;height:auto;}
      inline style attributes with " : " spacing normalized in, so a
      substring match against hand-authored no-space CSS text silently
      never matches; a real class is the only reliable hook here.) */
-  .factory-grid{grid-template-columns:1fr !important;}
-  .factory-grid-hero{grid-row:auto !important;}
+  /* Phones: the lead photo full width, the rest two per row (one per
+     row made a 6-photo gallery ~1,500px of scrolling); an odd one out at
+     the end spans the row instead of leaving a hole. */
+  .factory-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:10px !important;}
+  .factory-grid-hero{grid-row:auto !important;grid-column:1 / -1;}
+  .factory-grid > .plate{margin:0;}
+  .factory-grid > .plate:last-child:nth-child(even){grid-column:1 / -1;}
 
   /* Promo banner: an aspect-ratio:4/3 image stacks under its own text
      block once the two-column grid collapses below 640px, adding a very
@@ -757,13 +747,6 @@ img,svg,video,canvas{max-width:100%;height:auto;}
      own padding — this used to inset every product photo by 14px on
      phones and squeeze the title/spec/buttons into what was left. */
   .card:not(.product-card){padding:14px;}
-}
-
-/* Landscape phones: a tall 88vh hero eats the whole screen when height is
-   the constrained axis, so cap it to something that still shows content
-   below the fold. */
-@media (max-height:480px) and (orientation:landscape){
-  .hero-section{height:auto !important;min-height:420px !important;padding-top:90px;padding-bottom:40px;}
 }
 
 /* ── Site footer (same markup on every storefront page) ─────────────────
@@ -826,3 +809,91 @@ oncd-loader[layout="inline"]{display:inline-flex;}
 .load-state p{margin:0;max-width:440px;opacity:.7;line-height:1.6;}
 .load-state-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px;}
 .load-state-actions .btn{min-width:150px;}
+
+/* ── Phones & tablets: touch and reading comfort ─────────────────────────
+   Sizes follow the platform guidance: tap targets 44px or more (Apple HIG
+   44pt, WCAG 2.5.5), form fields at 16px (iOS Safari zooms the whole page
+   into any field smaller than that and leaves it zoomed), body copy
+   15–16px and nothing a shopper must read below ~11px. */
+@media (max-width:1023px){
+  /* Header: 44px cart / menu buttons sitting together as one pair. */
+  .nav{column-gap:4px;}
+  .nav-burger,.nav-cart-mobile{width:44px;height:44px;}
+  .nav-cart-mobile{margin-left:8px;}
+}
+@media (max-width:767px){
+  /* A 64px phone header (was ~75px) — more room for the page itself. */
+  nav.nav{padding-top:10px !important;padding-bottom:10px !important;}
+  .input,select,textarea,
+  input[type="text"],input[type="email"],input[type="tel"],input[type="password"],
+  input[type="search"],input[type="number"],input[type="url"],input[type="date"]{font-size:16px !important;}
+  .pager .pager-num{min-width:40px;height:40px;}
+  .pager .pager-btn{min-height:40px;}
+}
+/* Phones held sideways are wider than 767px but zoom into small fields
+   just the same. */
+@media (max-height:500px) and (pointer:coarse){
+  .input,select,textarea,
+  input[type="text"],input[type="email"],input[type="tel"],input[type="password"],
+  input[type="search"],input[type="number"],input[type="url"],input[type="date"]{font-size:16px !important;}
+}
+
+/* Product cards on phones (two per row): one step larger type, so SKU,
+   specs and buttons are readable without zooming. */
+@media (max-width:479px){
+  .product-card-kicker{font-size:10.5px;}
+  .product-card-title{font-size:13.5px;line-height:1.3;}
+  .product-card-spec{font-size:11.5px;line-height:1.4;}
+  .product-card-price{font-size:14px;}
+  .price-was{font-size:11.5px;}
+  .offer-note{font-size:11px;}
+  .product-card-actions > span{font-size:12px;}
+  .product-card-actions .btn{font-size:11.5px;}
+  .product-card-btns .btn{font-size:11.5px;padding:8px 4px;}
+  .product-card-save{width:34px;height:34px;}
+}
+
+/* ── Shop pages (Diamonds / Jewelry / Gemstones) ────────────────────────
+   The results count sits at full strength (the whole toolbar used to be
+   faded, Sort and Filters included). On phones: the header and the grid
+   are two <section>s, so the forced section padding above stacked into a
+   ~70px blank band between the category pills and the results — trimmed
+   here; and Filters + Sort become one row of two equal 44px controls
+   (Filters first — it's the one shoppers reach for). */
+.cat-toolbar{opacity:1 !important;}
+.cat-toolbar > span{opacity:.7;}
+@media (max-width:767px){
+  section.cat-head{padding-top:14px !important;padding-bottom:0 !important;}
+  section.cat-body{padding-top:20px !important;}
+  .cat-toolbar{gap:10px !important;margin-bottom:16px !important;}
+  .cat-toolbar > span{width:100%;}
+  .cat-tools{width:100%;display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px !important;}
+  .cat-tools .filters-toggle-btn{order:-1;min-height:44px;font-size:14px !important;padding:10px 14px !important;}
+  .cat-tools .sort-select-wrap{opacity:1;min-width:0;}
+  .cat-tools .sort-select-wrap > span{display:none;}
+  .cat-tools .sort-select{width:100%;min-height:44px;padding-left:12px;}
+}
+@media (max-width:359px){.cat-tools .sort-select{padding-left:10px;padding-right:24px;}}
+
+/* The save (heart) button stays a small circle over the photo, but its
+   tap area reaches 44px, so a thumb doesn't open the product instead. */
+.product-card-save::after{content:"";position:absolute;inset:-6px;border-radius:50%;}
+
+@media (max-width:767px){
+  /* Footer and policy "On this page" links: ~20px-tall text links sat 10px
+     apart — easy to hit the wrong one. Now ~36px rows, same look. */
+  .site-footer-grid > div:not(:first-child) > div{gap:2px !important;}
+  .site-footer-grid > div:not(:first-child) > div > a{display:block;padding:8px 0;}
+  .legal-toc > div:last-child{gap:0 24px !important;}
+  .legal-toc a{display:block;padding:8px 0;}
+}
+
+@media (max-width:767px){
+  /* Product page actions: Add to Cart + Inquire Now + save on ONE row
+     (the 140px button minimum pushed the heart onto a row of its own). */
+  .pdp-actions{flex-wrap:nowrap !important;gap:10px !important;}
+  .pdp-actions > .btn{min-width:0 !important;padding:14px 12px !important;font-size:14px;}
+  /* Login / Register / Contact form cards: 40px inner padding inside the
+     page gutter left ~270px for the fields on a 390px phone. */
+  .form-card{padding:24px 18px !important;}
+}

@@ -223,7 +223,7 @@ a:hover{color:var(--color-accent-700)}
         </sc-if>
       </div>
 
-      <div style="display:flex;align-items:center;gap:12px;margin-top:20px;flex-wrap:wrap;">
+      <div class="pdp-actions" style="display:flex;align-items:center;gap:12px;margin-top:20px;flex-wrap:wrap;">
         <button onClick="{{ addToCartFn }}" class="btn {{ cartBtnClass }}" style="padding:14px 24px;flex:1;min-width:140px;">{{ cartBtnLabel }}</button>
         <button onClick="{{ openInquireNowFn }}" class="btn btn-primary" style="padding:14px 24px;flex:1;min-width:140px;">Inquire Now</button>
         <button onClick="{{ toggleSaveFn }}" class="pdp-save-btn {{ savedClass }}" aria-label="Save item" title="Save for later">{{ heartGlyph }}</button>
@@ -326,7 +326,7 @@ a:hover{color:var(--color-accent-700)}
         <h6 style="color:#f8f4f4;opacity:.6;">Reach the Desk</h6>
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px;font-size:13px;">
           <sc-if value="{{ footerEmail }}" hint-placeholder-val="{{ true }}"><a href="mailto:{{ footerEmail }}" style="color:var(--color-neutral-300);">{{ footerEmailUser }}<wbr>{{ footerEmailAt }}</a></sc-if>
-          <sc-if value="{{ footerPhone }}" hint-placeholder-val="{{ true }}"><span>{{ footerPhone }}</span></sc-if>
+          <sc-if value="{{ footerPhone }}" hint-placeholder-val="{{ true }}"><a href="{{ footerPhoneHref }}" style="color:var(--color-neutral-300);">{{ footerPhone }}</a></sc-if>
           <a href="Contact.dc.html" style="color:var(--color-neutral-300);">Send us a message &rarr;</a>
         </div>
       </div>
@@ -565,6 +565,7 @@ class Component extends DCLogic {
       footerEmail: this.state.settings.supportEmail || this.state.settings.inquiryEmail || '',
       ...splitEmail(this.state.settings.supportEmail || this.state.settings.inquiryEmail || ''),
       footerPhone: this.state.settings.whatsapp || '',
+      footerPhoneHref: 'tel:' + String(this.state.settings.whatsapp || '').replace(/[^\d+]/g, ''),
       cartItems: items,
       hasCartItems: items.length > 0,
       cartCount: items.reduce((n, i) => n + i.qty, 0),

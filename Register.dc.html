@@ -90,7 +90,7 @@
     </sc-if>
 
     <sc-if value="{{ isForm }}" hint-placeholder-val="{{ true }}">
-      <form onSubmit="{{ handleSubmit }}" style="width:100%;max-width:620px;border:1px solid var(--color-divider);border-radius:var(--radius-lg);padding:40px;">
+      <form class="form-card" onSubmit="{{ handleSubmit }}" style="width:100%;max-width:620px;border:1px solid var(--color-divider);border-radius:var(--radius-lg);padding:40px;">
         <h6 style="color:var(--color-accent-700);">Trade &amp; Retail Account</h6>
         <h2 style="margin-top:8px;">Create Your Account</h2>
         <p style="opacity:.7;font-size:13px;margin-bottom:28px;">We'll email a verification code before your application is submitted for admin review.</p>
@@ -161,7 +161,7 @@
         <h6 style="color:#f8f4f4;opacity:.6;">Reach the Desk</h6>
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px;font-size:13px;">
           <sc-if value="{{ footerEmail }}" hint-placeholder-val="{{ true }}"><a href="mailto:{{ footerEmail }}" style="color:var(--color-neutral-300);">{{ footerEmailUser }}<wbr>{{ footerEmailAt }}</a></sc-if>
-          <sc-if value="{{ footerPhone }}" hint-placeholder-val="{{ true }}"><span>{{ footerPhone }}</span></sc-if>
+          <sc-if value="{{ footerPhone }}" hint-placeholder-val="{{ true }}"><a href="{{ footerPhoneHref }}" style="color:var(--color-neutral-300);">{{ footerPhone }}</a></sc-if>
           <a href="Contact.dc.html" style="color:var(--color-neutral-300);">Send us a message &rarr;</a>
         </div>
       </div>
@@ -353,6 +353,7 @@ class Component extends DCLogic {
       footerEmail: this.state.settings.supportEmail || this.state.settings.inquiryEmail || '',
       ...splitEmail(this.state.settings.supportEmail || this.state.settings.inquiryEmail || ''),
       footerPhone: this.state.settings.whatsapp || '',
+      footerPhoneHref: 'tel:' + String(this.state.settings.whatsapp || '').replace(/[^\d+]/g, ''),
       pendingEmail: this.state.pendingEmail || 'your email',
       maskedEmail: this.otpHelpers ? this.otpHelpers.maskEmail(this.state.pendingEmail) : this.state.pendingEmail,
       notice: this.state.notice,

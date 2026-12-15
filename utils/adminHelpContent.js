@@ -289,7 +289,7 @@ export const HELP = {
         'Tiles with nothing in stock can be hidden or shown as “On request”.',
       ] },
       { h: 'The other tabs', icon: '▤', items: [
-        '**Hero Carousel Slides** — the big slides at the top: photo, text and buttons.',
+        '**Hero Carousel Slides** — the big slides at the top: photo, text and buttons. Use landscape photos of one size for every slide (1920×1080, 16:9, is ideal): the banner takes its shape from the first slide’s photo and shows the whole picture — on phones the text sits on a dark panel below the photo instead of over it.',
         '**Content Blocks** — the promo banner, editor’s-pick spotlight and “Our Story” teaser.',
         '**Collections** — the Diamonds / Jewelry / Gemstones cards; a card hides itself while its catalog is switched off.',
         '**Why Choose Us** — the homepage selling points (the About page has its own list).',

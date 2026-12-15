@@ -35,6 +35,14 @@ a:hover{color:var(--color-accent-700)}
 .announce.tone-gold .announce-link{color:var(--color-accent-800);}
 .announce-close{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:inherit;opacity:.6;cursor:pointer;font-size:18px;line-height:1;width:28px;height:28px;}
 .announce-close:hover{opacity:1;}
+/* Phones: the message and its link run as one sentence (2 lines, not 3
+   with "Shop now" stranded on its own), and the × gets a full 44px tap
+   area without looking any bigger. */
+@media (max-width:767px){
+  .announce{display:block;padding:9px 46px 9px 18px;font-size:12.5px;line-height:1.5;}
+  .announce-link{margin-left:8px;white-space:nowrap;display:inline-block;}
+  .announce-close{right:2px;width:44px;height:44px;}
+}
 
 /* ── Hero ───────────────────────────────────────────────────────────────
    Images crossfade over 1s, but each slide's text fades OUT fast and the
@@ -42,16 +50,30 @@ a:hover{color:var(--color-accent-700)}
    sit on top of each other mid-transition. Inactive slides are
    visibility:hidden once faded, which also keeps their buttons from
    intercepting clicks/focus meant for the visible slide. */
-.hero-section{touch-action:pan-y;background:var(--color-neutral-900);}
+/* Size: the box takes the banner picture's own proportions (--hero-ratio,
+   read from the first slide's image; 16:9 until it loads), so the WHOLE
+   picture shows on every screen instead of a centre strip:
+   - tablet & desktop (768px+): text over the picture; the box is as tall
+     as the picture is at full width, capped at 88% of the screen height
+     on very wide screens and never shorter than the text needs;
+   - phones (below 768px): the picture full-width on top and the text on a
+     dark panel beneath it. A 16:9 picture is ~220px tall on a phone — too
+     short to carry a headline, a paragraph and two buttons on top of it,
+     and covering it with text would hide the picture anyway. */
+.hero-section{--hero-ratio:1.7778;position:relative;overflow:hidden;touch-action:pan-y;background:var(--color-neutral-900);
+  height:clamp(460px,calc(100vw / var(--hero-ratio)),max(88vh,460px));}
 .hero-slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity 1s ease,visibility 0s linear 1s;}
 .hero-slide.is-active{opacity:1;visibility:visible;z-index:1;transition:opacity 1s ease,visibility 0s linear 0s;}
+.hero-media{position:absolute;inset:0;overflow:hidden;}
 .hero-img{width:100%;height:100%;object-fit:cover;display:block;filter:sepia(.12) saturate(.9) contrast(1.03);}
-.hero-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(20,18,16,.72) 0%,rgba(20,18,16,.38) 55%,rgba(20,18,16,.22) 100%);}
-@media (min-width:768px){
-  .hero-shade{background:linear-gradient(90deg,rgba(20,18,16,.66) 0%,rgba(20,18,16,.34) 42%,rgba(20,18,16,.06) 72%),linear-gradient(0deg,rgba(20,18,16,.42) 0%,rgba(20,18,16,0) 38%);}
+.hero-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(20,18,16,.66) 0%,rgba(20,18,16,.34) 42%,rgba(20,18,16,.06) 72%),linear-gradient(0deg,rgba(20,18,16,.42) 0%,rgba(20,18,16,0) 38%);}
+/* Tablets: the text block spans most of the width here, so the shade
+   reaches further across to keep it readable on bright pictures. */
+@media (min-width:768px) and (max-width:1023px){
+  .hero-shade{background:linear-gradient(90deg,rgba(20,18,16,.74) 0%,rgba(20,18,16,.52) 48%,rgba(20,18,16,.14) 86%),linear-gradient(0deg,rgba(20,18,16,.45) 0%,rgba(20,18,16,0) 40%);}
 }
-.hero-copy-wrap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 clamp(20px,6vw,56px) 84px;}
-@media (min-width:768px){.hero-copy-wrap{justify-content:center;padding-bottom:0;}}
+.hero-copy-wrap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 clamp(20px,6vw,56px);}
+@media (min-width:768px) and (max-width:1023px){.hero-copy-wrap{padding-top:20px;padding-bottom:64px;}.hero-section.is-single .hero-copy-wrap{padding-bottom:20px;}.hero-copy{max-width:560px;}}
 .hero-copy{max-width:640px;opacity:0;transform:translateY(14px);transition:opacity .25s ease,transform .25s ease;}
 .hero-slide.is-active .hero-copy{opacity:1;transform:none;transition:opacity .7s ease .45s,transform .7s ease .45s;}
 .hero-kicker{color:var(--color-accent-300);font-size:12px;letter-spacing:.18em;text-transform:uppercase;margin:0 0 16px;text-shadow:0 1px 3px rgba(0,0,0,.5);font-weight:600;}
@@ -81,39 +103,48 @@ a:hover{color:var(--color-accent-700)}
 .hero-dots.is-static .hero-dot.is-active .hero-dot-fill{animation:none;}
 @keyframes heroFill{from{transform:scaleX(0);}to{transform:scaleX(1);}}
 .hero-scroll-cue{display:none;position:absolute;left:50%;bottom:74px;transform:translateX(-50%);color:rgba(248,244,244,.75);pointer-events:none;z-index:4;animation:heroScrollCue 2s ease-in-out infinite;}
-@media (min-width:768px){.hero-scroll-cue{display:flex;}}
+@media (min-width:1024px){.hero-scroll-cue{display:flex;}}
 @keyframes heroScrollCue{0%,100%{transform:translate(-50%,0);opacity:.6;}50%{transform:translate(-50%,8px);opacity:1;}}
-/* Phones/small tablets: the hero grows to fit its tallest slide instead of
-   a fixed height. All slides share one grid cell (stacked, still
-   crossfading), so the box is as tall as the longest headline + text +
-   buttons the admin has entered — never clipping the kicker under the
-   nav on short screens (320×568, 375×667) — and doesn't jump between
-   slides. */
+/* Phones: picture on top at its full proportions, text on a dark panel
+   below. All slides share one grid cell (stacked, still crossfading), so
+   the box is as tall as the longest headline + text + buttons the admin
+   has entered and doesn't jump between slides. padding:0 overrides the
+   shared stylesheet's section padding, which would inset the picture. */
 @media (max-width:767px){
-  .hero-section{display:grid;height:auto !important;min-height:clamp(440px,70vh,600px) !important;padding:0 !important;}
+  .hero-section{display:grid;height:auto;padding:0 !important;}
+  .hero-section.is-empty{min-height:calc(100vw / var(--hero-ratio) + 300px);}
   .hero-slide{position:relative;inset:auto;grid-area:1 / 1;display:flex;flex-direction:column;}
+  .hero-media{position:relative;inset:auto;flex:none;aspect-ratio:var(--hero-ratio);}
   .hero-img{position:absolute;inset:0;}
-  .hero-copy-wrap{position:relative;inset:auto;flex:1;padding-top:44px;padding-bottom:72px;}
+  /* A soft fade at the picture's foot into the text panel, not a hard seam. */
+  .hero-shade{background:linear-gradient(180deg,rgba(32,29,24,0) 68%,rgba(32,29,24,.55) 100%);}
+  .hero-copy-wrap{position:relative;inset:auto;flex:1;justify-content:flex-start;padding:22px clamp(16px,5vw,32px) 88px;}
+  .hero-copy{max-width:560px;}
+  .hero-kicker{font-size:11.5px;letter-spacing:.16em;margin-bottom:10px;text-shadow:none;}
+  .hero-title{font-size:clamp(26px,7.4vw,34px) !important;line-height:1.15;margin-bottom:12px;text-shadow:none;}
+  .hero-sub{font-size:15px;line-height:1.55;margin-bottom:22px;color:rgba(236,232,228,.86);text-shadow:none;}
+  .hero-cta-row{gap:10px;}
+  .hero-cta-row .btn{flex:1 1 100%;min-height:48px;font-size:14px;padding:12px 20px;}
+  /* One slide = no arrows/dots row to leave room for. */
+  .hero-section.is-single .hero-copy-wrap{padding-bottom:32px;}
 }
-@media (max-width:639px){.hero-section{min-height:clamp(420px,62vh,520px) !important;}}
 /* Slide counter ("01 / 03") — phones only; desktop has room for the dots alone. */
 .hero-count{display:none;}
-/* Phones/small tablets: make it obvious the hero is a carousel. One control
-   row along the bottom, inside the same gutter as the copy: counter +
-   progress dots on the left, prev/next on the right. Glass buttons and a
-   firmer track so they read on bright photos too. Swipe still works. */
+/* Phones: make it obvious the hero is a carousel. One control row along
+   the bottom of the text panel, inside the same gutter as the text:
+   counter + progress dots on the left, prev/next on the right. Swipe
+   still works. */
 @media (max-width:767px){
-  .hero-copy-wrap{padding-bottom:84px;}
-  .hero-arrow{display:flex;width:40px;height:40px;bottom:18px;background:rgba(20,18,16,.34);border-color:rgba(248,244,244,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
-  .hero-arrow:active{background:rgba(248,244,244,.3);}
-  .hero-arrow.next{right:clamp(20px,6vw,56px);}
-  .hero-arrow.prev{right:calc(clamp(20px,6vw,56px) + 50px);}
-  .hero-dots{left:clamp(20px,6vw,56px);right:auto;bottom:26px;justify-content:flex-start;align-items:center;gap:8px;}
-  .hero-count{display:inline-block;margin-right:6px;color:rgba(248,244,244,.78);font-size:12px;letter-spacing:.12em;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(0,0,0,.45);}
+  .hero-arrow{display:flex;width:44px;height:44px;bottom:20px;background:rgba(248,244,244,.06);border-color:rgba(248,244,244,.4);}
+  .hero-arrow:active{background:rgba(248,244,244,.24);}
+  .hero-arrow.next{right:clamp(16px,5vw,32px);}
+  .hero-arrow.prev{right:calc(clamp(16px,5vw,32px) + 54px);}
+  .hero-dots{left:clamp(16px,5vw,32px);right:auto;bottom:32px;justify-content:flex-start;align-items:center;gap:8px;}
+  .hero-count{display:inline-block;margin-right:6px;color:rgba(248,244,244,.7);font-size:12px;letter-spacing:.12em;font-variant-numeric:tabular-nums;}
   .hero-count b{color:#fff;font-weight:600;}
   .hero-dot{width:12px;}
   .hero-dot.is-active{width:34px;}
-  .hero-dot-track{height:3px;background:rgba(248,244,244,.55);box-shadow:0 1px 3px rgba(0,0,0,.25);}
+  .hero-dot-track{height:3px;background:rgba(248,244,244,.32);}
 }
 @media (prefers-reduced-motion:reduce){
   .hero-slide,.hero-slide.is-active,.hero-copy,.hero-slide.is-active .hero-copy{transition:none !important;}
@@ -189,7 +220,12 @@ a:hover{color:var(--color-accent-700)}
 
 /* ── Trust badges ────────────────────────────────────────────────────── */
 .trust{display:flex;justify-content:center;flex-wrap:wrap;gap:14px 22px;padding-top:24px;padding-bottom:24px;border-bottom:1px solid var(--color-divider);}
-@media (min-width:768px){.trust{gap:16px 28px;}}
+/* Phones and tablets: an even two-column list (four badges never fit one
+   row below ~900px, and wrapped 3 + 1 with "Worldwide Shipping" alone). */
+@media (max-width:899px){.trust{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));justify-content:center;gap:12px 28px;}}
+@media (max-width:639px){.trust{gap:12px 22px;}}
+@media (min-width:768px) and (max-width:899px){.trust{gap:14px 56px;}}
+@media (min-width:900px){.trust{gap:16px 28px;}}
 @media (min-width:1024px){.trust{gap:16px 44px;}}
 .trust-badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.04em;color:var(--color-text);}
 .trust-badge svg{color:var(--color-accent-700);flex-shrink:0;}
@@ -555,6 +591,14 @@ a:hover{color:var(--color-accent-700)}
     padding-left:clamp(16px,5vw,32px);padding-right:clamp(16px,5vw,32px);
     scroll-padding-left:clamp(16px,5vw,32px);
   }
+  /* Section rhythm: every section already gets ~31px top and bottom
+     padding from the shared stylesheet on phones; adding the desktop
+     margin on top made ~115px blank bands between sections. Coloured
+     bands keep a small gap so two dark blocks never merge into one. */
+  .hs{margin-top:0;}
+  .hs.hs-band{margin-top:24px;}
+  .sec-head{margin-bottom:22px;}
+  .tab{min-height:40px;padding:9px 18px;}
   .shape-wrap{--tile:92px;}
   .shape-track{gap:14px;}
   .shape-tile-label{margin-top:10px;font-size:12.5px;}
@@ -607,8 +651,6 @@ a:hover{color:var(--color-accent-700)}
   .col-tile-title{font-size:21px;margin-top:2px;}
   .col-tile-desc{font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
   .col-tile-cta{margin-top:2px;}
-  /* Trust badges: an even two-column list instead of ragged centred rows. */
-  .trust{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));justify-content:center;gap:12px 22px;}
   .trust-badge{line-height:1.35;}
   .promo-grid > div:first-child .btn{width:100% !important;}
 }
@@ -711,13 +753,16 @@ a:hover{color:var(--color-accent-700)}
     </div>
   </nav>
 
-  <section class="hero-section" style="position:relative;height:88vh;min-height:560px;overflow:hidden;" aria-roledescription="carousel" aria-label="Highlights" onPointerEnter="{{ heroHoverIn }}" onPointerLeave="{{ heroHoverOut }}" onFocus="{{ heroFocus }}" onBlur="{{ heroBlur }}" onPointerDown="{{ heroPointerDown }}" onPointerUp="{{ heroPointerUp }}">
+  <sc-if value="{{ showHero }}" hint-placeholder-val="{{ true }}">
+  <section class="hero-section {{ heroStateClass }}" style="--hero-ratio:{{ heroRatio }};" aria-roledescription="carousel" aria-label="Highlights" onPointerEnter="{{ heroHoverIn }}" onPointerLeave="{{ heroHoverOut }}" onFocus="{{ heroFocus }}" onBlur="{{ heroBlur }}" onPointerDown="{{ heroPointerDown }}" onPointerUp="{{ heroPointerUp }}">
     <sc-for list="{{ heroSlides }}" as="s" hint-placeholder-count="3">
       <div class="hero-slide {{ s.activeClass }}" aria-roledescription="slide" aria-label="{{ s.positionLabel }}">
-        <sc-if value="{{ s.hasImage }}" hint-placeholder-val="{{ false }}">
-          <img src="{{ s.imageUrl }}" alt="" class="hero-img"/>
-        </sc-if>
-        <div class="hero-shade"></div>
+        <div class="hero-media">
+          <sc-if value="{{ s.hasImage }}" hint-placeholder-val="{{ false }}">
+            <img src="{{ s.imageUrl }}" alt="" class="hero-img"/>
+          </sc-if>
+          <div class="hero-shade"></div>
+        </div>
         <div class="hero-copy-wrap">
           <div class="hero-copy">
             <sc-if value="{{ s.kicker }}" hint-placeholder-val="{{ true }}">
@@ -765,6 +810,7 @@ a:hover{color:var(--color-accent-700)}
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
     </div>
   </section>
+  </sc-if>
 
   <sc-for list="{{ flowSections }}" as="sec" hint-placeholder-count="0">
 
@@ -1411,7 +1457,7 @@ a:hover{color:var(--color-accent-700)}
         <h6 style="color:#f8f4f4;opacity:.6;">Reach the Desk</h6>
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px;font-size:13px;">
           <sc-if value="{{ footerEmail }}" hint-placeholder-val="{{ true }}"><a href="mailto:{{ footerEmail }}" style="color:var(--color-neutral-300);">{{ footerEmailUser }}<wbr>{{ footerEmailAt }}</a></sc-if>
-          <sc-if value="{{ footerPhone }}" hint-placeholder-val="{{ true }}"><span>{{ footerPhone }}</span></sc-if>
+          <sc-if value="{{ footerPhone }}" hint-placeholder-val="{{ true }}"><a href="{{ footerPhoneHref }}" style="color:var(--color-neutral-300);">{{ footerPhone }}</a></sc-if>
           <a href="Contact.dc.html" style="color:var(--color-neutral-300);">Send us a message &rarr;</a>
         </div>
       </div>
@@ -1536,7 +1582,7 @@ class Component extends DCLogic {
     accountMenuOpen: false, savedSkus: new Set(),
     homeLoaded: false, slides: [], sectionList: [], blocks: {}, collections: [], whyUsBullets: [],
     feed: null, feedLoading: true, personal: null,
-    heroIndex: 0, heroPaused: false, heroCycle: 0,
+    heroIndex: 0, heroPaused: false, heroCycle: 0, heroRatio: 0,
     arrivalsTab: null, gridCols: gridColumnsFor(typeof window !== 'undefined' ? window.innerWidth : 1440),
     settings: (() => { try { return JSON.parse(localStorage.getItem('oncd_public_settings_v1') || 'null') || {}; } catch { return {}; } })(),
     inquiryOpen: false, inquiryProduct: null, inquiryNote: '', showScrollTop: false,
@@ -1595,6 +1641,7 @@ class Component extends DCLogic {
           homeLoaded: true, slides: d.slides || [], sectionList: d.sectionList || [],
           blocks: d.blocks || {}, collections: d.collections || [], whyUsBullets: d.whyUs || [],
         }, () => this.restartHeroTimer());
+        this.measureHeroRatio(d.slides || []);
       })
       .catch((err) => { console.error('[home] failed to load content', err); this.setState({ homeLoaded: true }); });
 
@@ -1656,6 +1703,20 @@ class Component extends DCLogic {
   }
 
   // ---- Hero slider ----
+  // The hero takes the first slide picture's proportions (see .hero-section),
+  // so whatever size the admin uploads is shown whole, not cropped to a
+  // fixed box. Same URL as the <img>, so the browser fetches it once.
+  // Clamped so a stray portrait or panorama can't make the box absurd.
+  measureHeroRatio(slides) {
+    const first = slides.find((s) => s.imageUrl);
+    if (!first) return;
+    const img = new Image();
+    img.onload = () => {
+      const r = img.naturalWidth / img.naturalHeight;
+      if (r > 0 && isFinite(r)) this.setState({ heroRatio: Math.min(3, Math.max(1, r)) });
+    };
+    img.src = first.imageUrl;
+  }
   heroSettings() {
     const hero = this.sectionMap().hero;
     return hero ? hero.settings : { autoplay: true, intervalSeconds: 6, memberCta: true };
@@ -2174,6 +2235,11 @@ class Component extends DCLogic {
       },
 
       heroSlides, heroCycle: this.state.heroCycle,
+      // Before the content arrives the box holds its space (no jump);
+      // once loaded with no enabled slides, the hero is left out entirely.
+      showHero: !this.state.homeLoaded || slides.length > 0,
+      heroStateClass: !slides.length ? 'is-empty' : (slides.length === 1 ? 'is-single' : ''),
+      heroRatio: (this.state.heroRatio || 16 / 9).toFixed(4),
       heroHasMultiple: slides.length > 1,
       heroIntervalSec: Math.max(3, Number(this.heroSettings().intervalSeconds) || 6),
       heroPlayState: this.state.heroPaused ? 'paused' : 'running',
@@ -2258,6 +2324,7 @@ class Component extends DCLogic {
       footerEmail: this.state.settings.supportEmail || this.state.settings.inquiryEmail || '',
       ...splitEmail(this.state.settings.supportEmail || this.state.settings.inquiryEmail || ''),
       footerPhone: this.state.settings.whatsapp || '',
+      footerPhoneHref: 'tel:' + String(this.state.settings.whatsapp || '').replace(/[^\d+]/g, ''),
       showScrollTop: this.state.showScrollTop,
       scrollToTop: () => window.scrollTo({ top: 0, behavior: this.reducedMotion ? 'auto' : 'smooth' }),
 

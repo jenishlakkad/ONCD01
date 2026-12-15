@@ -56,7 +56,7 @@
   <section style="display:flex;justify-content:center;padding:96px 24px;">
 
     <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ true }}">
-      <form onSubmit="{{ handleSubmit }}" style="width:100%;max-width:420px;border:1px solid var(--color-divider);border-radius:var(--radius-lg);padding:40px;">
+      <form class="form-card" onSubmit="{{ handleSubmit }}" style="width:100%;max-width:420px;border:1px solid var(--color-divider);border-radius:var(--radius-lg);padding:40px;">
         <h6 style="color:var(--color-accent-700);">Welcome Back</h6>
         <h2 style="margin-top:8px;">Log in to Your Account</h2>
         <div style="display:flex;flex-direction:column;gap:16px;margin-top:24px;">
@@ -75,7 +75,7 @@
     </sc-if>
 
     <sc-if value="{{ isForgotEmail }}" hint-placeholder-val="{{ false }}">
-      <form onSubmit="{{ handleSendOtp }}" style="width:100%;max-width:420px;border:1px solid var(--color-divider);border-radius:var(--radius-lg);padding:40px;">
+      <form class="form-card" onSubmit="{{ handleSendOtp }}" style="width:100%;max-width:420px;border:1px solid var(--color-divider);border-radius:var(--radius-lg);padding:40px;">
         <h6 style="color:var(--color-accent-700);">Reset Password</h6>
         <h2 style="margin-top:8px;">Forgot Your Password?</h2>
         <p style="opacity:.7;font-size:13px;margin-top:8px;">Enter your account email — we'll send a one-time verification code.</p>
@@ -148,7 +148,7 @@
     </sc-if>
 
     <sc-if value="{{ isForgotReset }}" hint-placeholder-val="{{ false }}">
-      <form onSubmit="{{ handleResetDone }}" style="width:100%;max-width:420px;border:1px solid var(--color-divider);border-radius:var(--radius-lg);padding:40px;">
+      <form class="form-card" onSubmit="{{ handleResetDone }}" style="width:100%;max-width:420px;border:1px solid var(--color-divider);border-radius:var(--radius-lg);padding:40px;">
         <h6 style="color:var(--color-accent-700);">Almost Done</h6>
         <h2 style="margin-top:8px;">Set a New Password</h2>
         <div style="display:flex;flex-direction:column;gap:16px;margin-top:20px;">
@@ -215,7 +215,7 @@
         <h6 style="color:#f8f4f4;opacity:.6;">Reach the Desk</h6>
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px;font-size:13px;">
           <sc-if value="{{ footerEmail }}" hint-placeholder-val="{{ true }}"><a href="mailto:{{ footerEmail }}" style="color:var(--color-neutral-300);">{{ footerEmailUser }}<wbr>{{ footerEmailAt }}</a></sc-if>
-          <sc-if value="{{ footerPhone }}" hint-placeholder-val="{{ true }}"><span>{{ footerPhone }}</span></sc-if>
+          <sc-if value="{{ footerPhone }}" hint-placeholder-val="{{ true }}"><a href="{{ footerPhoneHref }}" style="color:var(--color-neutral-300);">{{ footerPhone }}</a></sc-if>
           <a href="Contact.dc.html" style="color:var(--color-neutral-300);">Send us a message &rarr;</a>
         </div>
       </div>
@@ -479,6 +479,7 @@ class Component extends DCLogic {
       footerEmail: this.state.settings.supportEmail || this.state.settings.inquiryEmail || '',
       ...splitEmail(this.state.settings.supportEmail || this.state.settings.inquiryEmail || ''),
       footerPhone: this.state.settings.whatsapp || '',
+      footerPhoneHref: 'tel:' + String(this.state.settings.whatsapp || '').replace(/[^\d+]/g, ''),
       showError: this.state.showError,
       errorMessage: this.state.errorMessage,
       submitting: this.state.submitting,

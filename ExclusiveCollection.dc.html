@@ -277,7 +277,7 @@ a:hover{color:var(--color-accent-700)}
         <h6 style="color:#f8f4f4;opacity:.6;">Reach the Desk</h6>
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:14px;font-size:13px;">
           <sc-if value="{{ footerEmail }}" hint-placeholder-val="{{ true }}"><a href="mailto:{{ footerEmail }}" style="color:var(--color-neutral-300);">{{ footerEmailUser }}<wbr>{{ footerEmailAt }}</a></sc-if>
-          <sc-if value="{{ footerPhone }}" hint-placeholder-val="{{ true }}"><span>{{ footerPhone }}</span></sc-if>
+          <sc-if value="{{ footerPhone }}" hint-placeholder-val="{{ true }}"><a href="{{ footerPhoneHref }}" style="color:var(--color-neutral-300);">{{ footerPhone }}</a></sc-if>
           <a href="Contact.dc.html" style="color:var(--color-neutral-300);">Send us a message &rarr;</a>
         </div>
       </div>
@@ -501,7 +501,7 @@ class Component extends DCLogic {
         priceLabel: o.nowLabel, cartLabel: o.cartLabel, wasLabel: o.wasLabel, onSale: o.onSale, priceClass: o.priceClass,
         hasOffer: o.hasOffer, offerBadge: o.badge, hasOfferNote: !!o.note, offerNote: o.note, offerNoteClass: o.endingSoon ? 'soon' : '',
         savedClass: saved ? 'saved' : '', heartGlyph: saved ? '♥' : '♡',
-        cartBtnClass: inCart ? 'btn-added' : 'btn-primary', cartBtnLabel: inCart ? '✓ In Cart' : '+ Cart',
+        cartBtnClass: inCart ? 'btn-added' : 'btn-secondary', cartBtnLabel: inCart ? '✓ In Cart' : '+ Cart',
       };
       item.addToCart = (e) => { e.preventDefault(); e.stopPropagation(); this.toggleCart(item); };
       item.toggleSave = (e) => { e.preventDefault(); e.stopPropagation(); this.toggleSave(item); };
@@ -542,6 +542,7 @@ class Component extends DCLogic {
       footerTagline: footerTaglineFor(st.showDiamonds, st.showJewelry, st.showGemstones),
       ...splitEmail(st.settings.supportEmail || st.settings.inquiryEmail || ''),
       footerPhone: st.settings.whatsapp || '',
+      footerPhoneHref: 'tel:' + String(st.settings.whatsapp || '').replace(/[^\d+]/g, ''),
       isLoggedIn: !!st.customer,
       ...memberNavVals(st.customer),
       handleLogout: (e) => { e.preventDefault(); this.logoutCustomer && this.logoutCustomer(); },
