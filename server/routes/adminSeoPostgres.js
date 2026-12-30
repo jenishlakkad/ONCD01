@@ -17,12 +17,15 @@ router.use(requireAdmin, requirePermission('seo', 'manage'));
 
 router.get('/', asyncRoute(async (req, res) => {
   const rows = await db.all(
-    'SELECT page_key AS "pageKey", meta_title AS "metaTitle", meta_description AS "metaDescription" FROM seo_pages ORDER BY page_key'
+    // Keys starting with '_' are site-wide settings kept in this table (the
+    // Meta Pixel — lib/metaPixel.js), not pages.
+    "SELECT page_key AS \"pageKey\", meta_title AS \"metaTitle\", meta_description AS \"metaDescription\" FROM seo_pages WHERE page_key NOT LIKE '\\_%' ORDER BY page_key"
   );
   res.json({ data: rows });
 }));
 
 router.put('/:pageKey', asyncRoute(async (req, res) => {
+  if (String(req.params.pageKey).startsWith('_')) throw new ApiError(404, 'Unknown page.');
   const existing = await db.get('SELECT * FROM seo_pages WHERE page_key = $1', [req.params.pageKey]);
   if (!existing) throw new ApiError(404, 'Unknown page.');
   const { metaTitle, metaDescription } = req.body || {};

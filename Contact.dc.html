@@ -272,6 +272,7 @@ class Component extends DCLogic {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to send message.');
       this.setState({ submitted: true, submitting: false, sentTo: this.state.form.email, form: this.emptyForm });
+      import('./utils/metaPixel.js').then((m) => m.trackContactForm()).catch(() => {});
     } catch (err) {
       this.setState({ submitting: false, formError: err.message });
     }

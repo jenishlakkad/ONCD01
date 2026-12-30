@@ -6,6 +6,7 @@
 import { inquiryTitle, inquirySpecRows, inquiryPriceLabel } from './inquiryItem.js';
 import { refFor, rememberNote, pendingFor } from './inquiryRef.js';
 import { readCachedTypeVisibility } from './productTypes.js';
+import { trackAddToCart, trackLead } from './metaPixel.js';
 
 const KEY = 'aurum_cart_v1';
 
@@ -80,6 +81,7 @@ export function addToCart(item) {
     });
   }
   writeCart(items);
+  trackAddToCart({ sku: item.sku, name: item.name, qty: item.qty || 1, product: item.product || null });
   return items;
 }
 
@@ -236,6 +238,9 @@ export function channelLink(channel, message, contacts) {
 // Fires 'oncd-inquiry-sent' with {id, ref} once it's stored.
 export function submitInquiry(items, channel) {
   if (!items || !items.length) return;
+  // Counted the moment it's sent: the same tap opens WhatsApp/email/LINE,
+  // which may leave the page before the server answers.
+  trackLead(items, channel);
   const { ref, note } = pendingFor(items);
   try {
     fetch('/api/inquiries', {

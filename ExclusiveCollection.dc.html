@@ -462,6 +462,11 @@ class Component extends DCLogic {
     });
   }
 
+  // Meta Pixel "Search" — sent once the visitor stops typing (utils/metaPixel.js).
+  pixelSearch(q, where) {
+    import('./utils/metaPixel.js').then((m) => m.searchTyped(q, where)).catch(() => {});
+  }
+
   renderVals() {
     const st = this.state;
     const info = st.info || { kicker: '', title: '', subtitle: '', navLabel: '', counts: null };
@@ -524,7 +529,7 @@ class Component extends DCLogic {
         label, count: countOf(k), activeClass: k === type ? 'active' : '', selected: k === type ? 'true' : 'false',
         select: () => this.setState({ type: k, currentPage: 1 }),
       })),
-      search: st.search, handleSearch: (e) => this.setState({ search: e.target.value, currentPage: 1 }),
+      search: st.search, handleSearch: (e) => { this.setState({ search: e.target.value, currentPage: 1 }); this.pixelSearch(e.target.value, 'Exclusive Collection'); },
       resetFilters: () => this.setState({ search: '', type: 'all', currentPage: 1 }),
       sortBy: st.sortBy, handleSort: (e) => this.setState({ sortBy: e.target.value, currentPage: 1 }),
       showPriceSort: all.some((p) => p.priceVisible), showDiscountSort: onSaleCount > 0,

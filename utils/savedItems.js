@@ -3,6 +3,8 @@
 // items only make sense for an identified account (guests are redirected to
 // Login.dc.html before they can save anything).
 
+import { trackAddToWishlist } from './metaPixel.js';
+
 export async function getSavedSkus() {
   try {
     const res = await fetch('/api/saved-items', { credentials: 'same-origin' });
@@ -26,7 +28,7 @@ export async function getSavedItems() {
 }
 
 export async function saveItem(item) {
-  await fetch('/api/saved-items', {
+  const res = await fetch('/api/saved-items', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'same-origin',
@@ -34,6 +36,8 @@ export async function saveItem(item) {
       sku: item.sku, name: item.name, priceLabel: item.priceLabel || '', productType: item.productType || '',
     }),
   });
+  if (res.ok) trackAddToWishlist(item);
+  return res;
 }
 
 export async function unsaveItem(sku) {

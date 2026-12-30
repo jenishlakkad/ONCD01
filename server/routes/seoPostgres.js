@@ -12,6 +12,11 @@ const { asyncRoute } = require('../middleware/errorHandler');
 const router = express.Router();
 
 router.get('/:pageKey', asyncRoute(async (req, res) => {
+  // Keys starting with '_' are site-wide settings kept in seo_pages (the
+  // Meta Pixel — lib/metaPixel.js), not pages.
+  if (String(req.params.pageKey).startsWith('_')) {
+    return res.json({ data: { pageKey: req.params.pageKey, metaTitle: null, metaDescription: null } });
+  }
   const row = await db.get(
     'SELECT page_key AS "pageKey", meta_title AS "metaTitle", meta_description AS "metaDescription" FROM seo_pages WHERE page_key = $1',
     [req.params.pageKey]

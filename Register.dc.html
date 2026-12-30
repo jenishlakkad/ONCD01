@@ -303,7 +303,11 @@ class Component extends DCLogic {
     if (this.state.submitting) return;
     this.setState({ submitting: true, showError: false, notice: '' });
     this.postJson('/api/auth/register/verify', { email: this.state.pendingEmail, code })
-      .then(() => { clearInterval(this._tick); this.setState({ step: 'done', submitting: false }); })
+      .then(() => {
+        clearInterval(this._tick);
+        this.setState({ step: 'done', submitting: false });
+        import('./utils/metaPixel.js').then((m) => m.trackRegistration()).catch(() => {});
+      })
       .catch((err) => {
         this.fail(err.message);
         if (this.otpEl) { this.otpEl.markInvalid(); this.otpEl.clear(); this.otpEl.focus(); }

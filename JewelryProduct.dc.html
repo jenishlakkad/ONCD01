@@ -522,6 +522,7 @@ class Component extends DCLogic {
       const coverIdx = start ? this.variantCoverIndex(json.data, start.metal) : -1;
       this.setState({ loading: false, product: json.data, selectedVariantMetal: start ? start.metal : null, activeIndex: coverIdx >= 0 ? coverIdx : 0 });
       import('./utils/recentlyViewed.js').then((m) => m.recordView(json.data.sku)).catch(() => {});
+      import('./utils/metaPixel.js').then((m) => m.trackViewContent(json.data)).catch(() => {});
     } catch {
       this.setState({ loading: false, loadError: true });
     }

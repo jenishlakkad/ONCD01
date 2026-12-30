@@ -707,6 +707,11 @@ class Component extends DCLogic {
     };
   }
 
+  // Meta Pixel "Search" — sent once the visitor stops typing (utils/metaPixel.js).
+  pixelSearch(q, where) {
+    import('./utils/metaPixel.js').then((m) => m.searchTyped(q, where)).catch(() => {});
+  }
+
   renderVals() {
     const cart = this.cart;
     const items = this.state.cartItems;
@@ -858,7 +863,7 @@ class Component extends DCLogic {
       jCategories, subcats, metals, goldPurities, goldColors,
       showSubF: subF.show, showMetalF: metalF.show, showPurityF: purityF.show, showColorF: colorF.show,
       search: this.state.search,
-      handleSearch: (e) => this.setState({ search: e.target.value, currentPage: 1 }),
+      handleSearch: (e) => { this.setState({ search: e.target.value, currentPage: 1 }); this.pixelSearch(e.target.value, 'Jewelry'); },
       sortBy: this.state.sortBy, showPriceSort,
       ...this.saleVals(),
       handleSort: (e) => this.setState({ sortBy: e.target.value, currentPage: 1 }),

@@ -26,7 +26,7 @@ export const HELP = {
       { h: 'How the admin panel fits together', icon: '⇄', items: [
         '**Customers** — Inquiries, Contact Messages, User Approval and Exclusive Collection: everything about the people who buy from you.',
         '**Catalog** — Products, plus the lists they use: Categories (how shoppers browse), Attributes (shape, colour, metal…), Sales & Discounts and Product Types (which catalogs are online).',
-        '**Website** — Homepage, About Page and SEO: what visitors read.',
+        '**Website** — Homepage, About Page, SEO and Meta Pixel: what visitors read, and how Facebook and Instagram measure your adverts.',
         '**System** — Settings (contact details, prices), Roles (who can open what) and Audit Reports (the change log).',
       ] },
       { h: 'Setting up a new catalog — the order that works', icon: '①', steps: [
@@ -332,7 +332,35 @@ export const HELP = {
       ] },
       { h: 'How it works', icon: '⚙', text: 'Click Save — search engines pick up the change the next time they visit the page, which can take a few days.' },
     ],
-    related: [['Settings', 'AdminSettings.dc.html']],
+    related: [['Meta Pixel', 'AdminMetaPixel.dc.html'], ['Settings', 'AdminSettings.dc.html']],
+  },
+  metapixel: {
+    title: 'Meta Pixel',
+    intro: 'Connects your website to Facebook and Instagram adverts: Meta learns which pages people visit and what they do, so it can measure your ads and show them to the right people.',
+    sections: [
+      { h: 'Set it up or change the pixel', icon: '⚙', steps: [
+        'In **Meta Events Manager**, open your pixel and copy its **Pixel ID** — the 15–16 digit number under its name.',
+        'Paste it into **Pixel ID** here and make sure the switch is on.',
+        'Click **Save Meta Pixel Settings**. It’s live on every page of the website straight away — no code to copy anywhere.',
+      ] },
+      { h: 'What gets sent', icon: '◎', items: [
+        '**Page viewed** — every page. Always on while the pixel is on.',
+        '**Product viewed**, **Search**, **Added to inquiry cart**, **Saved for later** — what visitors are interested in.',
+        '**Inquiry sent** (Meta calls it a “Lead”) — an inquiry by WhatsApp, email or LINE. The best event to optimise your adverts for.',
+        '**Contact** — a Contact-page message, or a tap on your WhatsApp, phone, email, LINE or Skype link.',
+        '**Account created** — a new customer confirmed their email.',
+        'Untick any event you don’t want to send. The admin panel itself is never tracked.',
+      ] },
+      { h: 'Advanced matching', icon: '⇄', text: 'When it’s on, a signed-in customer’s email, phone and customer number are scrambled into a one-way code and given to Meta, so more visits and inquiries match a Facebook or Instagram account. Off by default. While it’s on, the Privacy and Cookie Policy pages mention it automatically.' },
+      { h: 'Check it’s working', icon: '✓', steps: [
+        'Install Meta’s free **Meta Ads Data Advisor** extension for Chrome (formerly “Meta Pixel Helper”), open your website and click its icon — it shows your pixel ID and each event.',
+        'Or in Events Manager open **Test events**, enter your website address and browse — events appear within seconds.',
+        'Events Manager shows the pixel as **Active** within about 20 minutes.',
+      ] },
+      { h: 'Switching it off', icon: '○', text: 'Turn the switch off and save: the pixel code is removed from every page at once and nothing more is sent to Meta. Your Cookie and Privacy Policy pages go back to saying no tracking is used.' },
+    ],
+    tip: 'Use one pixel for this website. If you change the Pixel ID, your adverts and audiences in Meta need to use the new pixel too.',
+    related: [['SEO', 'AdminSeo.dc.html'], ['Audit Reports', 'AdminAudit.dc.html']],
   },
 
   settings: {

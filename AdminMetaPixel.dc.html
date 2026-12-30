@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meta Pixel — ONCD Admin</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#201d18">
+<script src="./utils/diamondLoader.js"></script>
+<script src="./utils/adminShell.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/classical-bfa1ee02-3acf-47cd-8e53-2a3b514f5f0a/styles.css">
+<style>
+body{margin:0}
+a{color:var(--color-accent);text-decoration:none}
+a:hover{color:var(--color-accent-700)}
+.side-item{display:flex;align-items:center;gap:12px;padding:11px 16px;border-radius:var(--radius-md);font-size:13.5px;color:var(--color-neutral-300);transition:background .2s,color .2s;}
+.side-item:hover{background:rgba(248,244,244,.06);color:#f8f4f4;}
+.side-item.active{background:var(--color-accent-900);color:var(--color-accent-300);}
+
+.mp-wrap{display:flex;flex-direction:column;gap:16px;max-width:780px;}
+.mp-status{display:flex;align-items:flex-start;gap:14px;border-radius:var(--radius-md);padding:16px 18px;border:1px solid var(--color-divider);background:var(--color-surface,#fff);}
+.mp-status.is-live{border-color:#bfe0c8;background:#f1faf3;}
+.mp-status.is-off{background:var(--color-neutral-50,#f7f5f2);}
+.mp-dot{width:12px;height:12px;border-radius:50%;flex:none;margin-top:4px;background:var(--color-neutral-400,#a39e96);}
+.mp-status.is-live .mp-dot{background:#2f9a55;box-shadow:0 0 0 4px rgba(47,154,85,.16);}
+.mp-status strong{font-size:15px;}
+.mp-status-sub{font-size:13px;opacity:.75;margin-top:3px;line-height:1.5;word-break:break-word;}
+.mp-card{border:1px solid var(--color-divider);border-radius:var(--radius-md);padding:20px;}
+.mp-card h4{margin:0;}
+.mp-sub{font-size:13px;opacity:.7;margin:6px 0 0;line-height:1.55;}
+.mp-row{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;}
+.mp-field{margin-top:18px;max-width:420px;}
+.mp-field .input{font-variant-numeric:tabular-nums;letter-spacing:.04em;}
+.mp-hint{font-size:12.5px;opacity:.7;margin-top:6px;line-height:1.5;}
+.mp-hint.is-error{opacity:1;color:#b3261e;}
+.mp-link{display:inline-block;font-size:13px;margin-top:12px;}
+.mp-events{display:flex;flex-direction:column;margin-top:14px;border-top:1px solid var(--color-divider);}
+.mp-ev{display:flex;align-items:flex-start;gap:12px;padding:12px 2px;border-bottom:1px solid var(--color-divider);cursor:pointer;}
+.mp-ev:last-child{border-bottom:none;}
+.mp-ev input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--color-accent);cursor:pointer;}
+.mp-ev input:disabled{cursor:not-allowed;}
+.mp-ev.is-fixed{cursor:default;}
+.mp-ev-name{font-size:14px;font-weight:600;}
+.mp-ev-code{font-size:11.5px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;opacity:.6;margin-left:6px;font-weight:400;}
+.mp-ev-help{font-size:12.5px;opacity:.7;margin-top:2px;line-height:1.5;}
+.mp-dim{opacity:.55;}
+.mp-save{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.mp-save-note{font-size:13px;opacity:.75;}
+.mp-steps{margin:12px 0 0;padding-left:20px;font-size:13.5px;line-height:1.65;}
+.mp-steps li{margin-bottom:6px;}
+.mp-msg{font-size:13px;margin:-16px 0 0;}
+.mp-msg.is-error{color:#b3261e;}
+.mp-msg.is-ok{color:#2f7a45;}
+.switch{width:42px;height:23px;border-radius:999px;border:none;cursor:pointer;position:relative;padding:0;flex:none;margin-top:2px;}
+.switch span{position:absolute;top:2px;width:19px;height:19px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:var(--shadow-sm);}
+.switch:disabled{cursor:not-allowed;opacity:.5;}
+@media (max-width:767px){
+  .mp-card{padding:16px;}
+  .mp-field{max-width:none;}
+  .mp-save .btn{width:100%;min-height:48px;}
+}
+</style>
+</helmet>
+
+<div class="adm-shell" style="background:var(--color-bg);color:var(--color-text);">
+  <aside style="background:var(--color-neutral-900);color:var(--color-neutral-300);padding:24px 16px;display:flex;flex-direction:column;gap:4px;">
+    <div style="font-family:var(--font-heading);font-weight:600;font-size:17px;color:#f8f4f4;letter-spacing:.08em;padding:0 8px 20px;"><a href="AdminDashboard.dc.html" class="brand-link" aria-label="Admin dashboard">ONCD ADMIN</a></div>
+    <button type="button" class="adm-menu-btn" aria-expanded="false" aria-label="Open the admin menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu<span class="cur"></span></button>
+    <a href="AdminDashboard.dc.html" class="side-item" data-perm="dashboard">Dashboard</a>
+    <div class="side-sec" data-sec="customers">
+      <div class="side-h">Customers</div>
+      <a href="AdminInquiries.dc.html" class="side-item" data-perm="contact">Inquiries
+        <sc-if value="{{ hasNewInquiry }}" hint-placeholder-val="{{ false }}">
+          <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newInquiryCount }}</span>
+        </sc-if>
+      </a>
+      <a href="AdminContact.dc.html" class="side-item" data-perm="contact">Contact Messages
+        <sc-if value="{{ hasNewContact }}" hint-placeholder-val="{{ false }}">
+          <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newContactCount }}</span>
+        </sc-if>
+      </a>
+      <a href="AdminUsers.dc.html" class="side-item" data-perm="users">User Approval</a>
+      <a href="AdminExclusive.dc.html" class="side-item" data-perm="exclusive">Exclusive Collection</a>
+    </div>
+    <div class="side-sec" data-sec="catalog">
+      <div class="side-h">Catalog</div>
+      <a href="AdminProducts.dc.html" class="side-item" data-perm="products">Products</a>
+      <a href="AdminCategories.dc.html" class="side-item" data-perm="categories">Categories</a>
+      <a href="AdminAttributes.dc.html" class="side-item" data-perm="categories">Attributes</a>
+      <a href="AdminSales.dc.html" class="side-item" data-perm="products">Sales &amp; Discounts</a>
+      <a href="AdminProductTypes.dc.html" class="side-item" data-perm="producttypes">Product Types</a>
+    </div>
+    <div class="side-sec" data-sec="website">
+      <div class="side-h">Website</div>
+      <a href="AdminHomepage.dc.html" class="side-item" data-perm="homepage">Homepage</a>
+      <a href="AdminAbout.dc.html" class="side-item" data-perm="about">About Page</a>
+      <a href="AdminSeo.dc.html" class="side-item" data-perm="seo">SEO</a>
+      <a href="AdminMetaPixel.dc.html" class="side-item active" data-perm="seo" aria-current="page">Meta Pixel</a>
+    </div>
+    <div class="side-sec" data-sec="system">
+      <div class="side-h">System</div>
+      <a href="AdminSettings.dc.html" class="side-item" data-perm="settings">Settings</a>
+      <a href="AdminRoles.dc.html" class="side-item" data-perm="roles">Roles</a>
+      <a href="AdminAudit.dc.html" class="side-item" data-perm="audit">Audit Reports</a>
+    </div>
+    <div class="adm-back" style="margin-top:auto;padding-top:20px;border-top:1px solid rgba(248,244,244,.1);">
+      <a href="Home.dc.html" class="side-item" style="color:var(--color-neutral-300);">← Back to Website</a>
+    </div>
+  </aside>
+
+  <main style="padding:32px 40px 80px;max-width:1180px;">
+    <div class="adm-page-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;">
+      <div><h6 style="color:var(--color-accent-700);">Website</h6><h1 style="font-size:28px;margin-top:6px;">Meta Pixel</h1></div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <oncd-help page="metapixel"></oncd-help>
+        <div class="tag tag-outline">Admin: {{ adminName }}</div>
+        <button onClick="{{ handleLogout }}" class="btn btn-ghost" style="padding:6px 10px;font-size:12px;">Log Out</button>
+      </div>
+    </div>
+
+    <sc-if value="{{ errorMessage }}" hint-placeholder-val="{{ false }}">
+      <p class="mp-msg is-error" role="alert">{{ errorMessage }}</p>
+    </sc-if>
+    <sc-if value="{{ savedMessage }}" hint-placeholder-val="{{ false }}">
+      <p class="mp-msg is-ok" role="status">{{ savedMessage }}</p>
+    </sc-if>
+
+    <sc-if value="{{ loaded }}" hint-placeholder-val="{{ true }}">
+      <div class="mp-wrap">
+        <div class="mp-status {{ statusClass }}" role="status">
+          <span class="mp-dot" aria-hidden="true"></span>
+          <div>
+            <strong>{{ statusTitle }}</strong>
+            <div class="mp-status-sub">{{ statusSub }}</div>
+          </div>
+        </div>
+
+        <section class="mp-card" aria-labelledby="mp-h-pixel">
+          <div class="mp-row">
+            <div>
+              <h4 id="mp-h-pixel">Pixel</h4>
+              <p class="mp-sub">Adds Meta’s pixel code to every page of your website, so Facebook and Instagram can measure your adverts and build audiences from your visitors. The admin panel is never tracked.</p>
+            </div>
+            <button type="button" class="switch" role="switch" aria-checked="{{ enabledAria }}" aria-label="Meta Pixel on or off" onClick="{{ toggleEnabled }}" disabled="{{ readOnly }}" style="background:{{ enabledBg }};"><span style="left:{{ enabledKnob }};"></span></button>
+          </div>
+          <div class="field mp-field">
+            <label for="mp-pixel-id">Pixel ID</label>
+            <input id="mp-pixel-id" class="input" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="24" value="{{ pixelId }}" onChange="{{ setPixelId }}" placeholder="e.g. 1211623948055926" aria-describedby="mp-pixel-hint" disabled="{{ readOnly }}"/>
+            <div id="mp-pixel-hint" class="mp-hint {{ idHintClass }}">{{ idHint }}</div>
+          </div>
+          <a class="mp-link" href="https://business.facebook.com/events_manager2" target="_blank" rel="noopener">Open Meta Events Manager ↗</a>
+        </section>
+
+        <section class="mp-card {{ dimClass }}" aria-labelledby="mp-h-events">
+          <h4 id="mp-h-events">Events</h4>
+          <p class="mp-sub">What your website tells Meta about. Page views are part of the pixel and always sent while it’s on; untick anything you’d rather not send.</p>
+          <div class="mp-events">
+            <label class="mp-ev is-fixed">
+              <input type="checkbox" checked="{{ true }}" disabled="{{ true }}"/>
+              <span><span class="mp-ev-name">Page viewed<span class="mp-ev-code">PageView</span></span><div class="mp-ev-help">Every page of the website. Always on.</div></span>
+            </label>
+            <sc-for list="{{ events }}" as="ev" hint-placeholder-count="7">
+              <label class="mp-ev">
+                <input type="checkbox" checked="{{ ev.on }}" onChange="{{ ev.toggle }}" disabled="{{ readOnly }}"/>
+                <span><span class="mp-ev-name">{{ ev.label }}<span class="mp-ev-code">{{ ev.key }}</span></span><div class="mp-ev-help">{{ ev.help }}</div></span>
+              </label>
+            </sc-for>
+          </div>
+        </section>
+
+        <section class="mp-card {{ dimClass }}" aria-labelledby="mp-h-match">
+          <div class="mp-row">
+            <div>
+              <h4 id="mp-h-match">Advanced matching</h4>
+              <p class="mp-sub">For signed-in customers, also gives Meta their email, phone and customer number — scrambled into a one-way code (hashed) first, so Meta never sees them as readable text. Meta then matches more visits and inquiries to Facebook and Instagram accounts, which improves your ad reporting and targeting.</p>
+              <p class="mp-sub">While this is on, your Privacy Policy and Cookie Policy pages say so automatically.</p>
+            </div>
+            <button type="button" class="switch" role="switch" aria-checked="{{ matchingAria }}" aria-label="Advanced matching on or off" onClick="{{ toggleMatching }}" disabled="{{ readOnly }}" style="background:{{ matchingBg }};"><span style="left:{{ matchingKnob }};"></span></button>
+          </div>
+        </section>
+
+        <div class="mp-save">
+          <button type="button" onClick="{{ save }}" class="btn btn-primary" disabled="{{ saveDisabled }}">{{ saveLabel }}</button>
+          <span class="mp-save-note">{{ saveNote }}</span>
+        </div>
+
+        <section class="mp-card" aria-labelledby="mp-h-check">
+          <h4 id="mp-h-check">Check it’s working</h4>
+          <ol class="mp-steps">
+            <li>Open your website in Google Chrome with Meta’s free <a href="https://chromewebstore.google.com/detail/fdgfkebogiimcoedlicjlajpkdmockpc" target="_blank" rel="noopener">Meta Ads Data Advisor</a> extension (formerly “Meta Pixel Helper”). Its icon lists your pixel ID and each event as it happens. Pause any ad blocker first.</li>
+            <li>Or open <strong>Events Manager → your pixel → Test events</strong>, enter your website address and browse: page views, products, searches and inquiries appear within seconds.</li>
+            <li>The pixel’s status in Events Manager turns <strong>Active</strong> within about 20 minutes of the first visit.</li>
+          </ol>
+        </section>
+      </div>
+    </sc-if>
+  </main>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    admin: null, loaded: false, errorMessage: '', savedMessage: '', saving: false,
+    server: null, form: null, events: [], saved: false, updatedAt: null,
+    newContactCount: 0, newInquiryCount: 0,
+  };
+
+  async componentDidMount() {
+    const { fetchAdminSession, logoutAdmin } = await import('./utils/adminAuth.js');
+    this.logoutAdmin = logoutAdmin;
+    const me = await fetchAdminSession();
+    if (!me) { window.location.href = 'AdminLogin.dc.html'; return; }
+    this.setState({ admin: me });
+    import('./utils/contactBadge.js').then((m) => m.fetchInboxCounts().then((c) => this.setState({ newContactCount: c.contact, newInquiryCount: c.inquiries })));
+    this.load();
+    // Leaving with unsaved changes asks first.
+    this._beforeUnload = (e) => { if (this.isDirty()) { e.preventDefault(); e.returnValue = ''; } };
+    window.addEventListener('beforeunload', this._beforeUnload);
+  }
+
+  componentWillUnmount() {
+    window.removeEventListener('beforeunload', this._beforeUnload);
+  }
+
+  apply(data) {
+    const s = data.settings;
+    const copy = { enabled: s.enabled, pixelId: s.pixelId || '', advancedMatching: s.advancedMatching, events: { ...s.events } };
+    this.setState({
+      loaded: true, server: copy, form: { ...copy, events: { ...copy.events } },
+      events: data.events || [], saved: !!data.saved, updatedAt: data.updatedAt || null,
+    });
+  }
+
+  async load() {
+    try {
+      const res = await fetch('/api/admin/meta-pixel', { credentials: 'same-origin' });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || 'Couldn’t load the Meta Pixel settings. Refresh the page to try again.');
+      this.apply(json.data);
+    } catch (err) {
+      this.setState({ errorMessage: err.message });
+    }
+  }
+
+  isDirty() {
+    const a = this.state.server, b = this.state.form;
+    if (!a || !b) return false;
+    if (a.enabled !== b.enabled || a.advancedMatching !== b.advancedMatching) return true;
+    if (this.cleanId(a.pixelId) !== this.cleanId(b.pixelId)) return true;
+    return Object.keys(a.events).some((k) => a.events[k] !== b.events[k]);
+  }
+
+  cleanId(v) { return String(v || '').replace(/[\s-]/g, ''); }
+
+  // '' when fine, otherwise what to fix.
+  idProblem(form) {
+    const id = this.cleanId(form.pixelId);
+    if (!id) return form.enabled ? 'Enter your pixel ID to switch the pixel on.' : '';
+    if (!/^\d+$/.test(id)) return 'Numbers only — copy the ID from Meta Events Manager.';
+    if (id.length < 10 || id.length > 20) return 'A pixel ID is 15–16 digits long — check you copied all of it.';
+    return '';
+  }
+
+  setForm(patch) {
+    this.setState({ form: { ...this.state.form, ...patch }, savedMessage: '', errorMessage: '' });
+  }
+
+  async save() {
+    const form = this.state.form;
+    if (!form || this.state.saving) return;
+    const problem = this.idProblem(form);
+    if (problem) { this.setState({ errorMessage: problem, savedMessage: '' }); return; }
+    this.setState({ saving: true, errorMessage: '', savedMessage: '' });
+    try {
+      const res = await fetch('/api/admin/meta-pixel', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+        body: JSON.stringify({ ...form, pixelId: this.cleanId(form.pixelId) }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || 'Couldn’t save. Please try again.');
+      this.apply(json.data);
+      const s = json.data.settings;
+      this.setState({
+        saving: false,
+        savedMessage: s.enabled ? 'Saved — the pixel is live on your website now.' : 'Saved — the pixel is off, and no Meta code is added to your website.',
+      });
+    } catch (err) {
+      this.setState({ saving: false, errorMessage: err.message });
+    }
+  }
+
+  renderVals() {
+    const st = this.state;
+    const form = st.form || { enabled: false, pixelId: '', advancedMatching: false, events: {} };
+    const server = st.server || form;
+    const perms = (st.admin && st.admin.permissions) || {};
+    const readOnly = !!st.admin && perms.seo !== 'manage';
+    const dirty = this.isDirty();
+    const problem = st.loaded ? this.idProblem(form) : '';
+    const live = server.enabled && !!server.pixelId;
+    const sw = (on) => ({ bg: on ? 'var(--color-accent)' : 'var(--color-divider)', knob: on ? '21px' : '2px', aria: on ? 'true' : 'false' });
+    const en = sw(form.enabled);
+    const am = sw(form.advancedMatching);
+    const onCount = st.events.filter((e) => server.events[e.key] !== false).length;
+    let when = '';
+    if (st.updatedAt) {
+      try { when = new Date(st.updatedAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch { when = ''; }
+    }
+
+    return {
+      loaded: st.loaded,
+      readOnly,
+      statusClass: live ? 'is-live' : 'is-off',
+      statusTitle: live ? 'Live on your website' : 'Off',
+      statusSub: live
+        ? `Pixel ${server.pixelId} is on every page, sending page views and ${onCount} of ${st.events.length} events${server.advancedMatching ? ', with advanced matching' : ''}.` + (when ? ` Last saved ${when}.` : (st.saved ? '' : ' (The pixel from your Meta setup instructions — save this page to make it your own setting.)'))
+        : 'No Meta code is added to your website, and nothing is sent to Meta.' + (when ? ` Last saved ${when}.` : ''),
+
+      enabledBg: en.bg, enabledKnob: en.knob, enabledAria: en.aria,
+      toggleEnabled: () => this.setForm({ enabled: !form.enabled }),
+      pixelId: form.pixelId,
+      setPixelId: (e) => this.setForm({ pixelId: e.target.value }),
+      idHint: problem || 'The 15–16 digit number Meta shows under your pixel’s name in Events Manager (Data sources).',
+      idHintClass: problem ? 'is-error' : '',
+      dimClass: form.enabled ? '' : 'mp-dim',
+
+      events: st.events.map((ev) => ({
+        key: ev.key, label: ev.label, help: ev.help,
+        on: form.events[ev.key] !== false,
+        toggle: () => this.setForm({ events: { ...form.events, [ev.key]: form.events[ev.key] === false } }),
+      })),
+
+      matchingBg: am.bg, matchingKnob: am.knob, matchingAria: am.aria,
+      toggleMatching: () => this.setForm({ advancedMatching: !form.advancedMatching }),
+
+      save: () => this.save(),
+      saveDisabled: st.saving || readOnly || !st.loaded || (!dirty && st.saved),
+      saveLabel: st.saving ? 'Saving…' : 'Save Meta Pixel Settings',
+      saveNote: readOnly ? 'Your role can view these settings but not change them.'
+        : dirty ? 'You have unsaved changes.'
+        : (st.saved ? 'Changes go live on the website as soon as you save.' : 'Not saved yet — the website is using the pixel from your Meta setup instructions.'),
+
+      errorMessage: st.errorMessage,
+      savedMessage: st.savedMessage,
+      adminName: st.admin ? st.admin.fullName : '',
+      handleLogout: () => this.logoutAdmin && this.logoutAdmin(),
+      newContactCount: st.newContactCount,
+      hasNewContact: st.newContactCount > 0,
+      newInquiryCount: st.newInquiryCount || 0,
+      hasNewInquiry: st.newInquiryCount > 0,
+    };
+  }
+}
+</script>
+</body>
+</html>

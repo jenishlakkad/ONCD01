@@ -693,6 +693,11 @@ class Component extends DCLogic {
     };
   }
 
+  // Meta Pixel "Search" — sent once the visitor stops typing (utils/metaPixel.js).
+  pixelSearch(q, where) {
+    import('./utils/metaPixel.js').then((m) => m.searchTyped(q, where)).catch(() => {});
+  }
+
   renderVals() {
     const cart = this.cart;
     const items = this.state.cartItems;
@@ -813,7 +818,7 @@ class Component extends DCLogic {
       dCategories, shapes, colors, certs, clarities, caratRanges,
       showShapeF: shapeF.show, showCaratF: caratF.show, showColorF: colorF.show, showClarityF: clarityF.show, showCertF: certF.show,
       search: this.state.search,
-      handleSearch: (e) => this.setState({ search: e.target.value, currentPage: 1 }),
+      handleSearch: (e) => { this.setState({ search: e.target.value, currentPage: 1 }); this.pixelSearch(e.target.value, 'Diamonds'); },
       sortBy: this.state.sortBy, showPriceSort,
       ...this.saleVals(),
       handleSort: (e) => this.setState({ sortBy: e.target.value, currentPage: 1 }),
