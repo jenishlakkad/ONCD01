@@ -26,6 +26,7 @@ a:hover{color:var(--color-accent-700)}
 .legal-toc a:hover{opacity:1;color:var(--color-accent-700);}
 .legal-body h3{margin-top:36px;font-size:19px;}
 .legal-body h3:first-of-type{margin-top:0;}
+.legal-body .legal-sub{margin:22px 0 0;font-size:15.5px;}
 .legal-body p{margin-top:10px;opacity:.85;}
 .legal-body ul{margin:10px 0 0;padding-left:20px;opacity:.85;}
 .legal-body li{margin-top:6px;}
@@ -110,8 +111,7 @@ a:hover{color:var(--color-accent-700)}
         <a href="#scope">1. What This Policy Covers</a>
         <a href="#essential">2. Essential Cookies We Use</a>
         <a href="#storage">3. Local Storage (Not a Cookie, But Similar)</a>
-        <sc-if value="{{ pixelOff }}" hint-placeholder-val="{{ true }}"><a href="#none">4. No Advertising or Tracking Cookies</a></sc-if>
-        <sc-if value="{{ pixelOn }}" hint-placeholder-val="{{ false }}"><a href="#none">4. Advertising Cookies (Meta Pixel)</a></sc-if>
+        <a href="#none">4. {{ sec4Title }}</a>
         <a href="#manage">5. Managing Cookies</a>
         <a href="#changes">6. Changes to This Policy</a>
         <a href="#contact">7. Contact Us</a>
@@ -145,12 +145,12 @@ a:hover{color:var(--color-accent-700)}
       </ul>
       <p>This information stays on your device and is not sent to us unless you submit an inquiry or are logged in and it needs to sync to your account. Items you save for later are not kept here — they are stored with your account. You can clear all of it at any time through your browser's settings.</p>
 
-      <sc-if value="{{ pixelOff }}" hint-placeholder-val="{{ true }}">
-        <h3 id="none">4. No Advertising or Tracking Cookies</h3>
+      <h3 id="none">4. {{ sec4Title }}</h3>
+      <sc-if value="{{ tagsOff }}" hint-placeholder-val="{{ true }}">
         <p>We do not use third-party advertising cookies, analytics cookies, or cross-site tracking pixels on this Site. If that changes in the future, we will update this Policy to describe what's added and why.</p>
       </sc-if>
-      <sc-if value="{{ pixelOn }}" hint-placeholder-val="{{ false }}">
-        <h3 id="none">4. Advertising Cookies (Meta Pixel)</h3>
+      <sc-if value="{{ metaOn }}" hint-placeholder-val="{{ false }}">
+        <sc-if value="{{ bothTags }}" hint-placeholder-val="{{ false }}"><h4 class="legal-sub">Meta Pixel</h4></sc-if>
         <p>We use the Meta Pixel, a tool from Meta Platforms (the company behind Facebook and Instagram), to measure how well our adverts on those platforms work and to show our adverts to people who have visited this Site.</p>
         <p>While you browse, the Meta Pixel tells Meta which pages you visit and what you do here — for example viewing or searching for a product, adding an item to your Inquiry Cart, saving an item, sending an inquiry or a message, or creating an account — along with technical details such as your browser and IP address. Meta may link this activity to your Facebook or Instagram account if you have one.</p>
         <sc-if value="{{ pixelMatching }}" hint-placeholder-val="{{ false }}">
@@ -160,7 +160,21 @@ a:hover{color:var(--color-accent-700)}
           <tr><th>Cookie</th><th>Purpose</th><th>Duration</th></tr>
           <tr><td><code>_fbp</code></td><td>Set by the Meta Pixel to recognise your browser between visits, so Meta can measure and deliver our adverts.</td><td>90 days</td></tr>
         </table>
-        <p>Meta may also use its own cookies, as described in <a href="https://www.facebook.com/privacy/policies/cookies/" target="_blank" rel="noopener">Meta's Cookies Policy</a>. You can block or delete these cookies in your browser (see "Managing Cookies" below), and choose which adverts you see on Facebook and Instagram in your <a href="https://www.facebook.com/adpreferences" target="_blank" rel="noopener">Meta ad preferences</a>. We do not use any analytics cookies or other advertising or tracking tools on this Site.</p>
+        <p>Meta may also use its own cookies, as described in <a href="https://www.facebook.com/privacy/policies/cookies/" target="_blank" rel="noopener">Meta's Cookies Policy</a>. You can block or delete these cookies in your browser (see "Managing Cookies" below), and choose which adverts you see on Facebook and Instagram in your <a href="https://www.facebook.com/adpreferences" target="_blank" rel="noopener">Meta ad preferences</a>.</p>
+      </sc-if>
+      <sc-if value="{{ gtmOn }}" hint-placeholder-val="{{ false }}">
+        <sc-if value="{{ bothTags }}" hint-placeholder-val="{{ false }}"><h4 class="legal-sub">Google Tag Manager and Google's tools</h4></sc-if>
+        <p>We use Google Tag Manager to load Google's measurement and advertising tools on this Site, such as Google Analytics and Google Ads conversion tracking.</p>
+        <p>While you browse, these tools tell Google which pages you visit and what you do here — for example viewing or searching for a product, adding an item to your Inquiry Cart, saving an item, sending an inquiry or a message, or creating an account — along with technical details such as your browser and approximate location. We use this to understand how the Site is used and to measure our adverts on Google.</p>
+        <table>
+          <tr><th>Cookie</th><th>Purpose</th><th>Duration</th></tr>
+          <tr><td><code>_ga</code>, <code>_ga_*</code></td><td>Set by Google Analytics to tell visitors apart, so visits and pages can be counted.</td><td>Up to 2 years</td></tr>
+          <tr><td><code>_gcl_au</code></td><td>Set by Google Ads to link a click on one of our adverts to what happens afterwards on this Site.</td><td>90 days</td></tr>
+        </table>
+        <p>How Google uses this information is explained at <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">How Google uses information from sites that use its services</a>. You can turn off personalised Google adverts in <a href="https://myadcenter.google.com/" target="_blank" rel="noopener">My Ad Center</a>, and stop Google Analytics on every website with Google's <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">opt-out browser add-on</a>.</p>
+      </sc-if>
+      <sc-if value="{{ tagsOn }}" hint-placeholder-val="{{ false }}">
+        <p>Apart from the tools described in this section, we do not use any other advertising, analytics or tracking tools on this Site.</p>
       </sc-if>
 
       <h3 id="manage">5. Managing Cookies</h3>
@@ -302,11 +316,31 @@ class Component extends DCLogic {
     const cart = this.cart;
     const items = this.state.cartItems;
     return {
-      // Section 4 follows Admin › Meta Pixel: the server adds window.__oncdPixel
-      // to the page only while the pixel is on (server/lib/metaPixel.js).
-      pixelOn: !!window.__oncdPixel,
-      pixelOff: !window.__oncdPixel,
-      pixelMatching: !!(window.__oncdPixel && window.__oncdPixel.matching),
+      // Section 4 and its contents line follow the marketing tags switched on in the admin panel: the
+      // server adds window.__oncdTags only while one is on (server/lib/siteTags.js).
+      ...(() => {
+        const tg = window.__oncdTags || null;
+        const metaOn = !!(tg && tg.meta);
+        const gtmOn = !!(tg && tg.gtm);
+        return {
+          metaOn, gtmOn, tagsOn: metaOn || gtmOn, tagsOff: !metaOn && !gtmOn,
+          pixelMatching: !!(metaOn && tg.meta.matching),
+          bothTags: metaOn && gtmOn,
+          sec4Title: metaOn && gtmOn ? 'Advertising and Analytics Cookies'
+            : metaOn ? 'Advertising Cookies (Meta Pixel)'
+            : gtmOn ? 'Analytics and Advertising Cookies (Google)'
+            : 'No Advertising or Tracking Cookies',
+          toolsUse: metaOn && gtmOn
+            ? 'the Meta Pixel and Google Tag Manager (with Google tools such as Google Analytics and Google Ads) to understand how the Site is used, measure our adverts and show them to people who have visited this Site'
+            : metaOn ? 'the Meta Pixel to measure our adverts on Facebook and Instagram and to show them to people who have visited this Site'
+            : 'Google Tag Manager, with Google tools such as Google Analytics and Google Ads, to understand how the Site is used and to measure our adverts on Google',
+          shareWho: metaOn && gtmOn ? 'Meta Platforms and Google also receive' : metaOn ? 'Meta Platforms also receives' : 'Google also receives',
+          shareHow: metaOn && gtmOn ? 'through the Meta Pixel and Google’s tools' : metaOn ? 'through the Meta Pixel' : 'through Google Tag Manager and the Google tools it loads',
+          shareUse: metaOn && gtmOn ? 'which they use to measure and deliver our adverts and handle under their own privacy policies'
+            : metaOn ? 'which Meta uses to measure and deliver our adverts and handles under its own privacy policy'
+            : 'which Google uses to provide those measurement and advertising services and handles under its own privacy policy',
+        };
+      })(),
       showDiamonds: this.state.showDiamonds, showJewelry: this.state.showJewelry, showGemstones: this.state.showGemstones,
       footerTagline: footerTaglineFor(this.state.showDiamonds, this.state.showJewelry, this.state.showGemstones),
       footerEmail: this.state.settings.supportEmail || this.state.settings.inquiryEmail || '',

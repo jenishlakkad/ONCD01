@@ -17,8 +17,8 @@ router.use(requireAdmin, requirePermission('seo', 'manage'));
 
 router.get('/', asyncRoute(async (req, res) => {
   const rows = await db.all(
-    // Keys starting with '_' are site-wide settings kept in this table (the
-    // Meta Pixel — lib/metaPixel.js), not pages.
+    // Keys starting with '_' are the marketing tags' settings kept in this
+    // table (Meta Pixel, Google Tag Manager — lib/tagSettingsStore.js), not pages.
     "SELECT page_key AS \"pageKey\", meta_title AS \"metaTitle\", meta_description AS \"metaDescription\" FROM seo_pages WHERE page_key NOT LIKE '\\_%' ORDER BY page_key"
   );
   res.json({ data: rows });

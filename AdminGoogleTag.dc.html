@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Tag Manager — ONCD Admin</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#201d18">
+<script src="./utils/diamondLoader.js"></script>
+<script src="./utils/adminShell.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/classical-bfa1ee02-3acf-47cd-8e53-2a3b514f5f0a/styles.css">
+<style>
+body{margin:0}
+a{color:var(--color-accent);text-decoration:none}
+a:hover{color:var(--color-accent-700)}
+.side-item{display:flex;align-items:center;gap:12px;padding:11px 16px;border-radius:var(--radius-md);font-size:13.5px;color:var(--color-neutral-300);transition:background .2s,color .2s;}
+.side-item:hover{background:rgba(248,244,244,.06);color:#f8f4f4;}
+.side-item.active{background:var(--color-accent-900);color:var(--color-accent-300);}
+
+.gt-wrap{display:flex;flex-direction:column;gap:16px;max-width:780px;}
+.gt-status{display:flex;align-items:flex-start;gap:14px;border-radius:var(--radius-md);padding:16px 18px;border:1px solid var(--color-divider);}
+.gt-status.is-live{border-color:#bfe0c8;background:#f1faf3;}
+.gt-status.is-off{background:var(--color-neutral-50,#f7f5f2);}
+.gt-dot{width:12px;height:12px;border-radius:50%;flex:none;margin-top:4px;background:var(--color-neutral-400,#a39e96);}
+.gt-status.is-live .gt-dot{background:#2f9a55;box-shadow:0 0 0 4px rgba(47,154,85,.16);}
+.gt-status strong{font-size:15px;}
+.gt-status-sub{font-size:13px;opacity:.75;margin-top:3px;line-height:1.5;word-break:break-word;}
+.gt-card{border:1px solid var(--color-divider);border-radius:var(--radius-md);padding:20px;}
+.gt-card h4{margin:0;}
+.gt-sub{font-size:13px;opacity:.7;margin:6px 0 0;line-height:1.55;}
+.gt-row{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;}
+.gt-field{margin-top:18px;max-width:420px;}
+.gt-field .input{font-variant-numeric:tabular-nums;letter-spacing:.04em;text-transform:uppercase;}
+.gt-hint{font-size:12.5px;opacity:.7;margin-top:6px;line-height:1.5;}
+.gt-hint.is-error{opacity:1;color:#b3261e;}
+.gt-link{display:inline-block;font-size:13px;margin-top:12px;}
+.gt-warn{border:1px solid #f0d9a8;background:#fff8ea;border-radius:var(--radius-md);padding:14px 16px;font-size:13.5px;line-height:1.55;}
+.gt-events{margin-top:14px;border-top:1px solid var(--color-divider);}
+.gt-ev{padding:12px 2px;border-bottom:1px solid var(--color-divider);}
+.gt-ev:last-child{border-bottom:none;}
+.gt-ev-name{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;font-weight:600;background:var(--color-accent-100);color:var(--color-accent-900);border-radius:6px;padding:2px 8px;}
+.gt-ev-when{font-size:13.5px;margin-top:6px;line-height:1.5;}
+.gt-ev-data{font-size:12.5px;opacity:.65;margin-top:3px;line-height:1.5;word-break:break-word;}
+.gt-how{margin:14px 0 0;padding:12px 14px;border-radius:var(--radius-md);background:var(--color-neutral-50,#f7f5f2);font-size:13px;line-height:1.6;}
+.gt-save{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.gt-save-note{font-size:13px;opacity:.75;}
+.gt-steps{margin:12px 0 0;padding-left:20px;font-size:13.5px;line-height:1.65;}
+.gt-steps li{margin-bottom:6px;}
+.gt-msg{font-size:13px;margin:-16px 0 0;}
+.gt-msg.is-error{color:#b3261e;}
+.gt-msg.is-ok{color:#2f7a45;}
+.gt-dim{opacity:.55;}
+.switch{width:42px;height:23px;border-radius:999px;border:none;cursor:pointer;position:relative;padding:0;flex:none;margin-top:2px;}
+.switch span{position:absolute;top:2px;width:19px;height:19px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:var(--shadow-sm);}
+.switch:disabled{cursor:not-allowed;opacity:.5;}
+@media (max-width:767px){
+  .gt-card{padding:16px;}
+  .gt-field{max-width:none;}
+  .gt-save .btn{width:100%;min-height:48px;}
+}
+</style>
+</helmet>
+
+<div class="adm-shell" style="background:var(--color-bg);color:var(--color-text);">
+  <aside style="background:var(--color-neutral-900);color:var(--color-neutral-300);padding:24px 16px;display:flex;flex-direction:column;gap:4px;">
+    <div style="font-family:var(--font-heading);font-weight:600;font-size:17px;color:#f8f4f4;letter-spacing:.08em;padding:0 8px 20px;"><a href="AdminDashboard.dc.html" class="brand-link" aria-label="Admin dashboard">ONCD ADMIN</a></div>
+    <button type="button" class="adm-menu-btn" aria-expanded="false" aria-label="Open the admin menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu<span class="cur"></span></button>
+    <a href="AdminDashboard.dc.html" class="side-item" data-perm="dashboard">Dashboard</a>
+    <div class="side-sec" data-sec="customers">
+      <div class="side-h">Customers</div>
+      <a href="AdminInquiries.dc.html" class="side-item" data-perm="contact">Inquiries
+        <sc-if value="{{ hasNewInquiry }}" hint-placeholder-val="{{ false }}">
+          <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newInquiryCount }}</span>
+        </sc-if>
+      </a>
+      <a href="AdminContact.dc.html" class="side-item" data-perm="contact">Contact Messages
+        <sc-if value="{{ hasNewContact }}" hint-placeholder-val="{{ false }}">
+          <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newContactCount }}</span>
+        </sc-if>
+      </a>
+      <a href="AdminUsers.dc.html" class="side-item" data-perm="users">User Approval</a>
+      <a href="AdminExclusive.dc.html" class="side-item" data-perm="exclusive">Exclusive Collection</a>
+    </div>
+    <div class="side-sec" data-sec="catalog">
+      <div class="side-h">Catalog</div>
+      <a href="AdminProducts.dc.html" class="side-item" data-perm="products">Products</a>
+      <a href="AdminCategories.dc.html" class="side-item" data-perm="categories">Categories</a>
+      <a href="AdminAttributes.dc.html" class="side-item" data-perm="categories">Attributes</a>
+      <a href="AdminSales.dc.html" class="side-item" data-perm="products">Sales &amp; Discounts</a>
+      <a href="AdminProductTypes.dc.html" class="side-item" data-perm="producttypes">Product Types</a>
+    </div>
+    <div class="side-sec" data-sec="website">
+      <div class="side-h">Website</div>
+      <a href="AdminHomepage.dc.html" class="side-item" data-perm="homepage">Homepage</a>
+      <a href="AdminAbout.dc.html" class="side-item" data-perm="about">About Page</a>
+      <a href="AdminSeo.dc.html" class="side-item" data-perm="seo">SEO</a>
+      <a href="AdminMetaPixel.dc.html" class="side-item" data-perm="seo">Meta Pixel</a>
+      <a href="AdminGoogleTag.dc.html" class="side-item active" data-perm="seo" aria-current="page">Google Tag Manager</a>
+    </div>
+    <div class="side-sec" data-sec="system">
+      <div class="side-h">System</div>
+      <a href="AdminSettings.dc.html" class="side-item" data-perm="settings">Settings</a>
+      <a href="AdminRoles.dc.html" class="side-item" data-perm="roles">Roles</a>
+      <a href="AdminAudit.dc.html" class="side-item" data-perm="audit">Audit Reports</a>
+    </div>
+    <div class="adm-back" style="margin-top:auto;padding-top:20px;border-top:1px solid rgba(248,244,244,.1);">
+      <a href="Home.dc.html" class="side-item" style="color:var(--color-neutral-300);">← Back to Website</a>
+    </div>
+  </aside>
+
+  <main style="padding:32px 40px 80px;max-width:1180px;">
+    <div class="adm-page-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;">
+      <div><h6 style="color:var(--color-accent-700);">Website</h6><h1 style="font-size:28px;margin-top:6px;">Google Tag Manager</h1></div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <oncd-help page="googletag"></oncd-help>
+        <div class="tag tag-outline">Admin: {{ adminName }}</div>
+        <button onClick="{{ handleLogout }}" class="btn btn-ghost" style="padding:6px 10px;font-size:12px;">Log Out</button>
+      </div>
+    </div>
+
+    <sc-if value="{{ errorMessage }}" hint-placeholder-val="{{ false }}">
+      <p class="gt-msg is-error" role="alert">{{ errorMessage }}</p>
+    </sc-if>
+    <sc-if value="{{ savedMessage }}" hint-placeholder-val="{{ false }}">
+      <p class="gt-msg is-ok" role="status">{{ savedMessage }}</p>
+    </sc-if>
+
+    <sc-if value="{{ loaded }}" hint-placeholder-val="{{ true }}">
+      <div class="gt-wrap">
+        <div class="gt-status {{ statusClass }}" role="status">
+          <span class="gt-dot" aria-hidden="true"></span>
+          <div>
+            <strong>{{ statusTitle }}</strong>
+            <div class="gt-status-sub">{{ statusSub }}</div>
+          </div>
+        </div>
+
+        <section class="gt-card" aria-labelledby="gt-h-container">
+          <div class="gt-row">
+            <div>
+              <h4 id="gt-h-container">Container</h4>
+              <p class="gt-sub">Adds your Tag Manager container to every page of your website, so the tags you set up in Tag Manager (Google Analytics, Google Ads and others) run there. The admin panel is never tracked.</p>
+            </div>
+            <button type="button" class="switch" role="switch" aria-checked="{{ enabledAria }}" aria-label="Google Tag Manager on or off" onClick="{{ toggleEnabled }}" disabled="{{ readOnly }}" style="background:{{ enabledBg }};"><span style="left:{{ enabledKnob }};"></span></button>
+          </div>
+          <div class="field gt-field">
+            <label for="gt-container-id">Container ID</label>
+            <input id="gt-container-id" class="input" autocomplete="off" spellcheck="false" maxlength="20" value="{{ containerId }}" onChange="{{ setContainerId }}" placeholder="GTM-XXXXXXX" aria-describedby="gt-id-hint" disabled="{{ readOnly }}"/>
+            <div id="gt-id-hint" class="gt-hint {{ idHintClass }}">{{ idHint }}</div>
+          </div>
+          <a class="gt-link" href="https://tagmanager.google.com/" target="_blank" rel="noopener">Open Google Tag Manager ↗</a>
+        </section>
+
+        <sc-if value="{{ metaPixelLive }}" hint-placeholder-val="{{ false }}">
+          <div class="gt-warn" role="note"><strong>Don’t add the Meta Pixel inside Tag Manager.</strong> Your website already sends it (<a href="AdminMetaPixel.dc.html">Admin › Meta Pixel</a>), so a second copy in Tag Manager would count every visit and inquiry twice.</div>
+        </sc-if>
+
+        <section class="gt-card" aria-labelledby="gt-h-events">
+          <h4 id="gt-h-events">Events your website sends to Tag Manager</h4>
+          <p class="gt-sub">These go into Tag Manager’s data layer under Google Analytics 4’s standard names, ready to use as triggers — no extra code needed.</p>
+          <div class="gt-events">
+            <sc-for list="{{ events }}" as="ev" hint-placeholder-count="7">
+              <div class="gt-ev">
+                <span class="gt-ev-name">{{ ev.name }}</span>
+                <div class="gt-ev-when">{{ ev.when }}</div>
+                <div class="gt-ev-data">Data: {{ ev.data }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div class="gt-how"><strong>To use one in Tag Manager:</strong> Triggers → New → <strong>Custom Event</strong> → type the event name exactly as shown (for example <code>generate_lead</code>) → Save. Then pick that trigger in your tag — for example a Google Ads Conversion tag to count inquiries.</div>
+        </section>
+
+        <div class="gt-save">
+          <button type="button" onClick="{{ save }}" class="btn btn-primary" disabled="{{ saveDisabled }}">{{ saveLabel }}</button>
+          <span class="gt-save-note">{{ saveNote }}</span>
+        </div>
+
+        <section class="gt-card" aria-labelledby="gt-h-check">
+          <h4 id="gt-h-check">Check it’s working</h4>
+          <ol class="gt-steps">
+            <li>In Tag Manager, click <strong>Preview</strong>, enter your website address and click <strong>Connect</strong>. Your website opens with Tag Assistant, which should say <strong>Connected</strong> and show your container ID.</li>
+            <li>Browse the website — open a product, search, add to the inquiry cart. Each event (<code>view_item</code>, <code>search</code>, <code>add_to_cart</code>…) appears in Tag Assistant with the tags it fired.</li>
+            <li>Tags you add or change in Tag Manager only reach your website after you click <strong>Submit → Publish</strong> in Tag Manager.</li>
+          </ol>
+        </section>
+      </div>
+    </sc-if>
+  </main>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    admin: null, loaded: false, errorMessage: '', savedMessage: '', saving: false,
+    server: null, form: null, events: [], saved: false, updatedAt: null, metaPixelLive: false,
+    newContactCount: 0, newInquiryCount: 0,
+  };
+
+  async componentDidMount() {
+    const { fetchAdminSession, logoutAdmin } = await import('./utils/adminAuth.js');
+    this.logoutAdmin = logoutAdmin;
+    const me = await fetchAdminSession();
+    if (!me) { window.location.href = 'AdminLogin.dc.html'; return; }
+    this.setState({ admin: me });
+    import('./utils/contactBadge.js').then((m) => m.fetchInboxCounts().then((c) => this.setState({ newContactCount: c.contact, newInquiryCount: c.inquiries })));
+    this.load();
+    this._beforeUnload = (e) => { if (this.isDirty()) { e.preventDefault(); e.returnValue = ''; } };
+    window.addEventListener('beforeunload', this._beforeUnload);
+  }
+
+  componentWillUnmount() {
+    window.removeEventListener('beforeunload', this._beforeUnload);
+  }
+
+  apply(data) {
+    const s = data.settings;
+    const copy = { enabled: s.enabled, containerId: s.containerId || '' };
+    this.setState({
+      loaded: true, server: copy, form: { ...copy },
+      events: data.events || [], saved: !!data.saved, updatedAt: data.updatedAt || null,
+      metaPixelLive: !!data.metaPixelLive,
+    });
+  }
+
+  async load() {
+    try {
+      const res = await fetch('/api/admin/google-tag', { credentials: 'same-origin' });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || 'Couldn’t load the Google Tag Manager settings. Refresh the page to try again.');
+      this.apply(json.data);
+    } catch (err) {
+      this.setState({ errorMessage: err.message });
+    }
+  }
+
+  cleanId(v) { return String(v || '').replace(/\s+/g, '').toUpperCase(); }
+
+  isDirty() {
+    const a = this.state.server, b = this.state.form;
+    if (!a || !b) return false;
+    return a.enabled !== b.enabled || this.cleanId(a.containerId) !== this.cleanId(b.containerId);
+  }
+
+  // '' when fine, otherwise what to fix.
+  idProblem(form) {
+    const id = this.cleanId(form.containerId);
+    if (!id) return form.enabled ? 'Enter your container ID to switch Tag Manager on.' : '';
+    if (!/^GTM-/.test(id)) return 'A container ID starts with “GTM-” (an ID starting with G- or AW- is not a Tag Manager container).';
+    if (!/^GTM-[A-Z0-9]{4,12}$/.test(id)) return 'Letters and numbers only after “GTM-”, like GTM-MBH4FFC5.';
+    return '';
+  }
+
+  setForm(patch) {
+    this.setState({ form: { ...this.state.form, ...patch }, savedMessage: '', errorMessage: '' });
+  }
+
+  async save() {
+    const form = this.state.form;
+    if (!form || this.state.saving) return;
+    const problem = this.idProblem(form);
+    if (problem) { this.setState({ errorMessage: problem, savedMessage: '' }); return; }
+    this.setState({ saving: true, errorMessage: '', savedMessage: '' });
+    try {
+      const res = await fetch('/api/admin/google-tag', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+        body: JSON.stringify({ enabled: form.enabled, containerId: this.cleanId(form.containerId) }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || 'Couldn’t save. Please try again.');
+      this.apply(json.data);
+      this.setState({
+        saving: false,
+        savedMessage: json.data.settings.enabled ? 'Saved — Tag Manager is live on your website now.' : 'Saved — Tag Manager is off, and its code is removed from your website.',
+      });
+    } catch (err) {
+      this.setState({ saving: false, errorMessage: err.message });
+    }
+  }
+
+  renderVals() {
+    const st = this.state;
+    const form = st.form || { enabled: false, containerId: '' };
+    const server = st.server || form;
+    const perms = (st.admin && st.admin.permissions) || {};
+    const readOnly = !!st.admin && perms.seo !== 'manage';
+    const dirty = this.isDirty();
+    const problem = st.loaded ? this.idProblem(form) : '';
+    const live = server.enabled && !!server.containerId;
+    const on = !!form.enabled;
+    let when = '';
+    if (st.updatedAt) {
+      try { when = new Date(st.updatedAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch { when = ''; }
+    }
+    return {
+      loaded: st.loaded,
+      readOnly,
+      statusClass: live ? 'is-live' : 'is-off',
+      statusTitle: live ? 'Live on your website' : 'Off',
+      statusSub: live
+        ? `Container ${server.containerId} is on every page of the website.` + (when ? ` Last saved ${when}.` : (st.saved ? '' : ' (The container from your Google setup instructions — save this page to make it your own setting.)'))
+        : 'No Tag Manager code is added to your website.' + (when ? ` Last saved ${when}.` : ''),
+      enabledBg: on ? 'var(--color-accent)' : 'var(--color-divider)',
+      enabledKnob: on ? '21px' : '2px',
+      enabledAria: on ? 'true' : 'false',
+      toggleEnabled: () => this.setForm({ enabled: !form.enabled }),
+      containerId: form.containerId,
+      setContainerId: (e) => this.setForm({ containerId: e.target.value }),
+      idHint: problem || 'Starts with “GTM-”. It’s shown at the top of your container in Google Tag Manager, next to the workspace name.',
+      idHintClass: problem ? 'is-error' : '',
+      metaPixelLive: st.metaPixelLive,
+      events: st.events,
+      save: () => this.save(),
+      saveDisabled: st.saving || readOnly || !st.loaded || (!dirty && st.saved),
+      saveLabel: st.saving ? 'Saving…' : 'Save Tag Manager Settings',
+      saveNote: readOnly ? 'Your role can view these settings but not change them.'
+        : dirty ? 'You have unsaved changes.'
+        : (st.saved ? 'Changes go live on the website as soon as you save.' : 'Not saved yet — the website is using the container from your Google setup instructions.'),
+      errorMessage: st.errorMessage,
+      savedMessage: st.savedMessage,
+      adminName: st.admin ? st.admin.fullName : '',
+      handleLogout: () => this.logoutAdmin && this.logoutAdmin(),
+      newContactCount: st.newContactCount,
+      hasNewContact: st.newContactCount > 0,
+      newInquiryCount: st.newInquiryCount || 0,
+      hasNewInquiry: st.newInquiryCount > 0,
+    };
+  }
+}
+</script>
+</body>
+</html>

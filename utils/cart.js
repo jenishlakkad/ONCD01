@@ -6,7 +6,7 @@
 import { inquiryTitle, inquirySpecRows, inquiryPriceLabel } from './inquiryItem.js';
 import { refFor, rememberNote, pendingFor } from './inquiryRef.js';
 import { readCachedTypeVisibility } from './productTypes.js';
-import { trackAddToCart, trackLead } from './metaPixel.js';
+import { trackAddToCart, trackLead } from './tracking.js';
 
 const KEY = 'aurum_cart_v1';
 

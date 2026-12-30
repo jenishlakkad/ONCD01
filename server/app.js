@@ -57,6 +57,7 @@ app.use('/api/admin/homepage', require('./routes/adminHomepagePostgres'));
 app.use('/api/admin/about', require('./routes/adminAboutPostgres'));
 app.use('/api/admin/seo', require('./routes/adminSeoPostgres'));
 app.use('/api/admin/meta-pixel', require('./routes/adminMetaPixelPostgres'));
+app.use('/api/admin/google-tag', require('./routes/adminGoogleTagPostgres'));
 app.use('/api/admin/settings', require('./routes/adminSettingsPostgres'));
 app.use('/api/admin/roles', require('./routes/adminRolesPostgres'));
 app.use('/api/admin/audit', require('./routes/adminAuditPostgres'));
@@ -114,10 +115,10 @@ app.get('/', (req, res) => res.redirect(302, '/Home.dc.html'));
   });
 }
 app.get('/favicon.ico', (req, res) => res.redirect(301, '/favicon-32.png'));
-// Storefront pages get the Meta Pixel base code in their <head> while it's
-// switched on in Admin › Meta Pixel (lib/metaPixel.js); otherwise, and for
+// Storefront pages get the marketing tags switched on in the admin panel
+// (Meta Pixel, Google Tag Manager — lib/siteTags.js); otherwise, and for
 // every other file, the plain file below.
-app.use(require('./lib/metaPixel').pageMiddleware(env.rootDir));
+app.use(require('./lib/siteTags').pageMiddleware(env.rootDir));
 const servePublic = express.static(env.rootDir, { dotfiles: 'deny', index: false });
 app.use((req, res, next) => {
   if ((req.method === 'GET' || req.method === 'HEAD') && PUBLIC_FILE.test(req.path) && !req.path.includes('..')) {

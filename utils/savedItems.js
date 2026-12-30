@@ -3,7 +3,7 @@
 // items only make sense for an identified account (guests are redirected to
 // Login.dc.html before they can save anything).
 
-import { trackAddToWishlist } from './metaPixel.js';
+import { trackAddToWishlist } from './tracking.js';
 
 export async function getSavedSkus() {
   try {

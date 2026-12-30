@@ -1,27 +1,17 @@
-// Meta (Facebook) Pixel — the settings behind Admin › Meta Pixel, and the
-// base code every storefront page gets in its <head>.
+// Meta (Facebook) Pixel — the settings behind Admin › Meta Pixel and the
+// base code storefront pages get in their <head> (added by lib/siteTags.js,
+// so the pages carry no tracking code and admin pages are never tracked).
 //
-// How it reaches the pages: the server adds the snippet to each storefront
-// .dc.html page as it sends it (pageMiddleware below), so the pages
-// themselves carry no tracking code, a change in the admin panel is live on
-// the next page load, and admin pages are never tracked.
+// Settings: reserved seo_pages row '_meta_pixel' (lib/tagSettingsStore.js).
+// Until someone saves Admin › Meta Pixel there is no row: the pixel from
+// Meta's setup instructions (DEFAULT_PIXEL_ID) is on, with every event, and
+// advanced matching is off.
 //
-// Where the settings live: one reserved row in seo_pages (page_key
-// '_meta_pixel'). seo_pages already holds what goes into each page's <head>,
-// and a new row needs no schema change. meta_description holds the settings
-// as JSON. The SEO page and the public SEO route never touch keys that start
-// with '_' (routes/seoPostgres.js, routes/adminSeoPostgres.js).
-//
-// Until someone saves Admin › Meta Pixel for the first time there is no row:
-// the pixel from Meta's setup instructions (DEFAULT_PIXEL_ID) is on, with
-// every event, and advanced matching is off.
-//
-// Storefront events (fbq('track', …)) are sent by utils/metaPixel.js; the
-// snippet hands it the settings as window.__oncdPixel.
+// Storefront events (fbq('track', …)) are sent by utils/tracking.js.
 
-const fs = require('fs');
-const path = require('path');
+const crypto = require('crypto');
 const db = require('../db/postgres');
+const { createStore, scriptJson } = require('./tagSettingsStore');
 
 const ROW_KEY = '_meta_pixel';
 const DEFAULT_PIXEL_ID = '1211623948055926';
@@ -70,42 +60,11 @@ function normalize(raw) {
   };
 }
 
-// ── Reading the settings ─────────────────────────────────────────────
-// Every storefront page view needs them, so they're kept in memory and
-// re-read every 30 seconds (a save refreshes them at once).
-const TTL_MS = 30 * 1000;
-let cache = null; // { at, value: { settings, saved, updatedAt } }
-let inflight = null;
+const store = createStore({ key: ROW_KEY, label: 'Meta Pixel settings (Admin › Meta Pixel)', normalize });
 
-async function readRow() {
-  const row = await db.get('SELECT meta_description, updated_at FROM seo_pages WHERE page_key = $1', [ROW_KEY]);
-  if (!row) return { settings: defaults(), saved: false, updatedAt: null };
-  let parsed = null;
-  try { parsed = JSON.parse(row.meta_description || 'null'); } catch (_) { parsed = null; }
-  return { settings: normalize(parsed), saved: true, updatedAt: row.updated_at || null };
-}
-
-// { settings, saved, updatedAt }. Throws only if the database can't be
-// reached and nothing has been read yet.
-async function getState({ fresh = false } = {}) {
-  if (!fresh && cache && Date.now() - cache.at < TTL_MS) return cache.value;
-  if (!inflight) {
-    inflight = readRow()
-      .then((value) => { cache = { at: Date.now(), value }; return value; })
-      .finally(() => { inflight = null; });
-  }
-  try {
-    return await inflight;
-  } catch (err) {
-    // A brief database hiccup keeps the last known settings rather than
-    // switching tracking on or off by accident.
-    if (cache) return cache.value;
-    throw err;
-  }
-}
-
-async function getSettings() {
-  return (await getState()).settings;
+// Is the pixel to be added to pages?
+function isLive(settings) {
+  return !!(settings && settings.enabled && isValidPixelId(settings.pixelId));
 }
 
 // ── Saving (Admin › Meta Pixel) ──────────────────────────────────────
@@ -125,25 +84,12 @@ function validate(body) {
   return { settings: { enabled, pixelId, events, advancedMatching: b.advancedMatching === true } };
 }
 
-async function save(settings) {
-  const clean = normalize(settings);
-  await db.query(
-    `INSERT INTO seo_pages (page_key, meta_title, meta_description, updated_at)
-     VALUES ($1, $2, $3, NOW())
-     ON CONFLICT (page_key) DO UPDATE SET meta_title = EXCLUDED.meta_title, meta_description = EXCLUDED.meta_description, updated_at = NOW()`,
-    [ROW_KEY, 'Meta Pixel settings (Admin › Meta Pixel)', JSON.stringify(clean)]
-  );
-  cache = null;
-  return getState({ fresh: true });
-}
-
 // ── Advanced matching ────────────────────────────────────────────────
 // For a signed-in customer the pixel's init call carries their email,
 // phone and customer number — normalised the way Meta asks (lowercase
 // email, phone digits with country code) and SHA-256 hashed here, so the
 // readable values never appear in the page or reach Meta. Looked up once
 // every few minutes per customer, not on every page.
-const crypto = require('crypto');
 const sha256 = (s) => crypto.createHash('sha256').update(s, 'utf8').digest('hex');
 const MATCH_TTL_MS = 5 * 60 * 1000;
 const matchCache = new Map(); // customerId -> { at, data }
@@ -166,34 +112,28 @@ async function matchingDataFor(customerId) {
   return data;
 }
 
-function sessionCustomerId(req) {
+// The hashed details for this request's signed-in customer, or null
+// (matching off, signed out, or the lookup failed).
+async function userDataFor(req, settings) {
+  if (!settings || !settings.advancedMatching) return null;
   const n = Number(req && req.session ? req.session.customerId : null);
-  return Number.isSafeInteger(n) && n > 0 ? n : null;
+  if (!Number.isSafeInteger(n) || n <= 0) return null;
+  try { return await matchingDataFor(n); } catch (_) { return null; }
 }
 
-// ── The snippet ──────────────────────────────────────────────────────
-// JSON for inside an inline <script>: "<" can't end the tag early, and the
-// two line separators JavaScript rejects in strings are escaped.
-function scriptJson(value) {
-  return JSON.stringify(value)
-    .replace(/</g, '\\u003c')
-    .replace(/\u2028/g, '\\u2028')
-    .replace(/\u2029/g, '\\u2029');
+// What utils/tracking.js and the policy pages need (window.__oncdTags.meta).
+function clientConfig(settings) {
+  return { id: settings.pixelId, events: settings.events, matching: !!settings.advancedMatching };
 }
 
-// Meta's base code (unchanged apart from the ID), plus:
-//  • window.__oncdPixel — the settings utils/metaPixel.js reads;
-//  • one click listener that sends "Contact" when a visitor taps a
-//    WhatsApp / phone / email / LINE / Skype link — skipped when that same
-//    tap just sent an inquiry (counted as "Lead" instead) or was cancelled.
-function snippet(settings, userData) {
+// Meta's base code, unchanged apart from the ID (and the hashed details
+// when advanced matching applies).
+function headCode(settings, userData) {
   const id = settings.pixelId;
-  const cfg = { id, events: settings.events, matching: !!(settings.advancedMatching) };
   const init = userData ? `fbq('init', '${id}', ${scriptJson(userData)});` : `fbq('init', '${id}');`;
   return `
 <!-- Meta Pixel Code (managed in Admin › Meta Pixel) -->
 <script>
-window.__oncdPixel=${scriptJson(cfg)};
 !function(f,b,e,v,n,t,s)
 {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -204,75 +144,23 @@ s.parentNode.insertBefore(t,s)}(window,document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
 ${init}
 fbq('track', 'PageView');
-document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'',m=/^tel:/i.test(h)?'Phone':/^mailto:/i.test(h)?'Email':/^(https?:\\/\\/)?(wa\\.me|api\\.whatsapp\\.com)\\/|^whatsapp:/i.test(h)?'WhatsApp':/^https?:\\/\\/line\\.me\\//i.test(h)?'LINE':/^skype:/i.test(h)?'Skype':'';if(!m)return;setTimeout(function(){var c=window.__oncdPixel;if(e.defaultPrevented||!c||c.events.Contact===false)return;if(c.lastLeadAt&&Date.now()-c.lastLeadAt<3000)return;try{fbq('track','Contact',{content_name:m});}catch(_){}},0);},true);
 </script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=${id}&amp;ev=PageView&amp;noscript=1"/></noscript>
 <!-- End Meta Pixel Code -->
 `;
 }
 
-function injectInto(html, code) {
-  const at = html.search(/<\/head\s*>/i);
-  if (at === -1) return html;
-  return html.slice(0, at) + code + html.slice(at);
-}
-
-// ── Serving the storefront pages ─────────────────────────────────────
-// Storefront pages only: every *.dc.html page except the Admin ones.
-const STOREFRONT_PAGE = /^\/(?!Admin)[A-Za-z0-9_-]+\.dc\.html$/;
-
-const fileCache = new Map(); // absolute path -> { mtimeMs, size, html }
-async function readPage(file) {
-  const st = await fs.promises.stat(file);
-  if (!st.isFile()) throw Object.assign(new Error('Not a file'), { code: 'ENOENT' });
-  const hit = fileCache.get(file);
-  if (hit && hit.mtimeMs === st.mtimeMs && hit.size === st.size) return hit.html;
-  const html = await fs.promises.readFile(file, 'utf8');
-  fileCache.set(file, { mtimeMs: st.mtimeMs, size: st.size, html });
-  return html;
-}
-
-// Placed just before the static file server. Anything it doesn't handle
-// (pixel off, not a storefront page, a missing file, the database out of
-// reach) falls through to the plain file exactly as before.
-function pageMiddleware(rootDir) {
-  return async function metaPixelPages(req, res, next) {
-    if ((req.method !== 'GET' && req.method !== 'HEAD') || !STOREFRONT_PAGE.test(req.path)) return next();
-    let settings;
-    try { settings = await getSettings(); } catch (_) { return next(); }
-    if (!settings.enabled || !isValidPixelId(settings.pixelId)) return next();
-
-    let html;
-    try { html = await readPage(path.join(rootDir, req.path.slice(1))); } catch (_) { return next(); }
-
-    let userData = null;
-    if (settings.advancedMatching) {
-      const cid = sessionCustomerId(req);
-      if (cid) { try { userData = await matchingDataFor(cid); } catch (_) { userData = null; } }
-    }
-
-    // Same caching as the plain files (always revalidated; the ETag changes
-    // with the settings). A page carrying a customer's details is theirs
-    // only. A stricter rule set earlier (the Exclusive page) is kept.
-    const set = res.get('Cache-Control');
-    if (!set) res.set('Cache-Control', userData ? 'private, no-cache' : 'public, max-age=0');
-    else if (userData && !/private/i.test(set)) res.set('Cache-Control', 'private, no-cache');
-    res.type('html');
-    return res.send(injectInto(html, snippet(settings, userData)));
-  };
-}
-
 module.exports = {
   ROW_KEY,
   DEFAULT_PIXEL_ID,
   EVENTS,
-  getState,
-  getSettings,
+  getState: store.getState,
+  getSettings: store.getSettings,
+  save: store.save,
   validate,
-  save,
   isValidPixelId,
-  pageMiddleware,
-  // for tests
-  _snippet: snippet,
-  _injectInto: injectInto,
+  isLive,
+  userDataFor,
+  clientConfig,
+  headCode,
 };

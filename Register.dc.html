@@ -306,7 +306,7 @@ class Component extends DCLogic {
       .then(() => {
         clearInterval(this._tick);
         this.setState({ step: 'done', submitting: false });
-        import('./utils/metaPixel.js').then((m) => m.trackRegistration()).catch(() => {});
+        import('./utils/tracking.js').then((m) => m.trackRegistration()).catch(() => {});
       })
       .catch((err) => {
         this.fail(err.message);

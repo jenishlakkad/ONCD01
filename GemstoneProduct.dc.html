@@ -488,7 +488,7 @@ class Component extends DCLogic {
       if (!res.ok) throw new Error(json.error || 'Failed to load.');
       this.setState({ loading: false, product: json.data });
       import('./utils/recentlyViewed.js').then((m) => m.recordView(json.data.sku)).catch(() => {});
-      import('./utils/metaPixel.js').then((m) => m.trackViewContent(json.data)).catch(() => {});
+      import('./utils/tracking.js').then((m) => m.trackViewContent(json.data)).catch(() => {});
     } catch {
       this.setState({ loading: false, loadError: true });
     }

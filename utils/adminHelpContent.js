@@ -26,7 +26,7 @@ export const HELP = {
       { h: 'How the admin panel fits together', icon: '⇄', items: [
         '**Customers** — Inquiries, Contact Messages, User Approval and Exclusive Collection: everything about the people who buy from you.',
         '**Catalog** — Products, plus the lists they use: Categories (how shoppers browse), Attributes (shape, colour, metal…), Sales & Discounts and Product Types (which catalogs are online).',
-        '**Website** — Homepage, About Page, SEO and Meta Pixel: what visitors read, and how Facebook and Instagram measure your adverts.',
+        '**Website** — Homepage, About Page, SEO, Meta Pixel and Google Tag Manager: what visitors read, and how Facebook, Instagram and Google measure your adverts.',
         '**System** — Settings (contact details, prices), Roles (who can open what) and Audit Reports (the change log).',
       ] },
       { h: 'Setting up a new catalog — the order that works', icon: '①', steps: [
@@ -332,7 +332,7 @@ export const HELP = {
       ] },
       { h: 'How it works', icon: '⚙', text: 'Click Save — search engines pick up the change the next time they visit the page, which can take a few days.' },
     ],
-    related: [['Meta Pixel', 'AdminMetaPixel.dc.html'], ['Settings', 'AdminSettings.dc.html']],
+    related: [['Meta Pixel', 'AdminMetaPixel.dc.html'], ['Google Tag Manager', 'AdminGoogleTag.dc.html'], ['Settings', 'AdminSettings.dc.html']],
   },
   metapixel: {
     title: 'Meta Pixel',
@@ -360,7 +360,31 @@ export const HELP = {
       { h: 'Switching it off', icon: '○', text: 'Turn the switch off and save: the pixel code is removed from every page at once and nothing more is sent to Meta. Your Cookie and Privacy Policy pages go back to saying no tracking is used.' },
     ],
     tip: 'Use one pixel for this website. If you change the Pixel ID, your adverts and audiences in Meta need to use the new pixel too.',
-    related: [['SEO', 'AdminSeo.dc.html'], ['Audit Reports', 'AdminAudit.dc.html']],
+    related: [['Google Tag Manager', 'AdminGoogleTag.dc.html'], ['SEO', 'AdminSeo.dc.html'], ['Audit Reports', 'AdminAudit.dc.html']],
+  },
+  googletag: {
+    title: 'Google Tag Manager',
+    intro: 'Puts your Google Tag Manager container on every page of the website. Whatever you set up inside Tag Manager — Google Analytics, Google Ads conversions and so on — then runs on the site.',
+    sections: [
+      { h: 'Set it up or change the container', icon: '⚙', steps: [
+        'In **Google Tag Manager** (tagmanager.google.com), copy your **container ID** — it starts with GTM- and is shown at the top, next to the workspace name.',
+        'Paste it into **Container ID** here and make sure the switch is on.',
+        'Click **Save Tag Manager Settings**. It’s live on every page straight away — no code to copy anywhere.',
+      ] },
+      { h: 'Events the website sends you', icon: '◎', items: [
+        'The website already tells Tag Manager about **view_item**, **search**, **add_to_cart**, **add_to_wishlist**, **generate_lead** (an inquiry), **contact** and **sign_up**, using Google Analytics 4’s standard names.',
+        'To use one, create a **Custom Event** trigger in Tag Manager with the exact event name, and attach it to your tag.',
+        'For Google Ads, use **generate_lead** as your conversion — it fires when a customer sends an inquiry.',
+      ] },
+      { h: 'Check it’s working', icon: '✓', steps: [
+        'In Tag Manager click **Preview**, enter your website address and click **Connect**.',
+        'Tag Assistant opens your website and shows **Connected** with your container ID; browse and watch the events and tags appear.',
+        'When it looks right, click **Submit → Publish** in Tag Manager — tags only reach the website after publishing.',
+      ] },
+      { h: 'Don’t double up', icon: '!', text: 'The Meta Pixel is already sent by the website (Admin › Meta Pixel). Don’t add it again as a tag inside Tag Manager, or every visit and inquiry is counted twice. The same goes for any Google tag pasted into the site elsewhere — keep everything in Tag Manager.' },
+      { h: 'Switching it off', icon: '○', text: 'Turn the switch off and save: the Tag Manager code is removed from every page at once. Your Cookie and Privacy Policy pages update automatically.' },
+    ],
+    related: [['Meta Pixel', 'AdminMetaPixel.dc.html'], ['SEO', 'AdminSeo.dc.html']],
   },
 
   settings: {
