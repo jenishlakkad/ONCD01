@@ -38,6 +38,8 @@ a:hover{color:var(--color-accent-700)}
 .mp-row{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;}
 .mp-field{margin-top:18px;max-width:420px;}
 .mp-field .input{font-variant-numeric:tabular-nums;letter-spacing:.04em;}
+.mp-tag-label{margin-top:14px;font-size:12px;font-weight:600;color:#2f7a45;}
+.mp-tag{margin-top:6px;font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--color-neutral-50,#f7f5f2);border:1px solid var(--color-divider);border-radius:6px;padding:8px 10px;overflow-wrap:anywhere;opacity:.85;}
 .mp-hint{font-size:12.5px;opacity:.7;margin-top:6px;line-height:1.5;}
 .mp-hint.is-error{opacity:1;color:#b3261e;}
 .mp-link{display:inline-block;font-size:13px;margin-top:12px;}
@@ -187,6 +189,21 @@ a:hover{color:var(--color-accent-700)}
           </div>
         </section>
 
+        <section class="mp-card" aria-labelledby="mp-h-domain">
+          <h4 id="mp-h-domain">Domain verification</h4>
+          <p class="mp-sub">Proves to Meta that this website is yours. Meta’s verification tag goes on your home page — whether or not the pixel is on. Keep it here after Meta shows the domain as verified: Meta checks it again from time to time.</p>
+          <div class="field mp-field">
+            <label for="mp-domain-code">Verification code</label>
+            <input id="mp-domain-code" class="input" autocomplete="off" spellcheck="false" maxlength="300" value="{{ domainCode }}" onChange="{{ setDomainCode }}" placeholder="Paste Meta’s meta-tag or just its code" aria-describedby="mp-domain-hint" disabled="{{ readOnly }}"/>
+            <div id="mp-domain-hint" class="mp-hint {{ domainHintClass }}">{{ domainHint }}</div>
+          </div>
+          <sc-if value="{{ domainTagShown }}" hint-placeholder-val="{{ true }}">
+            <div class="mp-tag-label">On your home page now</div>
+            <div class="mp-tag">{{ domainTag }}</div>
+          </sc-if>
+          <a class="mp-link" href="{{ debuggerUrl }}" target="_blank" rel="noopener">See what Meta finds on your home page (Sharing Debugger) ↗</a>
+        </section>
+
         <div class="mp-save">
           <button type="button" onClick="{{ save }}" class="btn btn-primary" disabled="{{ saveDisabled }}">{{ saveLabel }}</button>
           <span class="mp-save-note">{{ saveNote }}</span>
@@ -233,7 +250,7 @@ class Component extends DCLogic {
 
   apply(data) {
     const s = data.settings;
-    const copy = { enabled: s.enabled, pixelId: s.pixelId || '', advancedMatching: s.advancedMatching, events: { ...s.events } };
+    const copy = { enabled: s.enabled, pixelId: s.pixelId || '', advancedMatching: s.advancedMatching, events: { ...s.events }, domainVerification: s.domainVerification || '' };
     this.setState({
       loaded: true, server: copy, form: { ...copy, events: { ...copy.events } },
       events: data.events || [], saved: !!data.saved, updatedAt: data.updatedAt || null,
@@ -256,10 +273,29 @@ class Component extends DCLogic {
     if (!a || !b) return false;
     if (a.enabled !== b.enabled || a.advancedMatching !== b.advancedMatching) return true;
     if (this.cleanId(a.pixelId) !== this.cleanId(b.pixelId)) return true;
+    if (this.cleanCode(a.domainVerification) !== this.cleanCode(b.domainVerification)) return true;
     return Object.keys(a.events).some((k) => a.events[k] !== b.events[k]);
   }
 
   cleanId(v) { return String(v || '').replace(/[\s-]/g, ''); }
+
+  // Same as the server (lib/metaPixel.js): the whole meta tag, the DNS form
+  // "facebook-domain-verification=…" or the bare code all give the code.
+  cleanCode(v) {
+    let s = String(v == null ? '' : v).trim();
+    const m = /content\s*=\s*["']?([^"'\s>]*)/i.exec(s);
+    if (m) s = m[1];
+    s = s.replace(/^facebook-domain-verification\s*=\s*/i, '');
+    return s.replace(/["'\s]/g, '');
+  }
+
+  codeProblem(form) {
+    const c = this.cleanCode(form.domainVerification);
+    if (!c) return '';
+    if (!/^[a-z0-9]+$/i.test(c)) return 'Letters and numbers only — paste the meta-tag from Meta, or just the code inside content="…".';
+    if (c.length < 10 || c.length > 64) return 'That code looks too ' + (c.length < 10 ? 'short' : 'long') + ' — Meta’s codes are about 30 characters. Check you copied all of it.';
+    return '';
+  }
 
   // '' when fine, otherwise what to fix.
   idProblem(form) {
@@ -277,13 +313,13 @@ class Component extends DCLogic {
   async save() {
     const form = this.state.form;
     if (!form || this.state.saving) return;
-    const problem = this.idProblem(form);
+    const problem = this.idProblem(form) || this.codeProblem(form);
     if (problem) { this.setState({ errorMessage: problem, savedMessage: '' }); return; }
     this.setState({ saving: true, errorMessage: '', savedMessage: '' });
     try {
       const res = await fetch('/api/admin/meta-pixel', {
         method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
-        body: JSON.stringify({ ...form, pixelId: this.cleanId(form.pixelId) }),
+        body: JSON.stringify({ ...form, pixelId: this.cleanId(form.pixelId), domainVerification: this.cleanCode(form.domainVerification) }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || 'Couldn’t save. Please try again.');
@@ -300,12 +336,15 @@ class Component extends DCLogic {
 
   renderVals() {
     const st = this.state;
-    const form = st.form || { enabled: false, pixelId: '', advancedMatching: false, events: {} };
+    const form = st.form || { enabled: false, pixelId: '', advancedMatching: false, events: {}, domainVerification: '' };
     const server = st.server || form;
     const perms = (st.admin && st.admin.permissions) || {};
     const readOnly = !!st.admin && perms.seo !== 'manage';
     const dirty = this.isDirty();
     const problem = st.loaded ? this.idProblem(form) : '';
+    const codeProblem = st.loaded ? this.codeProblem(form) : '';
+    const code = this.cleanCode(form.domainVerification);
+    const savedCode = this.cleanCode(server.domainVerification);
     const live = server.enabled && !!server.pixelId;
     const sw = (on) => ({ bg: on ? 'var(--color-accent)' : 'var(--color-divider)', knob: on ? '21px' : '2px', aria: on ? 'true' : 'false' });
     const en = sw(form.enabled);
@@ -338,6 +377,17 @@ class Component extends DCLogic {
         on: form.events[ev.key] !== false,
         toggle: () => this.setForm({ events: { ...form.events, [ev.key]: form.events[ev.key] === false } }),
       })),
+
+      domainCode: form.domainVerification || '',
+      // A pasted tag (or DNS line) is reduced to its code straight away.
+      setDomainCode: (e) => { const v = e.target.value; this.setForm({ domainVerification: /[<=]/.test(v) ? this.cleanCode(v) : v }); },
+      domainHint: codeProblem
+        || (!code ? 'Empty — no verification tag is on your home page. Leave it empty only if you verified the domain another way (DNS).'
+        : 'Meta shows this under Business settings → Brand safety and suitability → Domains → your domain → Meta-tag verification. Pasting the whole tag is fine.'),
+      domainHintClass: codeProblem ? 'is-error' : '',
+      domainTagShown: !!savedCode && code === savedCode,
+      domainTag: '<meta name="facebook-domain-verification" content="' + savedCode + '" />',
+      debuggerUrl: 'https://developers.facebook.com/tools/debug/?q=' + encodeURIComponent(window.location.origin + '/'),
 
       matchingBg: am.bg, matchingKnob: am.knob, matchingAria: am.aria,
       toggleMatching: () => this.setForm({ advancedMatching: !form.advancedMatching }),

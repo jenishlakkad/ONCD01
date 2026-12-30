@@ -352,6 +352,12 @@ export const HELP = {
         'Untick any event you don’t want to send. The admin panel itself is never tracked.',
       ] },
       { h: 'Advanced matching', icon: '⇄', text: 'When it’s on, a signed-in customer’s email, phone and customer number are scrambled into a one-way code and given to Meta, so more visits and inquiries match a Facebook or Instagram account. Off by default. While it’s on, the Privacy and Cookie Policy pages mention it automatically.' },
+      { h: 'Domain verification', icon: '⌂', steps: [
+        'In Meta **Business settings → Brand safety and suitability → Domains**, add your domain and choose **Meta-tag verification**.',
+        'Copy the meta-tag Meta shows, paste it into **Verification code** here (the whole tag is fine) and save. It goes on your home page at once — whether or not the pixel is on.',
+        'Back in Meta, click **Verify domain**. Meta can take up to 72 hours to see it.',
+        'Leave the code here afterwards — Meta checks it again from time to time.',
+      ] },
       { h: 'Check it’s working', icon: '✓', steps: [
         'Install Meta’s free **Meta Ads Data Advisor** extension for Chrome (formerly “Meta Pixel Helper”), open your website and click its icon — it shows your pixel ID and each event.',
         'Or in Events Manager open **Test events**, enter your website address and browse — events appear within seconds.',

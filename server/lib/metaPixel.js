@@ -7,6 +7,12 @@
 // Meta's setup instructions (DEFAULT_PIXEL_ID) is on, with every event, and
 // advanced matching is off.
 //
+// Domain verification: Meta's <meta name="facebook-domain-verification">
+// tag on the home page (lib/siteTags.js), which proves to Meta Business
+// that this website is ours. It doesn't depend on the pixel being on, and
+// it must stay after the domain is verified — Meta checks it again from
+// time to time.
+//
 // Storefront events (fbq('track', …)) are sent by utils/tracking.js.
 
 const crypto = require('crypto');
@@ -15,6 +21,7 @@ const { createStore, scriptJson } = require('./tagSettingsStore');
 
 const ROW_KEY = '_meta_pixel';
 const DEFAULT_PIXEL_ID = '1211623948055926';
+const DEFAULT_DOMAIN_VERIFICATION = 'h79sfqitors4y2n53wa3zb6y5do4mj';
 
 // The standard Meta events this site sends besides PageView (which is part
 // of the base code and always on). The admin page lists them from here.
@@ -40,10 +47,27 @@ function isValidPixelId(v) {
   return PIXEL_ID_RE.test(String(v || ''));
 }
 
+// Meta's domain verification codes are 30 lowercase letters and digits;
+// leeway either side, letters and digits only — so the code goes straight
+// into the tag's content="…" with nothing to escape. Admins may paste the
+// whole meta tag, or the DNS form "facebook-domain-verification=…": the
+// code is taken out of either.
+const DOMAIN_CODE_RE = /^[a-z0-9]{10,64}$/i;
+function cleanDomainCode(v) {
+  let s = String(v == null ? '' : v).trim();
+  const m = /content\s*=\s*["']?([^"'\s>]*)/i.exec(s);
+  if (m) s = m[1];
+  s = s.replace(/^facebook-domain-verification\s*=\s*/i, '');
+  return s.replace(/["'\s]/g, '');
+}
+function isValidDomainCode(v) {
+  return DOMAIN_CODE_RE.test(String(v || ''));
+}
+
 function defaults() {
   const events = {};
   for (const k of EVENT_KEYS) events[k] = true;
-  return { enabled: true, pixelId: DEFAULT_PIXEL_ID, events, advancedMatching: false };
+  return { enabled: true, pixelId: DEFAULT_PIXEL_ID, events, advancedMatching: false, domainVerification: DEFAULT_DOMAIN_VERIFICATION };
 }
 
 // Anything stored (or sent) is reduced to exactly this shape.
@@ -57,6 +81,10 @@ function normalize(raw) {
     pixelId: typeof r.pixelId === 'string' ? cleanPixelId(r.pixelId) : d.pixelId,
     events,
     advancedMatching: typeof r.advancedMatching === 'boolean' ? r.advancedMatching : d.advancedMatching,
+    // Missing (saved before this setting existed) → Meta's code; '' → none.
+    domainVerification: typeof r.domainVerification === 'string'
+      ? (isValidDomainCode(cleanDomainCode(r.domainVerification)) ? cleanDomainCode(r.domainVerification) : '')
+      : d.domainVerification,
   };
 }
 
@@ -69,6 +97,8 @@ function isLive(settings) {
 
 // ── Saving (Admin › Meta Pixel) ──────────────────────────────────────
 // Returns { settings } or { error } — the message is shown to the admin.
+// A body without domainVerification leaves settings.domainVerification
+// undefined: the route then keeps the saved code.
 function validate(body) {
   const b = body && typeof body === 'object' ? body : {};
   const pixelId = cleanPixelId(b.pixelId);
@@ -79,9 +109,31 @@ function validate(body) {
   if (enabled && !pixelId) {
     return { error: 'Enter your pixel ID to switch the pixel on — the 15–16 digit number shown in Meta Events Manager.' };
   }
+  let domainVerification;
+  if (b.domainVerification !== undefined && b.domainVerification !== null) {
+    domainVerification = cleanDomainCode(b.domainVerification);
+    if (domainVerification && !isValidDomainCode(domainVerification)) {
+      return { error: 'That doesn’t look like a domain verification code. Paste the meta-tag Meta gives you under Domains in Business settings, or just the code inside content="…".' };
+    }
+  }
   const events = {};
   for (const k of EVENT_KEYS) events[k] = !(b.events && b.events[k] === false);
-  return { settings: { enabled, pixelId, events, advancedMatching: b.advancedMatching === true } };
+  return { settings: { enabled, pixelId, events, advancedMatching: b.advancedMatching === true, domainVerification } };
+}
+
+// The home page's verification code. Settings out of reach (database
+// down, nothing read yet) → Meta's code, so a check by Meta at that moment
+// still finds it.
+function domainVerificationFor(settings) {
+  return settings ? settings.domainVerification : DEFAULT_DOMAIN_VERIFICATION;
+}
+
+// Meta's tag, exactly as Meta gives it.
+function domainVerificationTag(code) {
+  return `
+<!-- Meta domain verification (managed in Admin › Meta Pixel) -->
+<meta name="facebook-domain-verification" content="${code}" />
+`;
 }
 
 // ── Advanced matching ────────────────────────────────────────────────
@@ -153,13 +205,17 @@ fbq('track', 'PageView');
 module.exports = {
   ROW_KEY,
   DEFAULT_PIXEL_ID,
+  DEFAULT_DOMAIN_VERIFICATION,
   EVENTS,
   getState: store.getState,
   getSettings: store.getSettings,
   save: store.save,
   validate,
   isValidPixelId,
+  isValidDomainCode,
   isLive,
+  domainVerificationFor,
+  domainVerificationTag,
   userDataFor,
   clientConfig,
   headCode,

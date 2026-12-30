@@ -3,6 +3,7 @@
 //
 //   <head>
 //     Google Tag Manager          ← straight after <head>, as Google asks
+//     Meta domain verification    ← home page only, pixel on or off
 //     …the page's own head…
 //     window.__oncdTags + contact-link taps
 //     Meta Pixel base code        ← before </head>, as Meta asks
@@ -11,7 +12,8 @@
 // So the page files carry no tracking code, a change in the admin panel is
 // live on the next page load, and admin pages are never tracked. With every
 // tag off (or the settings out of reach) the plain file is served exactly
-// as before.
+// as before — except the home page's verification tag, which falls back to
+// Meta's code (lib/metaPixel.js) so Meta's re-checks never miss it.
 //
 // window.__oncdTags = { meta: { id, events, matching } | null, gtm: 'GTM-…' | null }
 // is what utils/tracking.js (the storefront's events) and the Cookie and
@@ -25,6 +27,8 @@ const { scriptJson } = require('./tagSettingsStore');
 
 // Storefront pages only: every *.dc.html page except the Admin ones.
 const STOREFRONT_PAGE = /^\/(?!Admin)[A-Za-z0-9_-]+\.dc\.html$/;
+// Where "/" redirects (server/app.js) — the page Meta reads to verify the domain.
+const HOME_PAGE = '/Home.dc.html';
 
 const fileCache = new Map(); // absolute path -> { mtimeMs, size, html }
 async function readPage(file) {
@@ -103,21 +107,21 @@ function pageMiddleware(rootDir) {
     ]);
     const metaOn = metaPixel.isLive(meta);
     const gtmOn = googleTagManager.isLive(gtm);
-    if (!metaOn && !gtmOn) return next();
+    const verifyCode = req.path === HOME_PAGE ? metaPixel.domainVerificationFor(meta) : '';
+    if (!metaOn && !gtmOn && !verifyCode) return next();
 
     let html;
     try { html = await readPage(path.join(rootDir, req.path.slice(1))); } catch (_) { return next(); }
 
     const userData = metaOn ? await metaPixel.userDataFor(req, meta) : null;
     const cfg = { meta: metaOn ? metaPixel.clientConfig(meta) : null, gtm: gtmOn ? gtm.containerId : null };
-    const top = gtmOn ? googleTagManager.headCode(gtm) : '';
-    const bottom = siteEventsCode(cfg) + (metaOn ? metaPixel.headCode(meta, userData) : '');
+    const top = (gtmOn ? googleTagManager.headCode(gtm) : '')
+      + (verifyCode ? metaPixel.domainVerificationTag(verifyCode) : '');
+    const bottom = metaOn || gtmOn ? siteEventsCode(cfg) + (metaOn ? metaPixel.headCode(meta, userData) : '') : '';
 
     let out = html;
-    const withTop = top ? insertAfterHeadOpen(out, top) : out;
-    if (withTop === null) return next();
-    out = insertBeforeHeadClose(withTop, bottom);
-    if (out === null) return next();
+    if (top) { out = insertAfterHeadOpen(out, top); if (out === null) return next(); }
+    if (bottom) { out = insertBeforeHeadClose(out, bottom); if (out === null) return next(); }
 
     // Same caching as the plain files (always revalidated; the ETag changes
     // with the settings). A page carrying a customer's details is theirs
