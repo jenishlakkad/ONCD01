@@ -1,5 +1,6 @@
 const express = require('express');
 const db = require('../db/postgres');
+const publicCache = require('../lib/publicCache');
 const { asyncRoute } = require('../middleware/errorHandler');
 
 // PostgreSQL counterpart to server/routes/categories.js (SQLite). Parallel/
@@ -32,7 +33,7 @@ router.get('/', asyncRoute(async (req, res) => {
   if (type) { params.push(type); sql += ` AND pt.key = $${params.length}`; }
   if (group) { params.push(group); sql += ` AND c.group_key = $${params.length}`; }
   sql += ' ORDER BY c.sort_order, c.name COLLATE "C"';
-  const rows = await db.all(sql, params);
+  const rows = await publicCache.all(sql, params);
   // categories.id is BIGINT -> pg returns it as a string; Number(...) keeps
   // the response shape identical to the SQLite version.
   res.json({ data: rows.map((r) => ({ ...r, id: Number(r.id) })) });
@@ -43,7 +44,7 @@ router.get('/', asyncRoute(async (req, res) => {
 // observed in the current 8-row subcategories data — the underlying cause
 // (no explicit collation on subcategories.name either) is identical.
 router.get('/subcategories', asyncRoute(async (req, res) => {
-  const rows = await db.all(
+  const rows = await publicCache.all(
     'SELECT id, name, sort_order AS "sortOrder" FROM subcategories WHERE enabled = TRUE ORDER BY sort_order, name COLLATE "C"'
   );
   res.json({ data: rows.map((r) => ({ ...r, id: Number(r.id) })) });

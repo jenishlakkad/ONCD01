@@ -1,4 +1,5 @@
 const db = require('../db/postgres');
+const publicCache = require('./publicCache');
 
 // The fixed set of metal options a jewelry product's variations can offer.
 // Hardcoded (not an admin-managed table) — keeps this feature to exactly one
@@ -33,12 +34,12 @@ async function getVariants(productId) {
 // visibility is applied. Returns Map(productId -> [{metal, coverMediaId}])
 // in the same canonical metal order as getVariants.
 async function batchVariants(productIds) {
-  const unique = [...new Set(productIds.map((id) => String(id)))];
+  const unique = [...new Set(productIds.map((id) => String(id)))].sort();
   const map = new Map();
   if (!unique.length) return map;
   let rows;
   try {
-    rows = await db.all('SELECT product_id, metal, cover_media_id FROM product_variants WHERE product_id = ANY($1::bigint[])', [unique]);
+    rows = await publicCache.all('SELECT product_id, metal, cover_media_id FROM product_variants WHERE product_id = ANY($1::bigint[])', [unique]);
   } catch (err) {
     if (err && err.code === '42P01') return map; // table not created yet: no variants anywhere
     throw err;

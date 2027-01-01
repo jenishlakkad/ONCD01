@@ -1,5 +1,6 @@
 const express = require('express');
 const db = require('../db/postgres');
+const publicCache = require('../lib/publicCache');
 const { loadTypeVisibility, hrefAllowed } = require('../lib/productTypeVisibility');
 const { asyncRoute, ApiError } = require('../middleware/errorHandler');
 const { toPublicMediaUrl } = require('../lib/mediaUrl');
@@ -55,14 +56,14 @@ router.get('/', asyncRoute(async (req, res) => {
   // Independent reads, run together — each is a full network round trip to
   // the database, so running them one after another multiplied page latency.
   const [slides, { sections: mergedSections }, blockRows, collections, whyUs, vis, member] = await Promise.all([
-    db.all(
+    publicCache.all(
       `SELECT id, title, kicker, sub, cta, href, image_url AS "imageUrl", sort_order AS "sortOrder"
        FROM homepage_slides WHERE enabled = true ORDER BY sort_order`
     ),
     getMergedSections(),
-    db.all(`SELECT key, kicker, title, body, cta, href, image_url AS "imageUrl" FROM content_blocks WHERE page = 'home' ORDER BY sort_order`),
-    db.all(`SELECT key, title, description, href, image_url AS "imageUrl" FROM homepage_collections ORDER BY sort_order`),
-    db.all(`SELECT title, description FROM why_us_bullets WHERE page = 'home' AND enabled = true ORDER BY sort_order`),
+    publicCache.all(`SELECT key, kicker, title, body, cta, href, image_url AS "imageUrl" FROM content_blocks WHERE page = 'home' ORDER BY sort_order`),
+    publicCache.all(`SELECT key, title, description, href, image_url AS "imageUrl" FROM homepage_collections ORDER BY sort_order`),
+    publicCache.all(`SELECT title, description FROM why_us_bullets WHERE page = 'home' AND enabled = true ORDER BY sort_order`),
     loadTypeVisibility(),
     isMemberId(sessionCustomerId(req)),
   ]);
@@ -121,7 +122,9 @@ router.get('/feed', asyncRoute(async (req, res) => {
   // grouped query.
   const sinceDate = req.query.since ? new Date(String(req.query.since)) : null;
   const hasSince = !!sinceDate && !Number.isNaN(sinceDate.getTime());
-  const countsP = db.all(
+  // A first visit's counts are the same for everyone (remembered); "new
+  // since your last visit" depends on that visitor's last visit.
+  const countsP = (hasSince ? db.all : publicCache.all)(
     `SELECT p.type, COUNT(*)::int AS n, COUNT(*) FILTER (WHERE p.created_at > $1)::int AS n_since
      ${PUBLIC_FROM} WHERE ${PUBLIC_WHERE} GROUP BY p.type`,
     [hasSince ? sinceDate.toISOString() : '9999-12-31T00:00:00Z']
@@ -222,9 +225,9 @@ router.get('/feed', asyncRoute(async (req, res) => {
     parts.push(`(SELECT p.*, 'tilepick'::text AS list_name, 0 AS list_pos
       ${PUBLIC_FROM} WHERE ${PUBLIC_WHERE} AND p.sku = ANY(${P([...pickSkus])}))`);
   }
-  const tileCountsP = countParts.length ? db.all(countParts.join(' UNION ALL '), cparams) : Promise.resolve([]);
+  const tileCountsP = countParts.length ? publicCache.all(countParts.join(' UNION ALL '), cparams) : Promise.resolve([]);
   const pickMediaP = pickMediaIds.size
-    ? db.all(`SELECT id, product_id, kind, url, sort_order AS "sortOrder", crop FROM product_media WHERE id = ANY($1::bigint[]) AND kind = 'image'`, [[...pickMediaIds]])
+    ? publicCache.all(`SELECT id, product_id, kind, url, sort_order AS "sortOrder", crop FROM product_media WHERE id = ANY($1::bigint[]) AND kind = 'image'`, [[...pickMediaIds]])
     : Promise.resolve([]);
   // Members only: the newest Exclusive Collection pieces (the condition is
   // empty for everyone else, and the key is left out of their answer).
@@ -238,8 +241,10 @@ router.get('/feed', asyncRoute(async (req, res) => {
   const memberCountsP = member
     ? db.all(`SELECT p.type, COUNT(*)::int AS n ${PUBLIC_FROM} WHERE ${PUBLIC_WHERE}${exclusiveWhere} GROUP BY p.type`)
     : Promise.resolve(null);
+  // The lists are the same for everyone who may see the same pieces (that
+  // condition is part of the query): remembered briefly (lib/publicCache.js).
   const listsP = parts.length
-    ? db.all(`${ctes.length ? 'WITH ' + ctes.join(', ') + ' ' : ''}${parts.join(' UNION ALL ')}`, params)
+    ? publicCache.all(`${ctes.length ? 'WITH ' + ctes.join(', ') + ' ' : ''}${parts.join(' UNION ALL ')}`, params)
     : Promise.resolve([]);
 
   const [countRows, listRows, priceContext, memberCounts, tileCounts, pickMedia] = await Promise.all([countsP, listsP, priceContextP, memberCountsP, tileCountsP, pickMediaP]);

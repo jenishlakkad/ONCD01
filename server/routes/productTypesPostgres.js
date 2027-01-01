@@ -1,5 +1,6 @@
 const express = require('express');
 const db = require('../db/postgres');
+const publicCache = require('../lib/publicCache');
 const { asyncRoute } = require('../middleware/errorHandler');
 
 // PostgreSQL counterpart to server/routes/productTypes.js (SQLite). Parallel/
@@ -21,12 +22,12 @@ const { asyncRoute } = require('../middleware/errorHandler');
 const router = express.Router();
 
 router.get('/product-types', asyncRoute(async (req, res) => {
-  const rows = await db.all('SELECT key, label, enabled FROM product_types ORDER BY id');
+  const rows = await publicCache.all('SELECT key, label, enabled FROM product_types ORDER BY id');
   res.json({ data: rows.map((r) => ({ ...r, enabled: r.enabled ? 1 : 0 })) });
 }));
 
 router.get('/feature-flags', asyncRoute(async (req, res) => {
-  const rows = await db.all('SELECT key, label, description, enabled FROM feature_flags ORDER BY key');
+  const rows = await publicCache.all('SELECT key, label, description, enabled FROM feature_flags ORDER BY key');
   res.json({ data: rows.map((r) => ({ ...r, enabled: r.enabled ? 1 : 0 })) });
 }));
 

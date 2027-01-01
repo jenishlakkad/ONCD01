@@ -25,28 +25,39 @@ function tags() {
   return (typeof window !== 'undefined' && window.__oncdTags) || null;
 }
 
+// A page Chrome loads ahead of a click (server/lib/pages.js) may never be
+// shown: its events wait until it is (the tags themselves start then too).
+function whenShown(fn) {
+  if (typeof document !== 'undefined' && document.prerendering) document.addEventListener('prerenderingchange', () => fn(), { once: true });
+  else fn();
+}
+
 export function isOn() {
   const t = tags();
   return !!(t && (t.meta || t.gtm));
 }
 
 function toMeta(event, params) {
-  const t = tags();
-  const m = t && t.meta;
-  if (!m || typeof window.fbq !== 'function' || (m.events && m.events[event] === false)) return;
-  try { window.fbq('track', event, params || {}); } catch {}
+  whenShown(() => {
+    const t = tags();
+    const m = t && t.meta;
+    if (!m || typeof window.fbq !== 'function' || (m.events && m.events[event] === false)) return;
+    try { window.fbq('track', event, params || {}); } catch {}
+  });
 }
 
 function toGtm(event, data) {
-  const t = tags();
-  if (!t || !t.gtm) return;
-  try {
-    const dl = (window.dataLayer = window.dataLayer || []);
-    // Google's advice: clear the previous ecommerce object first, so one
-    // event's items never leak into the next.
-    if (data && data.ecommerce) dl.push({ ecommerce: null });
-    dl.push({ event, ...(data || {}) });
-  } catch {}
+  whenShown(() => {
+    const t = tags();
+    if (!t || !t.gtm) return;
+    try {
+      const dl = (window.dataLayer = window.dataLayer || []);
+      // Google's advice: clear the previous ecommerce object first, so one
+      // event's items never leak into the next.
+      if (data && data.ecommerce) dl.push({ ecommerce: null });
+      dl.push({ event, ...(data || {}) });
+    } catch {}
+  });
 }
 
 // The price the visitor sees: the offer price while one applies, else the

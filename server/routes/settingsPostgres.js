@@ -1,5 +1,6 @@
 const express = require('express');
 const db = require('../db/postgres');
+const publicCache = require('../lib/publicCache');
 const { asyncRoute } = require('../middleware/errorHandler');
 const inquiryChannels = require('../lib/inquiryChannels');
 const { getViewer } = require('../lib/publicProducts');
@@ -19,7 +20,7 @@ router.get('/public', asyncRoute(async (req, res) => {
   // The answer depends on who's asking: never stored by shared caches.
   res.set('Cache-Control', 'private, no-cache');
   const [s, audiences, viewer] = await Promise.all([
-    db.get('SELECT * FROM site_settings WHERE id = 1').then((r) => r || {}),
+    publicCache.get('SELECT * FROM site_settings WHERE id = 1').then((r) => r || {}),
     inquiryChannels.getAudiences(),
     getViewer(req).catch(() => null), // unknown → treated as a guest
   ]);

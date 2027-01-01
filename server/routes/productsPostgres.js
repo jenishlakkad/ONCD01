@@ -8,6 +8,7 @@ const { loadPriceContext, buildEnrichmentLookup, publicOfferFor, publicWhere, me
 const { onlyExclusiveSql } = require('../lib/exclusive');
 const { resolveOffer, variantSalePrice, bannersFor } = require('../lib/offers');
 const { orderCatalog } = require('../lib/catalogOrder');
+const publicCache = require('../lib/publicCache');
 
 // Public catalog routes. The batching helpers (one query each for
 // categories/subcategories/media across a whole result set instead of one
@@ -35,7 +36,9 @@ router.get('/', asyncRoute(async (req, res) => {
   if (category) { params.push(category); sql += ` AND p.category_id IN (SELECT id FROM categories WHERE name = $${params.length})`; }
   sql += ' ORDER BY p.created_at DESC, p.id DESC';
   // The price context doesn't depend on the rows: fetch both together.
-  const [rows, ctx] = await Promise.all([db.all(sql, params), loadPriceContext(req)]);
+  // The rows are remembered briefly (lib/publicCache.js); who may see what
+  // is part of the query itself, and prices are masked per visitor below.
+  const [rows, ctx] = await Promise.all([publicCache.all(sql, params), loadPriceContext(req)]);
 
   // Only jewelry has metal variations; other listings skip the query.
   const jewelryIds = rows.filter((r) => r.type === 'jewelry').map((r) => r.id);
@@ -70,7 +73,7 @@ router.get('/:sku', asyncRoute(async (req, res) => {
   // exactly like a SKU that doesn't exist (lib/exclusive.js).
   const where = await publicWhere(req);
   const [row, relatedRows, ctx] = await Promise.all([
-    db.get(
+    publicCache.get(
       `SELECT p.* FROM products p JOIN product_types pt ON pt.key = p.type
        WHERE p.sku = $1 AND ${where}`,
       [req.params.sku]

@@ -20,8 +20,12 @@ function read(key, fallback) {
   }
 }
 
+// A page Chrome loads ahead of a click (server/lib/pages.js) may never be
+// shown: nothing is remembered until it is.
 function write(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+  const save = () => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+  if (typeof document !== 'undefined' && document.prerendering) document.addEventListener('prerenderingchange', save, { once: true });
+  else save();
 }
 
 export function recordView(sku) {

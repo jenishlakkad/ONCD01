@@ -1,5 +1,6 @@
 // The marketing tags on the storefront pages. As each storefront .dc.html
-// page is sent, the tags switched on in the admin panel are added to it:
+// page is sent (lib/pages.js), the tags switched on in the admin panel are
+// added to it:
 //
 //   <head>
 //     Google Tag Manager          ← straight after <head>, as Google asks
@@ -14,36 +15,25 @@
 //
 // So the page files carry no tracking code, a change in the admin panel is
 // live on the next page load, and admin pages are never tracked. With every
-// tag off (or the settings out of reach) the plain file is served exactly
-// as before — except the home page's verification tag, which falls back to
-// Meta's code (lib/metaPixel.js) so Meta's re-checks never miss it.
+// tag off (or the settings out of reach) the page gets none — except the
+// home page's verification tag, which falls back to Meta's code
+// (lib/metaPixel.js) so Meta's re-checks never miss it.
+//
+// A page Chrome loads ahead of a click (lib/pages.js) starts the Pixel and
+// Tag Manager only once it is actually shown, so a link the shopper merely
+// pointed at never counts as a page view.
 //
 // window.__oncdTags = { meta: { id, events, matching } | null, gtm: 'GTM-…' | null }
 // is what utils/tracking.js (the storefront's events) and the Cookie and
 // Privacy Policy pages read.
 
-const fs = require('fs');
-const path = require('path');
 const metaPixel = require('./metaPixel');
 const googleTagManager = require('./googleTagManager');
 const socialLinks = require('./socialLinks');
 const { scriptJson } = require('./tagSettingsStore');
 
-// Storefront pages only: every *.dc.html page except the Admin ones.
-const STOREFRONT_PAGE = /^\/(?!Admin)[A-Za-z0-9_-]+\.dc\.html$/;
 // Where "/" redirects (server/app.js) — the page Meta reads to verify the domain.
 const HOME_PAGE = '/Home.dc.html';
-
-const fileCache = new Map(); // absolute path -> { mtimeMs, size, html }
-async function readPage(file) {
-  const st = await fs.promises.stat(file);
-  if (!st.isFile()) throw Object.assign(new Error('Not a file'), { code: 'ENOENT' });
-  const hit = fileCache.get(file);
-  if (hit && hit.mtimeMs === st.mtimeMs && hit.size === st.size) return hit.html;
-  const html = await fs.promises.readFile(file, 'utf8');
-  fileCache.set(file, { mtimeMs: st.mtimeMs, size: st.size, html });
-  return html;
-}
 
 // Runs in the browser — added to the page as source. A tap on a WhatsApp,
 // phone, email, LINE or Skype link is a "contact" for the tags that are on.
@@ -117,46 +107,35 @@ async function settingsOrNull(promise) {
   try { return await promise; } catch (_) { return null; }
 }
 
-// Placed just before the static file server (server/app.js).
-function pageMiddleware(rootDir) {
-  return async function siteTagPages(req, res, next) {
-    if ((req.method !== 'GET' && req.method !== 'HEAD') || !STOREFRONT_PAGE.test(req.path)) return next();
+// A storefront page as lib/pages.js is about to send it → the same page
+// with the tags that are on. `userData` is set when the page now carries
+// this customer's details (the page must then be private to them).
+async function decoratePage(req, html) {
+  const isHome = req.path === HOME_PAGE;
+  const [meta, gtm, social] = await Promise.all([
+    settingsOrNull(metaPixel.getSettings()),
+    settingsOrNull(googleTagManager.getSettings()),
+    isHome ? settingsOrNull(socialLinks.getSettings()) : null,
+  ]);
+  const metaOn = metaPixel.isLive(meta);
+  const gtmOn = googleTagManager.isLive(gtm);
+  const verifyCode = isHome ? metaPixel.domainVerificationFor(meta) : '';
+  const profiles = social ? socialLinks.publicProfileUrls(social) : [];
+  if (!metaOn && !gtmOn && !verifyCode && !profiles.length) return { html, userData: null };
 
-    const isHome = req.path === HOME_PAGE;
-    const [meta, gtm, social] = await Promise.all([
-      settingsOrNull(metaPixel.getSettings()),
-      settingsOrNull(googleTagManager.getSettings()),
-      isHome ? settingsOrNull(socialLinks.getSettings()) : null,
-    ]);
-    const metaOn = metaPixel.isLive(meta);
-    const gtmOn = googleTagManager.isLive(gtm);
-    const verifyCode = isHome ? metaPixel.domainVerificationFor(meta) : '';
-    const profiles = social ? socialLinks.publicProfileUrls(social) : [];
-    if (!metaOn && !gtmOn && !verifyCode && !profiles.length) return next();
+  const userData = metaOn ? await metaPixel.userDataFor(req, meta) : null;
+  const cfg = { meta: metaOn ? metaPixel.clientConfig(meta) : null, gtm: gtmOn ? gtm.containerId : null };
+  const top = (gtmOn ? googleTagManager.headCode(gtm) : '')
+    + (verifyCode ? metaPixel.domainVerificationTag(verifyCode) : '');
+  const bottom = (metaOn || gtmOn ? siteEventsCode(cfg) + (metaOn ? metaPixel.headCode(meta, userData) : '') : '')
+    + (profiles.length ? organizationCode(req, profiles) : '');
 
-    let html;
-    try { html = await readPage(path.join(rootDir, req.path.slice(1))); } catch (_) { return next(); }
-
-    const userData = metaOn ? await metaPixel.userDataFor(req, meta) : null;
-    const cfg = { meta: metaOn ? metaPixel.clientConfig(meta) : null, gtm: gtmOn ? gtm.containerId : null };
-    const top = (gtmOn ? googleTagManager.headCode(gtm) : '')
-      + (verifyCode ? metaPixel.domainVerificationTag(verifyCode) : '');
-    const bottom = (metaOn || gtmOn ? siteEventsCode(cfg) + (metaOn ? metaPixel.headCode(meta, userData) : '') : '')
-      + (profiles.length ? organizationCode(req, profiles) : '');
-
-    let out = html;
-    if (top) { out = insertAfterHeadOpen(out, top); if (out === null) return next(); }
-    if (bottom) { out = insertBeforeHeadClose(out, bottom); if (out === null) return next(); }
-
-    // Same caching as the plain files (always revalidated; the ETag changes
-    // with the settings). A page carrying a customer's details is theirs
-    // only. A stricter rule set earlier (the Exclusive page) is kept.
-    const set = res.get('Cache-Control');
-    if (!set) res.set('Cache-Control', userData ? 'private, no-cache' : 'public, max-age=0');
-    else if (userData && !/private/i.test(set)) res.set('Cache-Control', 'private, no-cache');
-    res.type('html');
-    return res.send(out);
-  };
+  let out = html;
+  if (top) out = insertAfterHeadOpen(out, top);
+  if (out !== null && bottom) out = insertBeforeHeadClose(out, bottom);
+  // No <head> to put them in: the page as it was.
+  if (out === null) return { html, userData: null };
+  return { html: out, userData };
 }
 
-module.exports = { pageMiddleware };
+module.exports = { decoratePage, HOME_PAGE };

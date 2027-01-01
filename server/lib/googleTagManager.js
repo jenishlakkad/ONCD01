@@ -64,16 +64,24 @@ function validate(body) {
   return { settings: { enabled, containerId } };
 }
 
-// Google's container code, exactly as Tag Manager gives it, with the ID.
+// Google's container code, as Tag Manager gives it, with the ID — with one
+// difference: a page Chrome loads ahead of a click (lib/pages.js) starts
+// the container only when it is actually shown, so a link the shopper only
+// pointed at is never a page view. Shown normally, it runs at once, exactly
+// as Google's version does (the same gtm.js, added the way Google's classic
+// snippet adds it).
 function headCode(settings) {
   const id = settings.containerId;
   return `
 <!-- Google Tag Manager (managed in Admin › Google Tag Manager) -->
-<script async src="https://www.googletagmanager.com/gtm.js?id=${id}"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+  (function(start){if(document.prerendering){document.addEventListener('prerenderingchange',start,{once:true});}else{start();}})(function(){
+    gtag('js', new Date());
+    var j=document.createElement('script');j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id=${id}';
+    var f=document.getElementsByTagName('script')[0];f.parentNode.insertBefore(j,f);
+  });
 </script>
 <!-- End Google Tag Manager -->
 `;

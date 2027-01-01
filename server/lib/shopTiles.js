@@ -16,6 +16,7 @@
 //   shapePicker: "<attribute id>" (kept from before), others: "a<attribute id>",
 //   "s<subcategory id>", "c<category id>".
 const db = require('../db/postgres');
+const publicCache = require('./publicCache');
 const { loadAliases } = require('./attributeAliases');
 const { attrTypeOf, fallbackType, COLUMN } = require('./attributeScopes');
 
@@ -52,7 +53,7 @@ const TILE_KEY_RE = /^[asc]?\d{1,18}$/;
 // Everything the sources are built from, in ONE round trip.
 async function loadCatalog() {
   const [rows, aliases] = await Promise.all([
-    db.all(
+    publicCache.all(
       `SELECT 'attr' AS src, a.id, a.attribute_type AS t, a.name, a.sort_order AS so, a.enabled, NULL::text AS grp FROM product_attributes a
        UNION ALL SELECT 'sub', s.id, NULL, s.name, s.sort_order, s.enabled, NULL FROM subcategories s
        UNION ALL SELECT 'cat', c.id, pt.key, c.name, c.sort_order, c.enabled, c.group_key FROM categories c JOIN product_types pt ON pt.id = c.product_type_id`

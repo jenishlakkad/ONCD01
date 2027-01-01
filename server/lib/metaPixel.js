@@ -179,13 +179,16 @@ function clientConfig(settings) {
 }
 
 // Meta's base code, unchanged apart from the ID (and the hashed details
-// when advanced matching applies).
+// when advanced matching applies) — and wrapped so a page Chrome loads
+// ahead of a click (lib/pages.js) starts the pixel, and sends its PageView,
+// only when the page is actually shown. Shown normally, it runs at once.
 function headCode(settings, userData) {
   const id = settings.pixelId;
   const init = userData ? `fbq('init', '${id}', ${scriptJson(userData)});` : `fbq('init', '${id}');`;
   return `
 <!-- Meta Pixel Code (managed in Admin › Meta Pixel) -->
 <script>
+(function(start){if(document.prerendering){document.addEventListener('prerenderingchange',start,{once:true});}else{start();}})(function(){
 !function(f,b,e,v,n,t,s)
 {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -196,6 +199,7 @@ s.parentNode.insertBefore(t,s)}(window,document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
 ${init}
 fbq('track', 'PageView');
+});
 </script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=${id}&amp;ev=PageView&amp;noscript=1"/></noscript>
 <!-- End Meta Pixel Code -->

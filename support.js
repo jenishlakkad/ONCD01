@@ -156,7 +156,10 @@
     runtime.setRootName(rootName);
     runtime.adoptParsed(rootName, parsed);
     if (!window.__resources) {
-      fetch(location.href).then((res) => res.ok ? res.text() : "").then((t) => {
+      // ONCD: the page's own source, taken from the copy the browser just
+      // downloaded (HTTP cache) instead of asking the server for it again.
+      // A page that may not be kept (no-store) still comes from the server.
+      fetch(location.href, { cache: "force-cache" }).then((res) => res.ok ? res.text() : "").then((t) => {
         const raw = t ? parseDcText(t) : null;
         if (raw?.template) runtime.updateHtml(rootName, raw.template);
       }).catch(() => {

@@ -1,5 +1,6 @@
 const express = require('express');
 const db = require('../db/postgres');
+const publicCache = require('../lib/publicCache');
 const { asyncRoute } = require('../middleware/errorHandler');
 
 // PostgreSQL counterpart to server/routes/seo.js (SQLite). Parallel/isolated
@@ -17,7 +18,7 @@ router.get('/:pageKey', asyncRoute(async (req, res) => {
   if (String(req.params.pageKey).startsWith('_')) {
     return res.json({ data: { pageKey: req.params.pageKey, metaTitle: null, metaDescription: null } });
   }
-  const row = await db.get(
+  const row = await publicCache.get(
     'SELECT page_key AS "pageKey", meta_title AS "metaTitle", meta_description AS "metaDescription" FROM seo_pages WHERE page_key = $1',
     [req.params.pageKey]
   );

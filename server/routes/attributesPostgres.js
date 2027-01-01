@@ -1,5 +1,6 @@
 const express = require('express');
 const db = require('../db/postgres');
+const publicCache = require('../lib/publicCache');
 const { asyncRoute, ApiError } = require('../middleware/errorHandler');
 const { aliasesByAttribute } = require('../lib/attributeAliases');
 const { ALL_TYPES, PRODUCT_TYPES, attrTypeOf, effectiveType } = require('../lib/attributeScopes');
@@ -25,11 +26,11 @@ router.get('/', asyncRoute(async (req, res) => {
   if (forType && !PRODUCT_TYPES.includes(forType)) throw new ApiError(400, 'Invalid product type.');
   const listType = type && forType && !String(type).includes(':') ? await effectiveType(attrTypeOf(forType, type)) : type;
   const rows = listType
-    ? await db.all(
+    ? await publicCache.all(
         'SELECT id, attribute_type AS "attributeType", name FROM product_attributes WHERE attribute_type = $1 AND enabled = TRUE ORDER BY sort_order, name',
         [listType]
       )
-    : await db.all(
+    : await publicCache.all(
         'SELECT id, attribute_type AS "attributeType", name FROM product_attributes WHERE enabled = TRUE ORDER BY attribute_type, sort_order, name'
       );
   // product_attributes.id is BIGINT -> pg returns it as a string; Number(...)

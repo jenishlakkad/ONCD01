@@ -1,4 +1,5 @@
 const db = require('../db/postgres');
+const publicCache = require('./publicCache');
 const { applyPriceVisibility } = require('./priceVisibility');
 const { serializeProduct } = require('./serializeProduct');
 const { toPublicMediaUrl, toPublicPreviewUrl } = require('./mediaUrl');
@@ -51,10 +52,10 @@ async function getPricesEnabled() {
 // Batch category/subcategory lookups: collect unique non-null ids across the
 // whole result set, fetch them in ONE query each, return a Map<Number, {id,name}>.
 async function batchLookup(table, ids) {
-  const unique = [...new Set(ids.filter((id) => id !== null && id !== undefined).map((id) => String(id)))];
+  const unique = [...new Set(ids.filter((id) => id !== null && id !== undefined).map((id) => String(id)))].sort();
   const map = new Map();
   if (!unique.length) return map;
-  const rows = await db.all(`SELECT id, name FROM ${table} WHERE id = ANY($1::bigint[])`, [unique]);
+  const rows = await publicCache.all(`SELECT id, name FROM ${table} WHERE id = ANY($1::bigint[])`, [unique]);
   for (const r of rows) map.set(Number(r.id), { id: Number(r.id), name: r.name });
   return map;
 }
@@ -63,10 +64,10 @@ async function batchLookup(table, ids) {
 // sort_order within a product. The public media shape is
 // {id, kind, url, sortOrder, crop} — `product_id` is only used for grouping.
 async function batchMedia(productIds) {
-  const unique = [...new Set(productIds.map((id) => String(id)))];
+  const unique = [...new Set(productIds.map((id) => String(id)))].sort();
   const map = new Map();
   if (!unique.length) return map;
-  const rows = await db.all(
+  const rows = await publicCache.all(
     `SELECT id, product_id, kind, url, sort_order AS "sortOrder", crop
      FROM product_media WHERE product_id = ANY($1::bigint[]) ORDER BY product_id, sort_order`,
     [unique]
@@ -105,20 +106,22 @@ async function buildEnrichmentLookup(rows) {
 // trip instead of three — same results as getPriceMode()/getViewer()/
 // getPricesEnabled() above, including their missing-row cases (hence the
 // EXISTS flags: a missing row and a NULL column must stay distinguishable).
+//
+// The site-wide part (price mode, prices switch) is remembered
+// (lib/publicCache.js — forgotten the moment an admin saves anything); the
+// visitor's own account status is always read fresh, and only when someone
+// is signed in.
 async function loadPriceContext(req) {
   const customerId = (req.session && req.session.customerId) || null;
-  const [row, promotions] = await Promise.all([db.get(
+  const [row, customer, promotions] = await Promise.all([publicCache.get(
     `SELECT EXISTS (SELECT 1 FROM site_settings WHERE id = 1) AS has_settings,
             (SELECT price_mode FROM site_settings WHERE id = 1) AS price_mode,
             EXISTS (SELECT 1 FROM feature_flags WHERE key = 'prices') AS has_prices_flag,
-            (SELECT enabled FROM feature_flags WHERE key = 'prices') AS prices_enabled,
-            EXISTS (SELECT 1 FROM customers WHERE id = $1) AS customer_exists,
-            (SELECT status FROM customers WHERE id = $1) AS customer_status`,
-    [customerId]
-  ), loadLivePromotions()]);
+            (SELECT enabled FROM feature_flags WHERE key = 'prices') AS prices_enabled`
+  ), customerId ? db.get('SELECT status FROM customers WHERE id = $1', [customerId]) : null, loadLivePromotions()]);
   return {
     mode: row.has_settings ? row.price_mode : 'approved',
-    viewer: customerId && row.customer_exists ? { type: 'customer', status: row.customer_status } : null,
+    viewer: customerId && customer ? { type: 'customer', status: customer.status } : null,
     pricesEnabled: !row.has_prices_flag || !!row.prices_enabled,
     // Live sales + one "now" per request, so every product in a response
     // is judged against the same instant (lib/offers.js).

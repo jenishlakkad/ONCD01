@@ -1,4 +1,5 @@
 const db = require('../db/postgres');
+const publicCache = require('./publicCache');
 
 // Single registry of every homepage section the storefront knows how to
 // render, with its default text and settings. The homepage_sections table
@@ -483,14 +484,17 @@ function sanitizeText(def, input) {
 // A "not migrated" result is remembered for 30s so storefront requests
 // don't each pay for a failed query first; admin calls pass fresh:true.
 let legacyUntil = 0;
+// `fresh` (the admin pages) always reads the database; the storefront's
+// reads are remembered briefly (lib/publicCache.js).
 async function loadSectionRows({ fresh = false } = {}) {
+  const read = fresh ? db.all : publicCache.all;
   const legacy = async () => {
-    const rows = await db.all('SELECT key, enabled, sort_order FROM homepage_sections');
+    const rows = await read('SELECT key, enabled, sort_order FROM homepage_sections');
     return { rows: new Map(rows.map((r) => [r.key, r])), schemaReady: false };
   };
   if (!fresh && Date.now() < legacyUntil) return legacy();
   try {
-    const rows = await db.all(
+    const rows = await read(
       `SELECT key, enabled, sort_order, kicker, title, subtitle, cta_label, cta_href, settings FROM homepage_sections`
     );
     legacyUntil = 0;

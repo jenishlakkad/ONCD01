@@ -1,4 +1,5 @@
 const db = require('../db/postgres');
+const publicCache = require('./publicCache');
 
 // Admin > Product Types switches a whole catalog (diamond / jewelry /
 // gemstone) on or off for the storefront. Product queries already enforce it
@@ -26,7 +27,7 @@ function typeOfHref(href) {
 // { diamond: true, jewelry: true, gemstone: false } — a type missing from
 // the table counts as enabled, matching utils/productTypes.js.
 async function loadTypeVisibility() {
-  const rows = await db.all('SELECT key, enabled FROM product_types');
+  const rows = await publicCache.all('SELECT key, enabled FROM product_types');
   const vis = { diamond: true, jewelry: true, gemstone: true };
   for (const r of rows) vis[r.key] = !!r.enabled;
   return vis;

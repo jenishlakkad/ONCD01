@@ -30,6 +30,10 @@ app.use(
   })
 );
 
+// The storefront's remembered database reads (lib/publicCache.js) are
+// forgotten the moment anything is saved in the admin panel.
+app.use('/api/admin', require('./lib/publicCache').clearAfterAdminChange);
+
 app.use('/api/auth', require('./routes/authPostgres'));
 app.use('/api/admin/auth', require('./routes/adminAuthPostgres'));
 app.use('/api/products', require('./routes/productsPostgres'));
@@ -98,6 +102,7 @@ const PUBLIC_FILE = new RegExp([
   '^/(robots\\.txt|favicon\\.svg|favicon-32\\.png|apple-touch-icon\\.png)$',
   '^/(support|product-media|video-frame)\\.js$',
   '^/utils/[A-Za-z0-9_-]+\\.js$',
+  '^/vendor/[A-Za-z0-9_.-]+\\.js$',
   '^/_ds/[A-Za-z0-9_./-]+\\.(css|woff2?|ttf|otf|svg|png|jpe?g|webp|gif)$',
 ].join('|'));
 app.get('/', (req, res) => res.redirect(302, '/Home.dc.html'));
@@ -118,14 +123,19 @@ app.get('/', (req, res) => res.redirect(302, '/Home.dc.html'));
   });
 }
 app.get('/favicon.ico', (req, res) => res.redirect(301, '/favicon-32.png'));
-// Storefront pages get the marketing tags switched on in the admin panel
-// (Meta Pixel, Google Tag Manager — lib/siteTags.js); otherwise, and for
-// every other file, the plain file below.
-app.use(require('./lib/siteTags').pageMiddleware(env.rootDir));
+// Pages (lib/pages.js): versioned file addresses (lib/assets.js), and on
+// storefront pages the marketing tags switched on in the admin panel (Meta
+// Pixel, Google Tag Manager — lib/siteTags.js) and instant page loads.
+const assets = require('./lib/assets').createAssets(env.rootDir);
+app.use(require('./lib/pages').pageMiddleware(env.rootDir, assets));
 const servePublic = express.static(env.rootDir, { dotfiles: 'deny', index: false });
+// A site file asked for with its current version (?v=…) never changes:
+// the browser may keep it for a year without asking again.
+const serveImmutable = express.static(env.rootDir, { dotfiles: 'deny', index: false, maxAge: '365d', immutable: true });
+const versionedFile = assets.versionedFiles(serveImmutable);
 app.use((req, res, next) => {
   if ((req.method === 'GET' || req.method === 'HEAD') && PUBLIC_FILE.test(req.path) && !req.path.includes('..')) {
-    return servePublic(req, res, next);
+    return versionedFile(req, res, () => servePublic(req, res, next));
   }
   return next();
 });
