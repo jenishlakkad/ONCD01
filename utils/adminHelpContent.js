@@ -166,7 +166,35 @@ export const HELP = {
         'For certificates, paste the lab’s verify link ending where the report number goes — the number is added automatically.',
       ] },
     ],
-    related: [['Categories', 'AdminCategories.dc.html'], ['Attributes', 'AdminAttributes.dc.html'], ['Sales & Discounts', 'AdminSales.dc.html']],
+    related: [['Product Order', 'AdminCatalogOrder.dc.html'], ['Categories', 'AdminCategories.dc.html'], ['Attributes', 'AdminAttributes.dc.html'], ['Sales & Discounts', 'AdminSales.dc.html']],
+  },
+
+  productorder: {
+    title: 'Product Order',
+    intro: 'Choose what shoppers see first on the Diamonds, Jewelry and Gemstones pages, and what goes to the end. Each catalog has its own tab. Nothing changes on the website until you click **Save Product Order**.',
+    sections: [
+      { h: 'How products are ordered', icon: '⇅', items: [
+        '**Newest first** — your latest uploads at the top, which is how the website has always worked. One big upload of a single kind (say, 70 black diamonds) fills the first pages.',
+        '**Mixed variety** (recommended) — every page shows a fair mix. Pick what to **Mix by**: color family, shape, jewelry type, stone… Each group is spread evenly over all the pages, so a group that’s a quarter of your stock is about a quarter of every page.',
+        'Tick **Change the mix every day** to show returning visitors something new while keeping the mix.',
+        '**Shuffled daily** — a random order that changes every night at midnight, Hong Kong time. It stays the same all day, so paging and the Back button work as shoppers expect.',
+        '**Color family** reads the color name the way gemologists do: “Fancy Brownish Pink” is pink, “Fancy Pink-Brown” is brown, and D–Z grades count as white.',
+      ] },
+      { h: 'Pin, show first, show last', icon: '★', items: [
+        '**Pinned to the top** — single pieces every visitor sees first, in exactly your order. Search by SKU, shape or color and click **+ Pin**.',
+        '**Show first** — groups you want near the top, such as a color or shape that’s in demand. Example: *Color family is Pink*, or *Carat weight is at least 1 ct*.',
+        '**Show last** — groups you still want on sale but not in front, such as a color you have a lot of, or **pieces with no photo or video**. You can also move single pieces to the end.',
+        'Inside “Show first”, the middle and “Show last”, your chosen order (mixed, newest or shuffled) still applies, so a big boosted group doesn’t come as one long run.',
+        'If a piece fits both a “Show first” and a “Show last” group, it’s shown first. Pinning or moving a single piece always beats the groups.',
+      ] },
+      { h: 'Preview and what shoppers get', icon: '◉', items: [
+        'The **Preview** shows the page exactly as guests will see it, 24 to a page, including changes you haven’t saved yet. Badges show why a piece is where it is.',
+        'On the website this order is called **Recommended**, and pages open with it. Shoppers can still sort by newest, price or carat, and filters keep your order.',
+        'A pinned piece that’s hidden, deleted or members-only simply isn’t shown. It comes back into place if you show it again.',
+        'Instead of hiding a whole group (for example your black diamonds), you can keep them on sale and put them in **Show last**.',
+      ] },
+    ],
+    related: [['Products', 'AdminProducts.dc.html'], ['Homepage', 'AdminHomepage.dc.html'], ['Product Types', 'AdminProductTypes.dc.html']],
   },
 
   categories: {

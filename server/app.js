@@ -49,6 +49,7 @@ app.use('/api/contact', require('./routes/contactPostgres'));
 app.use('/api/exclusive', require('./routes/exclusivePostgres'));
 app.use('/api/admin/products', require('./routes/adminProductsPostgres'));
 app.use('/api/admin/offers', require('./routes/adminOffersPostgres'));
+app.use('/api/admin/catalog-order', require('./routes/adminCatalogOrderPostgres'));
 app.use('/api/admin/exclusive', require('./routes/adminExclusivePostgres'));
 app.use('/api/admin/categories', require('./routes/adminCategoriesPostgres'));
 app.use('/api/admin/attributes', require('./routes/adminAttributesPostgres'));

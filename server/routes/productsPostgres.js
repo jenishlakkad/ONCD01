@@ -7,6 +7,7 @@ const { getVariants, batchVariants } = require('../lib/productVariants');
 const { loadPriceContext, buildEnrichmentLookup, publicOfferFor, publicWhere, memberBadgeFor } = require('../lib/publicProducts');
 const { onlyExclusiveSql } = require('../lib/exclusive');
 const { resolveOffer, variantSalePrice, bannersFor } = require('../lib/offers');
+const { orderCatalog } = require('../lib/catalogOrder');
 
 // Public catalog routes. The batching helpers (one query each for
 // categories/subcategories/media across a whole result set instead of one
@@ -52,7 +53,12 @@ router.get('/', asyncRoute(async (req, res) => {
   const countsBySale = new Map();
   for (const p of data) if (p.offer && p.offer.saleId) countsBySale.set(p.offer.saleId, (countsBySale.get(p.offer.saleId) || 0) + 1);
   const banners = bannersFor(ctx.promotions, countsBySale, ctx.now);
-  res.json({ data, banners });
+  // A catalog page (?type=… alone) comes in the order set in Admin ›
+  // Product Order; `curated: false` means plain newest first. Asks with
+  // a filter (shape, colour… or the members' collection) stay newest first.
+  const filtered = !!(shape || color || cert || category || req.query.collection);
+  const ordered = type && !filtered ? await orderCatalog(type, data) : { data, curated: false };
+  res.json({ data: ordered.data, banners, curated: ordered.curated });
 }));
 
 router.get('/:sku', asyncRoute(async (req, res) => {

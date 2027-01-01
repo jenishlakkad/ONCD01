@@ -298,7 +298,7 @@ button.swatch:focus-visible{outline:2px solid var(--color-accent-700);outline-of
           <div class="sort-select-wrap">
             <span>Sort by</span>
             <select class="input sort-select" value="{{ sortBy }}" onChange="{{ handleSort }}">
-              <option value="newest">Newest First</option>
+              <sc-if value="{{ showRecommended }}" hint-placeholder-val="{{ false }}"><option value="recommended">Recommended</option></sc-if><option value="newest">Newest First</option>
               <sc-if value="{{ showDiscountSort }}" hint-placeholder-val="{{ false }}"><option value="discount">Biggest Discount</option></sc-if>
               <sc-if value="{{ showPriceSort }}" hint-placeholder-val="{{ true }}">
                 <option value="price-asc">Price: Low to High</option>
@@ -591,7 +591,7 @@ class Component extends DCLogic {
     cardMetal: {}, hoverMetal: null,
     settings: (() => { try { return JSON.parse((localStorage.getItem('aurum_session_hint') === '1' && sessionStorage.getItem('oncd_public_settings_member_v1')) || localStorage.getItem('oncd_public_settings_v1') || 'null') || {}; } catch { return {}; } })(),
     inquiryOpen: false, inquiryProduct: null, inquiryNote: '',
-    sortBy: 'newest', currentPage: 1, metalAttrs: [], purityAttrs: [], metalColorAttrs: [],
+    sortBy: '', curated: false, currentPage: 1, metalAttrs: [], purityAttrs: [], metalColorAttrs: [],
   };
   pageSize = 24;
 
@@ -691,7 +691,7 @@ class Component extends DCLogic {
       const res = await fetch('/api/products?type=jewelry', { credentials: 'same-origin' });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to load jewelry.');
-      this.setState({ products: json.data, banners: json.banners || [], loading: false });
+      this.setState({ products: json.data, banners: json.banners || [], curated: !!json.curated, loading: false });
     } catch (err) {
       this.setState({ loading: false, errorMessage: err.message });
     }
@@ -770,16 +770,18 @@ class Component extends DCLogic {
     const subcats = subF.chips, metals = metalF.chips, goldPurities = purityF.chips;
     const goldColors = colorF.chips.map((c) => ({ ...c, bg: METAL_SWATCH[c.name] || '', hasDot: !!METAL_SWATCH[c.name] }));
 
-    // 'newest' needs no client-side sort — GET /api/products already
-    // orders by created_at DESC. Price sort treats a masked/invisible
+    // 'recommended' is the order GET /api/products sends (set in
+    // Admin › Product Order; plain newest first when nothing is set). Price sort treats a masked/invisible
     // price as "no price" and always sorts it last regardless of
     // direction. Stone Weight uses weightCarat (the center/main stone's
     // weight) — populated on most but not all pieces, so items without
     // one just collapse to 0 and sort to the low end, which is fine.
+    const sortBy = this.state.sortBy || (this.state.curated ? 'recommended' : 'newest');
     const sorted = filtered.slice();
-    if (this.state.sortBy === 'discount') sorted.sort((a, b) => window.oncdOffer(b).discountRank - window.oncdOffer(a).discountRank);
-    if (this.state.sortBy === 'price-asc' || this.state.sortBy === 'price-desc') {
-      const dir = this.state.sortBy === 'price-asc' ? 1 : -1;
+    if (sortBy === 'newest' && this.state.curated) sorted.sort((a, b) => ((Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0)) || (b.id - a.id));
+    if (sortBy === 'discount') sorted.sort((a, b) => window.oncdOffer(b).discountRank - window.oncdOffer(a).discountRank);
+    if (sortBy === 'price-asc' || sortBy === 'price-desc') {
+      const dir = sortBy === 'price-asc' ? 1 : -1;
       sorted.sort((a, b) => {
         // The price the customer actually pays (sale price when on offer).
         const av = window.oncdOffer(a).sortPrice;
@@ -787,8 +789,8 @@ class Component extends DCLogic {
         if (av === Infinity || bv === Infinity) return av - bv;
         return (av - bv) * dir;
       });
-    } else if (this.state.sortBy === 'carat-asc' || this.state.sortBy === 'carat-desc') {
-      const dir = this.state.sortBy === 'carat-asc' ? 1 : -1;
+    } else if (sortBy === 'carat-asc' || sortBy === 'carat-desc') {
+      const dir = sortBy === 'carat-asc' ? 1 : -1;
       sorted.sort((a, b) => ((Number(a.weightCarat) || 0) - (Number(b.weightCarat) || 0)) * dir);
     }
 
@@ -873,7 +875,7 @@ class Component extends DCLogic {
       showSubF: subF.show, showMetalF: metalF.show, showPurityF: purityF.show, showColorF: colorF.show,
       search: this.state.search,
       handleSearch: (e) => { this.setState({ search: e.target.value, currentPage: 1 }); this.trackSearch(e.target.value, 'Jewelry'); },
-      sortBy: this.state.sortBy, showPriceSort,
+      sortBy, showPriceSort, showRecommended: this.state.curated,
       ...this.saleVals(),
       handleSort: (e) => this.setState({ sortBy: e.target.value, currentPage: 1 }),
       jewelry: jewelryData, pageJewelry, resultCount: jewelryData.length, showResultsLabel: `Show ${jewelryData.length} ${jewelryData.length === 1 ? 'Result' : 'Results'}`,

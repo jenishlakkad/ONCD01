@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product Order — ONCD Admin</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#201d18">
+<script src="./utils/diamondLoader.js"></script>
+<script src="./utils/adminShell.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/classical-bfa1ee02-3acf-47cd-8e53-2a3b514f5f0a/styles.css">
+<style>
+body{margin:0}
+a{color:var(--color-accent);text-decoration:none}
+a:hover{color:var(--color-accent-700)}
+.side-item{display:flex;align-items:center;gap:12px;padding:11px 16px;border-radius:var(--radius-md);font-size:13.5px;color:var(--color-neutral-300);transition:background .2s,color .2s;}
+.side-item:hover{background:rgba(248,244,244,.06);color:#f8f4f4;}
+.side-item.active{background:var(--color-accent-900);color:var(--color-accent-300);}
+
+.po-wrap{display:flex;flex-direction:column;gap:16px;max-width:980px;}
+.po-intro{font-size:13.5px;line-height:1.6;opacity:.8;margin:0;max-width:760px;}
+.scope-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.scope-tab{display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--color-divider);background:var(--color-bg);border-radius:14px;padding:12px 14px;cursor:pointer;font:inherit;color:inherit;transition:border-color .2s,box-shadow .2s,transform .2s;min-width:0;}
+.scope-tab:hover{border-color:var(--color-accent-300);transform:translateY(-1px);}
+.scope-tab.on{border-color:var(--color-accent);box-shadow:0 0 0 3px color-mix(in srgb, var(--color-accent) 18%, transparent);background:color-mix(in srgb, var(--color-accent-100) 45%, var(--color-bg));}
+.scope-tab:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px;}
+.scope-ico{flex:none;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--color-surface);color:var(--color-accent-700);border:1px solid var(--color-divider);}
+.scope-tab.on .scope-ico{background:var(--color-accent);color:#fff;border-color:var(--color-accent);}
+.scope-txt{display:flex;flex-direction:column;min-width:0;}
+.scope-name{font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:7px;}
+.scope-dot{width:7px;height:7px;border-radius:50%;background:var(--color-accent);}
+.scope-sub{font-size:11.5px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+.po-status{display:flex;align-items:flex-start;gap:14px;border-radius:var(--radius-md);padding:16px 18px;border:1px solid var(--color-divider);}
+.po-status.is-live{border-color:#bfe0c8;background:#f1faf3;}
+.po-status.is-plain{background:var(--color-neutral-50,#f7f5f2);}
+.po-status.is-off{border-color:#f0d9a8;background:#fff8ea;}
+.po-dot{width:12px;height:12px;border-radius:50%;flex:none;margin-top:4px;background:var(--color-neutral-400,#a39e96);}
+.po-status.is-live .po-dot{background:#2f9a55;box-shadow:0 0 0 4px rgba(47,154,85,.16);}
+.po-status.is-off .po-dot{background:#c98a00;}
+.po-status-main{flex:1;min-width:0;}
+.po-status strong{font-size:15px;}
+.po-status-sub{font-size:13px;opacity:.75;margin-top:3px;line-height:1.5;}
+.po-status-act{display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin-top:2px;}
+.po-view{font-size:13px;white-space:nowrap;}
+.po-status-act .po-linkbtn{font-size:12.5px;white-space:nowrap;}
+
+.po-card{border:1px solid var(--color-divider);border-radius:var(--radius-md);padding:20px;}
+.po-card h4{margin:0;}
+.po-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;}
+.po-sub{font-size:13px;opacity:.7;margin:6px 0 0;line-height:1.55;}
+.po-count{font-size:12.5px;opacity:.65;white-space:nowrap;margin-top:4px;}
+
+.po-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px;}
+.po-mode{position:relative;display:flex;flex-direction:column;gap:6px;border:1.5px solid var(--color-divider);border-radius:12px;padding:14px 14px 14px 44px;cursor:pointer;background:var(--color-bg);transition:border-color .2s,box-shadow .2s;}
+.po-mode:hover{border-color:var(--color-accent-300);}
+.po-mode.on{border-color:var(--color-accent);box-shadow:0 0 0 3px color-mix(in srgb, var(--color-accent) 14%, transparent);}
+.po-mode input{position:absolute;left:16px;top:16px;width:17px;height:17px;margin:0;accent-color:var(--color-accent);cursor:pointer;}
+.po-mode input:disabled{cursor:not-allowed;}
+.po-mode-t{font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.po-mode-h{font-size:12.5px;opacity:.72;line-height:1.5;}
+.po-rec{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:var(--color-accent-100);color:var(--color-accent-800);}
+.po-mix{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:14px;padding:14px;border-radius:10px;background:var(--color-neutral-50,#f7f5f2);}
+.po-mix .field{margin:0;display:flex;align-items:center;gap:10px;}
+.po-mix .field label{font-size:13px;margin:0;white-space:nowrap;}
+.po-mix .input{width:auto;min-width:190px;}
+.po-check{display:inline-flex;align-items:center;gap:9px;font-size:13.5px;cursor:pointer;}
+.po-check input{width:17px;height:17px;margin:0;accent-color:var(--color-accent);cursor:pointer;flex:none;}
+.po-mix-note{flex-basis:100%;font-size:12.5px;opacity:.7;line-height:1.5;margin:0;}
+
+.po-label{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.6;margin:20px 0 10px;}
+.po-empty{margin-top:14px;padding:16px;border:1px dashed var(--color-divider);border-radius:var(--radius-md);font-size:13px;opacity:.75;text-align:center;}
+.po-list{display:flex;flex-direction:column;gap:8px;margin-top:14px;}
+.po-list:empty{display:none;}
+.po-item{display:grid;grid-template-columns:auto 44px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--color-divider);border-radius:10px;padding:8px 10px;background:var(--color-surface,#fff);}
+.po-item.no-move{grid-template-columns:44px minmax(0,1fr) auto;}
+.po-item.is-gone{background:#fff8ea;border-color:#f0d9a8;}
+.po-pos{font-size:12px;font-weight:700;opacity:.55;min-width:22px;text-align:right;}
+.po-thumb{width:44px;height:44px;border-radius:8px;background:var(--color-neutral-100,#eee) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--color-neutral-500,#888);overflow:hidden;}
+.po-item-main{min-width:0;}
+.po-item-t{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.po-item-s{font-size:12px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.po-item-s.is-warn{opacity:1;color:#8a5a00;white-space:normal;}
+.po-item-tools{display:flex;align-items:center;gap:6px;}
+.po-mv{width:30px;height:28px;border:1px solid var(--color-divider);border-radius:6px;background:var(--color-surface,#fff);cursor:pointer;font-size:13px;line-height:1;color:inherit;padding:0;}
+.po-mv:hover:not(:disabled){border-color:var(--color-accent);}
+.po-mv:disabled{opacity:.3;cursor:default;}
+.po-x{width:30px;height:28px;border:1px solid transparent;border-radius:6px;background:none;cursor:pointer;font-size:14px;color:#b3261e;padding:0;}
+.po-x:hover:not(:disabled){border-color:#e0a9a4;background:#fdf3f2;}
+.po-x:disabled{opacity:.35;cursor:not-allowed;}
+
+.po-picker{position:relative;margin-top:12px;max-width:520px;}
+.po-picker .input{width:100%;box-sizing:border-box;padding-left:36px;}
+.po-picker-ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.5;pointer-events:none;}
+.po-results{margin-top:6px;border:1px solid var(--color-divider);border-radius:10px;overflow:hidden;background:var(--color-surface,#fff);box-shadow:var(--shadow-sm);}
+.po-result{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:7px 10px;border:none;border-bottom:1px solid var(--color-divider);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:48px;}
+.po-result:last-child{border-bottom:none;}
+.po-result:hover,.po-result:focus-visible{background:color-mix(in srgb, var(--color-accent-100) 45%, transparent);outline:none;}
+.po-result .po-thumb{width:36px;height:36px;}
+.po-result-add{font-size:12.5px;font-weight:600;color:var(--color-accent-700);white-space:nowrap;}
+.po-noresult{padding:12px;font-size:13px;opacity:.7;}
+
+.po-rules{display:flex;flex-direction:column;gap:8px;margin-top:14px;}
+.po-rules:empty{display:none;}
+.po-rule{display:grid;grid-template-columns:minmax(0,170px) minmax(0,150px) minmax(0,1fr) auto auto;gap:8px;align-items:center;border:1px solid var(--color-divider);border-radius:10px;padding:8px 10px;background:var(--color-surface,#fff);}
+.po-rule.is-error{border-color:#e0a9a4;box-shadow:0 0 0 3px rgba(179,38,30,.08);}
+.po-rule .input{width:100%;box-sizing:border-box;min-width:0;}
+.po-rule-op{font-size:13px;opacity:.8;padding:0 4px;}
+.po-rule-none{font-size:12.5px;opacity:.55;}
+.po-num{display:flex;align-items:center;gap:6px;}
+.po-num .input{max-width:120px;}
+.po-rcount{font-size:12.5px;white-space:nowrap;opacity:.75;text-align:right;min-width:86px;}
+.po-rcount.is-warn{opacity:1;color:#8a5a00;}
+.po-rnote{grid-column:1/-1;font-size:12px;color:#8a5a00;line-height:1.45;margin:0 2px;}
+.po-add-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;}
+.po-preset{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px dashed var(--color-divider);background:none;font:inherit;font-size:12.5px;cursor:pointer;color:inherit;}
+.po-preset:hover:not(:disabled){border-color:var(--color-accent);color:var(--color-accent-800);}
+.po-preset:disabled{opacity:.45;cursor:not-allowed;}
+
+.po-split{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;}
+
+.po-summary{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.po-sum{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--color-divider);background:var(--color-bg);}
+.po-sum i{width:9px;height:9px;border-radius:3px;display:inline-block;}
+.po-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin-top:14px;}
+.po-pv{position:relative;border:1px solid var(--color-divider);border-radius:10px;overflow:hidden;background:var(--color-surface,#fff);font-size:12px;}
+.po-pv-img{aspect-ratio:1/1;background:var(--color-neutral-100,#eee) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--color-neutral-500,#888);}
+.po-pv-n{position:absolute;top:6px;left:6px;font-size:10.5px;font-weight:700;background:rgba(32,29,24,.72);color:#fff;border-radius:999px;padding:2px 7px;}
+.po-pv-b{position:absolute;top:6px;right:6px;font-size:10px;font-weight:700;border-radius:999px;padding:2px 7px;color:#fff;}
+.po-pv-body{padding:7px 8px 8px;}
+.po-pv-sku{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.po-pv-sub{opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;}
+.po-pv.b-pinned{border-color:var(--color-accent);}
+.b-pinned-bg{background:var(--color-accent-700);}
+.b-first-bg{background:#2f7a45;}
+.b-last-bg{background:#6f6a62;}
+.b-middle-bg{background:var(--color-neutral-300,#cfc9c0);}
+.po-pager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;font-size:13px;}
+.po-pager-btns{display:flex;gap:8px;}
+.po-pager .btn{padding:7px 14px;font-size:12.5px;}
+
+.po-save{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 0;background:var(--color-bg);border-top:1px solid var(--color-divider);}
+.po-save-note{font-size:13px;opacity:.75;flex:1;min-width:200px;}
+.po-linkbtn{background:none;border:none;color:var(--color-accent-700);font:inherit;font-size:13px;cursor:pointer;padding:0;text-decoration:underline;}
+.po-linkbtn:disabled{opacity:.4;cursor:not-allowed;text-decoration:none;}
+.po-msg{font-size:13px;margin:-16px 0 0;}
+.po-msg.is-error{color:#b3261e;}
+.po-msg.is-ok{color:#2f7a45;}
+
+@media (max-width:900px){
+  .po-modes{grid-template-columns:minmax(0,1fr);}
+}
+@media (max-width:767px){
+  .po-card{padding:16px;}
+  .scope-row{grid-template-columns:minmax(0,1fr);gap:8px;}
+  .scope-tab{padding:10px 12px;}
+  .scope-ico{width:34px;height:34px;}
+  .po-head{flex-wrap:wrap;}
+  .po-status{flex-wrap:wrap;}
+  .po-status-main{flex:1 1 calc(100% - 40px);}
+  .po-status-act{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 18px;width:100%;padding-left:26px;}
+  .po-mix .field{flex-wrap:wrap;width:100%;}
+  .po-mix .input{min-width:0;width:100%;}
+  .po-rule{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"field field x" "op val val" "count count count" "note note note";row-gap:8px;}
+  .po-rule > .po-rsel-field{grid-area:field;}
+  .po-rule > .po-x{grid-area:x;}
+  .po-rule > .po-rsel-op,.po-rule > .po-rule-op{grid-area:op;}
+  .po-rule > .po-rsel-op{width:auto;max-width:150px;}
+  .po-rule > .po-val{grid-area:val;min-width:0;}
+  .po-rule > .po-rcount{grid-area:count;text-align:left;}
+  .po-rule > .po-rnote{grid-area:note;}
+  .po-rule.is-noval{grid-template-areas:"field field x" "op op op" "count count count" "note note note";}
+  .po-rule.is-noval > .po-val{display:none;}
+  .po-rule.is-noval > .po-rsel-op{max-width:none;width:100%;}
+  .po-item{grid-template-columns:44px minmax(0,1fr);}
+  .po-item.no-move{grid-template-columns:44px minmax(0,1fr) auto;}
+  .po-item .po-pos{display:none;}
+  .po-item:not(.no-move) .po-item-tools{grid-column:1/-1;justify-content:flex-end;}
+  .po-mv,.po-x{width:44px;height:36px;}
+  .po-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+  .po-save{padding:10px 0;gap:6px;}
+  .po-save .btn{flex:1 1 100%;min-height:46px;}
+  .po-save-note{font-size:12px;min-width:0;}
+}
+@media (max-width:380px){
+  .po-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+</style>
+</helmet>
+
+<div class="adm-shell" style="background:var(--color-bg);color:var(--color-text);">
+  <aside style="background:var(--color-neutral-900);color:var(--color-neutral-300);padding:24px 16px;display:flex;flex-direction:column;gap:4px;">
+    <div style="font-family:var(--font-heading);font-weight:600;font-size:17px;color:#f8f4f4;letter-spacing:.08em;padding:0 8px 20px;"><a href="AdminDashboard.dc.html" class="brand-link" aria-label="Admin dashboard">ONCD ADMIN</a></div>
+    <button type="button" class="adm-menu-btn" aria-expanded="false" aria-label="Open the admin menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu<span class="cur"></span></button>
+    <a href="AdminDashboard.dc.html" class="side-item" data-perm="dashboard">Dashboard</a>
+    <div class="side-sec" data-sec="customers">
+      <div class="side-h">Customers</div>
+      <a href="AdminInquiries.dc.html" class="side-item" data-perm="contact">Inquiries
+        <sc-if value="{{ hasNewInquiry }}" hint-placeholder-val="{{ false }}">
+          <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newInquiryCount }}</span>
+        </sc-if>
+      </a>
+      <a href="AdminContact.dc.html" class="side-item" data-perm="contact">Contact Messages
+        <sc-if value="{{ hasNewContact }}" hint-placeholder-val="{{ false }}">
+          <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newContactCount }}</span>
+        </sc-if>
+      </a>
+      <a href="AdminUsers.dc.html" class="side-item" data-perm="users">User Approval</a>
+      <a href="AdminExclusive.dc.html" class="side-item" data-perm="exclusive">Exclusive Collection</a>
+    </div>
+    <div class="side-sec" data-sec="catalog">
+      <div class="side-h">Catalog</div>
+      <a href="AdminProducts.dc.html" class="side-item" data-perm="products">Products</a>
+      <a href="AdminCatalogOrder.dc.html" class="side-item active" data-perm="products" aria-current="page">Product Order</a>
+      <a href="AdminCategories.dc.html" class="side-item" data-perm="categories">Categories</a>
+      <a href="AdminAttributes.dc.html" class="side-item" data-perm="categories">Attributes</a>
+      <a href="AdminSales.dc.html" class="side-item" data-perm="products">Sales &amp; Discounts</a>
+      <a href="AdminProductTypes.dc.html" class="side-item" data-perm="producttypes">Product Types</a>
+    </div>
+    <div class="side-sec" data-sec="website">
+      <div class="side-h">Website</div>
+      <a href="AdminHomepage.dc.html" class="side-item" data-perm="homepage">Homepage</a>
+      <a href="AdminAbout.dc.html" class="side-item" data-perm="about">About Page</a>
+      <a href="AdminSocial.dc.html" class="side-item" data-perm="settings">Social Media</a>
+      <a href="AdminSeo.dc.html" class="side-item" data-perm="seo">SEO</a>
+      <a href="AdminMetaPixel.dc.html" class="side-item" data-perm="seo">Meta Pixel</a>
+      <a href="AdminGoogleTag.dc.html" class="side-item" data-perm="seo">Google Tag Manager</a>
+    </div>
+    <div class="side-sec" data-sec="system">
+      <div class="side-h">System</div>
+      <a href="AdminSettings.dc.html" class="side-item" data-perm="settings">Settings</a>
+      <a href="AdminRoles.dc.html" class="side-item" data-perm="roles">Roles</a>
+      <a href="AdminAudit.dc.html" class="side-item" data-perm="audit">Audit Reports</a>
+    </div>
+    <div class="adm-back" style="margin-top:auto;padding-top:20px;border-top:1px solid rgba(248,244,244,.1);">
+      <a href="Home.dc.html" class="side-item" style="color:var(--color-neutral-300);">← Back to Website</a>
+    </div>
+  </aside>
+
+  <main style="padding:32px 40px 0;max-width:1180px;">
+    <div class="adm-page-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;">
+      <div><h6 style="color:var(--color-accent-700);">Catalog</h6><h1 style="font-size:28px;margin-top:6px;">Product Order</h1></div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <oncd-help page="productorder"></oncd-help>
+        <div class="tag tag-outline">Admin: {{ adminName }}</div>
+        <button onClick="{{ handleLogout }}" class="btn btn-ghost" style="padding:6px 10px;font-size:12px;">Log Out</button>
+      </div>
+    </div>
+
+    <sc-if value="{{ errorMessage }}" hint-placeholder-val="{{ false }}">
+      <p class="po-msg is-error" role="alert">{{ errorMessage }}</p>
+    </sc-if>
+    <sc-if value="{{ savedMessage }}" hint-placeholder-val="{{ false }}">
+      <p class="po-msg is-ok" role="status">{{ savedMessage }}</p>
+    </sc-if>
+
+    <sc-if value="{{ loaded }}" hint-placeholder-val="{{ true }}">
+      <div class="po-wrap">
+        <p class="po-intro">Choose what shoppers see first on your catalog pages, and what goes to the end. This is the <strong>Recommended</strong> order each page opens with. Filters still work as usual, and shoppers can still sort by price or carat themselves.</p>
+
+        <div class="scope-row" role="tablist" aria-label="Catalog">
+          <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+            <button type="button" class="scope-tab {{ t.cls }}" onClick="{{ t.select }}" role="tab" aria-selected="{{ t.selected }}" id="{{ t.domId }}">
+              <span class="scope-ico">
+                <sc-if value="{{ t.isDiamond }}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M12 21 8 9l4-6 4 6-4 12"/></svg></sc-if>
+                <sc-if value="{{ t.isJewelry }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><circle cx="12" cy="15" r="6.5"/><path d="m9 5 3-3 3 3-3 3.5z"/></svg></sc-if>
+                <sc-if value="{{ t.isGem }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2 20 7v10l-8 5-8-5V7z"/><path d="M12 2v6m0 8v6M4 7l5 3m11-3-5 3M4 17l5-3m11 3-5-3M9 10h6v4H9z"/></svg></sc-if>
+              </span>
+              <span class="scope-txt"><span class="scope-name">{{ t.label }}<sc-if value="{{ t.dirty }}" hint-placeholder-val="{{ false }}"><span class="scope-dot" title="Unsaved changes" aria-label="Unsaved changes"></span></sc-if></span><span class="scope-sub">{{ t.sub }}</span></span>
+            </button>
+          </sc-for>
+        </div>
+
+        <div class="po-status {{ statusClass }}" role="status">
+          <span class="po-dot" aria-hidden="true"></span>
+          <div class="po-status-main">
+            <strong>{{ statusTitle }}</strong>
+            <div class="po-status-sub">{{ statusSub }}</div>
+          </div>
+          <div class="po-status-act">
+            <a class="po-view" href="{{ pageHref }}" target="_blank" rel="noopener">View the {{ typeLabel }} page ↗</a>
+            <sc-if value="{{ canEdit }}" hint-placeholder-val="{{ true }}"><button type="button" class="po-linkbtn" onClick="{{ resetTab }}" disabled="{{ resetOff }}">{{ resetLabel }}</button></sc-if>
+          </div>
+        </div>
+
+        <section class="po-card" aria-labelledby="po-h-mode">
+          <h4 id="po-h-mode">How products are ordered</h4>
+          <p class="po-sub">This sets the order of everything on the page. Pinned pieces and your “Show first” and “Show last” groups are then placed on top of it.</p>
+          <div class="po-modes" role="radiogroup" aria-labelledby="po-h-mode">
+            <sc-for list="{{ modes }}" as="m" hint-placeholder-count="3">
+              <label class="po-mode {{ m.cls }}">
+                <input type="radio" name="poMode" checked="{{ m.checked }}" onChange="{{ m.select }}" disabled="{{ readOnly }}"/>
+                <span class="po-mode-t">{{ m.label }}<sc-if value="{{ m.recommended }}" hint-placeholder-val="{{ false }}"><span class="po-rec">Recommended</span></sc-if></span>
+                <span class="po-mode-h">{{ m.help }}</span>
+              </label>
+            </sc-for>
+          </div>
+          <sc-if value="{{ isMix }}" hint-placeholder-val="{{ false }}">
+            <div class="po-mix">
+              <div class="field"><label for="po-mixby">Mix by</label>
+                <select id="po-mixby" class="input" value="{{ mixBy }}" onChange="{{ setMixBy }}" disabled="{{ readOnly }}">
+                  <sc-for list="{{ mixOptions }}" as="o" hint-placeholder-count="4"><option value="{{ o.key }}">{{ o.label }}</option></sc-for>
+                </select>
+              </div>
+              <label class="po-check"><input type="checkbox" checked="{{ rotate }}" onChange="{{ toggleRotate }}" disabled="{{ readOnly }}"/><span>Change the mix every day</span></label>
+              <p class="po-mix-note">{{ mixNote }}</p>
+            </div>
+          </sc-if>
+        </section>
+
+        <section class="po-card" aria-labelledby="po-h-pin">
+          <div class="po-head">
+            <div>
+              <h4 id="po-h-pin">Pinned to the top</h4>
+              <p class="po-sub">Pieces you want every visitor to see first, in exactly this order. Use the arrows to change the order.</p>
+            </div>
+            <span class="po-count">{{ pinCount }}</span>
+          </div>
+          <sc-if value="{{ noPins }}" hint-placeholder-val="{{ false }}"><div class="po-empty">Nothing pinned. Search below to pin a piece.</div></sc-if>
+          <div class="po-list">
+            <sc-for list="{{ pins }}" as="p" hint-placeholder-count="2">
+              <div class="po-item {{ p.cls }}">
+                <span class="po-pos">{{ p.pos }}</span>
+                <span class="po-thumb" style="{{ p.thumbStyle }}">{{ p.thumbText }}</span>
+                <div class="po-item-main"><div class="po-item-t">{{ p.title }}</div><div class="po-item-s {{ p.subCls }}">{{ p.sub }}</div></div>
+                <div class="po-item-tools">
+                  <button type="button" class="po-mv" onClick="{{ p.up }}" disabled="{{ p.upOff }}" aria-label="{{ p.upAria }}" title="Move up">↑</button>
+                  <button type="button" class="po-mv" onClick="{{ p.down }}" disabled="{{ p.downOff }}" aria-label="{{ p.downAria }}" title="Move down">↓</button>
+                  <button type="button" class="po-x" onClick="{{ p.remove }}" disabled="{{ readOnly }}" aria-label="{{ p.removeAria }}" title="Unpin">✕</button>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <sc-if value="{{ canEdit }}" hint-placeholder-val="{{ true }}">
+            <div class="po-picker">
+              <svg class="po-picker-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="po-pin-q" class="input" type="search" autocomplete="off" spellcheck="false" placeholder="{{ pickPlaceholder }}" value="{{ pinQuery }}" onChange="{{ setPinQuery }}" onKeyDown="{{ pinKey }}" aria-label="Find a piece to pin" disabled="{{ pinFull }}"/>
+              <sc-if value="{{ pinOpen }}" hint-placeholder-val="{{ false }}">
+                <div class="po-results" role="listbox" aria-label="Pieces to pin">
+                  <sc-for list="{{ pinResults }}" as="r" hint-placeholder-count="3">
+                    <button type="button" class="po-result" role="option" onClick="{{ r.add }}"><span class="po-thumb" style="{{ r.thumbStyle }}">{{ r.thumbText }}</span><span class="po-item-main"><span class="po-item-t" style="display:block;">{{ r.title }}</span><span class="po-item-s" style="display:block;">{{ r.sub }}</span></span><span class="po-result-add">+ Pin</span></button>
+                  </sc-for>
+                  <sc-if value="{{ pinNone }}" hint-placeholder-val="{{ false }}"><div class="po-noresult">{{ pinNoneText }}</div></sc-if>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+        </section>
+
+        <section class="po-card" aria-labelledby="po-h-first">
+          <div class="po-head">
+            <div>
+              <h4 id="po-h-first">Show first</h4>
+              <p class="po-sub">Groups you want near the top, such as your most requested colors or shapes. Pieces matching any of these come right after the pinned ones, still ordered the way you chose above.</p>
+            </div>
+            <span class="po-count">{{ firstCount }}</span>
+          </div>
+          <div class="po-rules">
+            <sc-for list="{{ firstRules }}" as="r" hint-placeholder-count="1">
+              <div class="po-rule {{ r.cls }}" id="{{ r.domId }}">
+                <select class="input po-rsel-field" value="{{ r.field }}" onChange="{{ r.setField }}" disabled="{{ readOnly }}" aria-label="What to match">
+                  <sc-for list="{{ fieldOptions }}" as="f" hint-placeholder-count="4"><option value="{{ f.key }}">{{ f.label }}</option></sc-for>
+                </select>
+                <sc-if value="{{ r.opSelect }}" hint-placeholder-val="{{ true }}">
+                  <select class="input po-rsel-op" value="{{ r.op }}" onChange="{{ r.setOp }}" disabled="{{ readOnly }}" aria-label="How to match">
+                    <sc-for list="{{ r.opOptions }}" as="o" hint-placeholder-count="2"><option value="{{ o.key }}">{{ o.label }}</option></sc-for>
+                  </select>
+                </sc-if>
+                <sc-if value="{{ r.opText }}" hint-placeholder-val="{{ false }}"><span class="po-rule-op">{{ r.opLabel }}</span></sc-if>
+                <div class="po-val">
+                  <sc-if value="{{ r.valSelect }}" hint-placeholder-val="{{ true }}">
+                    <select class="input" id="{{ r.valId }}" value="{{ r.value }}" onChange="{{ r.setValue }}" disabled="{{ readOnly }}" aria-label="Value">
+                      <option value="">Choose…</option>
+                      <sc-for list="{{ r.valOptions }}" as="v" hint-placeholder-count="3"><option value="{{ v.value }}">{{ v.label }}</option></sc-for>
+                    </select>
+                  </sc-if>
+                  <sc-if value="{{ r.valText }}" hint-placeholder-val="{{ false }}">
+                    <input class="input" id="{{ r.valId }}" type="text" list="{{ r.listId }}" autocomplete="off" spellcheck="false" maxlength="80" value="{{ r.value }}" placeholder="{{ r.placeholder }}" onChange="{{ r.setValue }}" disabled="{{ readOnly }}" aria-label="Value"/>
+                    <datalist id="{{ r.listId }}"><sc-for list="{{ r.valOptions }}" as="v" hint-placeholder-count="3"><option value="{{ v.value }}">{{ v.label }}</option></sc-for></datalist>
+                  </sc-if>
+                  <sc-if value="{{ r.valNumber }}" hint-placeholder-val="{{ false }}">
+                    <span class="po-num"><input class="input" id="{{ r.valId }}" type="number" inputmode="decimal" min="0" step="0.01" value="{{ r.value }}" placeholder="1.00" onChange="{{ r.setValue }}" disabled="{{ readOnly }}" aria-label="Carat weight"/><span>ct</span></span>
+                  </sc-if>
+                  <sc-if value="{{ r.valNone }}" hint-placeholder-val="{{ false }}"><span class="po-rule-none">No value needed</span></sc-if>
+                </div>
+                <span class="po-rcount {{ r.countCls }}">{{ r.countText }}</span>
+                <button type="button" class="po-x" onClick="{{ r.remove }}" disabled="{{ readOnly }}" aria-label="Remove this group" title="Remove">✕</button>
+                <sc-if value="{{ r.note }}" hint-placeholder-val="{{ false }}"><p class="po-rnote">{{ r.note }}</p></sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <div class="po-add-row">
+            <button type="button" class="btn btn-secondary" style="padding:8px 14px;font-size:13px;" onClick="{{ addFirst }}" disabled="{{ addFirstOff }}">+ Add a group</button>
+          </div>
+        </section>
+
+        <section class="po-card" aria-labelledby="po-h-last">
+          <div class="po-head">
+            <div>
+              <h4 id="po-h-last">Show last</h4>
+              <p class="po-sub">Pieces you still want on sale but not in front: groups such as a color you have a lot of, or pieces without photos, and single pieces you pick. They go to the end of the page, in the order you chose above.</p>
+            </div>
+            <span class="po-count">{{ lastCount }}</span>
+          </div>
+          <div class="po-rules">
+            <sc-for list="{{ lastRules }}" as="r" hint-placeholder-count="1">
+              <div class="po-rule {{ r.cls }}" id="{{ r.domId }}">
+                <select class="input po-rsel-field" value="{{ r.field }}" onChange="{{ r.setField }}" disabled="{{ readOnly }}" aria-label="What to match">
+                  <sc-for list="{{ fieldOptions }}" as="f" hint-placeholder-count="4"><option value="{{ f.key }}">{{ f.label }}</option></sc-for>
+                </select>
+                <sc-if value="{{ r.opSelect }}" hint-placeholder-val="{{ true }}">
+                  <select class="input po-rsel-op" value="{{ r.op }}" onChange="{{ r.setOp }}" disabled="{{ readOnly }}" aria-label="How to match">
+                    <sc-for list="{{ r.opOptions }}" as="o" hint-placeholder-count="2"><option value="{{ o.key }}">{{ o.label }}</option></sc-for>
+                  </select>
+                </sc-if>
+                <sc-if value="{{ r.opText }}" hint-placeholder-val="{{ false }}"><span class="po-rule-op">{{ r.opLabel }}</span></sc-if>
+                <div class="po-val">
+                  <sc-if value="{{ r.valSelect }}" hint-placeholder-val="{{ true }}">
+                    <select class="input" id="{{ r.valId }}" value="{{ r.value }}" onChange="{{ r.setValue }}" disabled="{{ readOnly }}" aria-label="Value">
+                      <option value="">Choose…</option>
+                      <sc-for list="{{ r.valOptions }}" as="v" hint-placeholder-count="3"><option value="{{ v.value }}">{{ v.label }}</option></sc-for>
+                    </select>
+                  </sc-if>
+                  <sc-if value="{{ r.valText }}" hint-placeholder-val="{{ false }}">
+                    <input class="input" id="{{ r.valId }}" type="text" list="{{ r.listId }}" autocomplete="off" spellcheck="false" maxlength="80" value="{{ r.value }}" placeholder="{{ r.placeholder }}" onChange="{{ r.setValue }}" disabled="{{ readOnly }}" aria-label="Value"/>
+                    <datalist id="{{ r.listId }}"><sc-for list="{{ r.valOptions }}" as="v" hint-placeholder-count="3"><option value="{{ v.value }}">{{ v.label }}</option></sc-for></datalist>
+                  </sc-if>
+                  <sc-if value="{{ r.valNumber }}" hint-placeholder-val="{{ false }}">
+                    <span class="po-num"><input class="input" id="{{ r.valId }}" type="number" inputmode="decimal" min="0" step="0.01" value="{{ r.value }}" placeholder="1.00" onChange="{{ r.setValue }}" disabled="{{ readOnly }}" aria-label="Carat weight"/><span>ct</span></span>
+                  </sc-if>
+                  <sc-if value="{{ r.valNone }}" hint-placeholder-val="{{ false }}"><span class="po-rule-none">No value needed</span></sc-if>
+                </div>
+                <span class="po-rcount {{ r.countCls }}">{{ r.countText }}</span>
+                <button type="button" class="po-x" onClick="{{ r.remove }}" disabled="{{ readOnly }}" aria-label="Remove this group" title="Remove">✕</button>
+                <sc-if value="{{ r.note }}" hint-placeholder-val="{{ false }}"><p class="po-rnote">{{ r.note }}</p></sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <div class="po-add-row">
+            <button type="button" class="btn btn-secondary" style="padding:8px 14px;font-size:13px;" onClick="{{ addLast }}" disabled="{{ addLastOff }}">+ Add a group</button>
+            <sc-for list="{{ lastPresets }}" as="s" hint-placeholder-count="1">
+              <button type="button" class="po-preset" onClick="{{ s.add }}" disabled="{{ readOnly }}">{{ s.label }}</button>
+            </sc-for>
+          </div>
+
+          <div class="po-label">Single pieces moved to the end</div>
+          <sc-if value="{{ noBuried }}" hint-placeholder-val="{{ false }}"><div class="po-empty" style="margin-top:0;">None. Search below to move a piece to the end.</div></sc-if>
+          <div class="po-list" style="margin-top:0;">
+            <sc-for list="{{ buried }}" as="p" hint-placeholder-count="1">
+              <div class="po-item no-move {{ p.cls }}">
+                <span class="po-thumb" style="{{ p.thumbStyle }}">{{ p.thumbText }}</span>
+                <div class="po-item-main"><div class="po-item-t">{{ p.title }}</div><div class="po-item-s {{ p.subCls }}">{{ p.sub }}</div></div>
+                <div class="po-item-tools"><button type="button" class="po-x" onClick="{{ p.remove }}" disabled="{{ readOnly }}" aria-label="{{ p.removeAria }}" title="Put back">✕</button></div>
+              </div>
+            </sc-for>
+          </div>
+          <sc-if value="{{ canEdit }}" hint-placeholder-val="{{ true }}">
+            <div class="po-picker">
+              <svg class="po-picker-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="po-bury-q" class="input" type="search" autocomplete="off" spellcheck="false" placeholder="{{ pickPlaceholder }}" value="{{ buryQuery }}" onChange="{{ setBuryQuery }}" onKeyDown="{{ buryKey }}" aria-label="Find a piece to move to the end" disabled="{{ buryFull }}"/>
+              <sc-if value="{{ buryOpen }}" hint-placeholder-val="{{ false }}">
+                <div class="po-results" role="listbox" aria-label="Pieces to move to the end">
+                  <sc-for list="{{ buryResults }}" as="r" hint-placeholder-count="3">
+                    <button type="button" class="po-result" role="option" onClick="{{ r.add }}"><span class="po-thumb" style="{{ r.thumbStyle }}">{{ r.thumbText }}</span><span class="po-item-main"><span class="po-item-t" style="display:block;">{{ r.title }}</span><span class="po-item-s" style="display:block;">{{ r.sub }}</span></span><span class="po-result-add">+ Move to end</span></button>
+                  </sc-for>
+                  <sc-if value="{{ buryNone }}" hint-placeholder-val="{{ false }}"><div class="po-noresult">{{ buryNoneText }}</div></sc-if>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+        </section>
+
+        <section class="po-card" aria-labelledby="po-h-pv">
+          <div class="po-head">
+            <div>
+              <h4 id="po-h-pv">Preview: what visitors see</h4>
+              <p class="po-sub">{{ previewSub }}</p>
+            </div>
+          </div>
+          <div class="po-summary">
+            <sc-for list="{{ summary }}" as="s" hint-placeholder-count="4"><span class="po-sum"><i class="{{ s.bg }}"></i>{{ s.label }}</span></sc-for>
+          </div>
+          <sc-if value="{{ pvEmpty }}" hint-placeholder-val="{{ false }}"><div class="po-empty">{{ pvEmptyText }}</div></sc-if>
+          <div class="po-grid">
+            <sc-for list="{{ pvItems }}" as="it" hint-placeholder-count="12">
+              <div class="po-pv {{ it.cls }}" title="{{ it.why }}">
+                <div class="po-pv-img" style="{{ it.thumbStyle }}">{{ it.thumbText }}</div>
+                <span class="po-pv-n">{{ it.n }}</span>
+                <sc-if value="{{ it.badge }}" hint-placeholder-val="{{ false }}"><span class="po-pv-b {{ it.badgeBg }}">{{ it.badge }}</span></sc-if>
+                <div class="po-pv-body"><div class="po-pv-sku">{{ it.sku }}</div><div class="po-pv-sub">{{ it.sub }}</div></div>
+              </div>
+            </sc-for>
+          </div>
+          <sc-if value="{{ pvPaged }}" hint-placeholder-val="{{ false }}">
+            <div class="po-pager">
+              <span>{{ pvPageText }}</span>
+              <div class="po-pager-btns">
+                <button type="button" class="btn btn-secondary" onClick="{{ pvFirst }}" disabled="{{ pvPrevOff }}">First page</button>
+                <button type="button" class="btn btn-secondary" onClick="{{ pvPrev }}" disabled="{{ pvPrevOff }}">← Previous</button>
+                <button type="button" class="btn btn-secondary" onClick="{{ pvNext }}" disabled="{{ pvNextOff }}">Next →</button>
+                <button type="button" class="btn btn-secondary" onClick="{{ pvLast }}" disabled="{{ pvNextOff }}">Last page</button>
+              </div>
+            </div>
+          </sc-if>
+        </section>
+
+        <div class="po-save">
+          <button type="button" onClick="{{ save }}" class="btn btn-primary" disabled="{{ saveDisabled }}">{{ saveLabel }}</button>
+          <span class="po-save-note">{{ saveNote }}</span>
+        </div>
+      </div>
+    </sc-if>
+  </main>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const TYPES = [
+  { key: 'diamond', label: 'Diamonds', page: 'Diamonds.dc.html', many: 'diamonds' },
+  { key: 'jewelry', label: 'Jewelry', page: 'Jewelry.dc.html', many: 'pieces' },
+  { key: 'gemstone', label: 'Gemstones', page: 'Gemstones.dc.html', many: 'gemstones' },
+];
+const MODES = [
+  { key: 'newest', label: 'Newest first', help: 'Your latest uploads at the top, which is how the website has always worked. One big upload of a single kind fills the first pages.' },
+  { key: 'mix', label: 'Mixed variety', recommended: true, help: 'Every page shows a fair mix of your stock. A big upload of one kind is spread across all the pages instead of filling the first ones.' },
+  { key: 'shuffle', label: 'Shuffled daily', help: 'A random order that changes every night at midnight, Hong Kong time. It stays the same all day, so paging and the Back button work as shoppers expect.' },
+];
+const PAGE_SIZE = 24; // the same page size as the catalog pages
+const PICK_LIMIT = 8;
+
+class Component extends DCLogic {
+  state = {
+    admin: null, loaded: false, errorMessage: '', savedMessage: '', saving: false,
+    server: null, form: null, products: { diamond: [], jewelry: [], gemstone: [] }, types: {}, fields: {}, ops: {}, limits: {},
+    day: '', saved: false, updatedAt: null, tab: 'diamond', pinQuery: '', buryQuery: '', pvPage: 1,
+    errorRule: null, engineReady: false, newContactCount: 0, newInquiryCount: 0,
+  };
+
+  async componentDidMount() {
+    const { fetchAdminSession, logoutAdmin } = await import('./utils/adminAuth.js');
+    this.logoutAdmin = logoutAdmin;
+    const me = await fetchAdminSession();
+    if (!me) { window.location.href = 'AdminLogin.dc.html'; return; }
+    this.setState({ admin: me });
+    import('./utils/contactBadge.js').then((m) => m.fetchInboxCounts().then((c) => this.setState({ newContactCount: c.contact, newInquiryCount: c.inquiries })));
+    // The same ordering code the storefront runs (utils/catalogOrder.js).
+    await import('./utils/catalogOrder.js');
+    this.E = window.oncdCatalogOrder;
+    this.setState({ engineReady: true });
+    this.load();
+    this._beforeUnload = (e) => { if (this.isDirty()) { e.preventDefault(); e.returnValue = ''; } };
+    window.addEventListener('beforeunload', this._beforeUnload);
+  }
+
+  componentWillUnmount() {
+    window.removeEventListener('beforeunload', this._beforeUnload);
+  }
+
+  newId() {
+    const b = new Uint8Array(6);
+    (window.crypto || {}).getRandomValues ? window.crypto.getRandomValues(b) : b.forEach((_, i) => { b[i] = Math.floor(Math.random() * 256); });
+    return 'r' + Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+  }
+
+  // The form's copy of the settings: every rule gets an id so handlers can
+  // find it again, even while it's still being filled in.
+  copy(settings) {
+    const catalogs = {};
+    for (const t of TYPES) {
+      const c = (settings && settings.catalogs && settings.catalogs[t.key]) || this.E.defaultCatalog(t.key);
+      catalogs[t.key] = {
+        mode: c.mode, mixBy: c.mixBy, rotate: !!c.rotate,
+        pinned: (c.pinned || []).slice(), buried: (c.buried || []).slice(),
+        first: (c.first || []).map((r) => ({ id: r.id || this.newId(), field: r.field, op: r.op, value: r.value })),
+        last: (c.last || []).map((r) => ({ id: r.id || this.newId(), field: r.field, op: r.op, value: r.value })),
+      };
+    }
+    return { catalogs };
+  }
+
+  apply(data, keepTab) {
+    const q = new URLSearchParams(window.location.search).get('type');
+    let tab = keepTab ? this.state.tab : (TYPES.some((t) => t.key === q) ? q : null);
+    if (!tab) tab = TYPES.find((t) => (data.products[t.key] || []).length)?.key || 'diamond';
+    this.setState({
+      loaded: true, server: this.copy(data.settings), form: this.copy(data.settings),
+      products: data.products, types: data.types || {}, fields: data.fields || {}, ops: data.ops || {}, limits: data.limits || {},
+      day: data.day || this.E.daySeed(), saved: !!data.saved, updatedAt: data.updatedAt || null,
+      tab, errorRule: null, pvPage: 1, pinQuery: '', buryQuery: '',
+    });
+  }
+
+  async load() {
+    try {
+      const res = await fetch('/api/admin/catalog-order', { credentials: 'same-origin' });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || 'Couldn’t load the product order. Refresh the page to try again.');
+      this.apply(json.data, false);
+    } catch (err) {
+      this.setState({ errorMessage: err.message });
+    }
+  }
+
+  // ── Form helpers ─────────────────────────────────────────────────────
+  cat(type) { return this.state.form.catalogs[type || this.state.tab]; }
+  setCat(patch, extra = {}) {
+    const type = this.state.tab;
+    const form = this.state.form;
+    this.setState({ form: { catalogs: { ...form.catalogs, [type]: { ...form.catalogs[type], ...patch } } }, savedMessage: '', errorMessage: '', errorRule: null, ...extra });
+  }
+  // What a catalog's settings mean, without the form's ids: comparing
+  // these tells whether anything really changed.
+  comparable(c) {
+    const rules = (list) => list.map((r) => [r.field, r.op, String(r.value == null ? '' : r.value).trim()]);
+    return JSON.stringify([c.mode, c.mixBy, !!c.rotate, c.pinned, c.buried, rules(c.first), rules(c.last)]);
+  }
+  tabDirty(type) {
+    const a = this.state.server, b = this.state.form;
+    if (!a || !b) return false;
+    return this.comparable(a.catalogs[type]) !== this.comparable(b.catalogs[type]);
+  }
+  isDirty() { return TYPES.some((t) => this.tabDirty(t.key)); }
+
+  updateRule(list, id, patch) {
+    const c = this.cat();
+    this.setCat({ [list]: c[list].map((r) => (r.id === id ? { ...r, ...patch } : r)) });
+  }
+  removeRule(list, id) {
+    const c = this.cat();
+    this.setCat({ [list]: c[list].filter((r) => r.id !== id) });
+  }
+  addRule(list, rule) {
+    const c = this.cat();
+    const max = this.state.limits.rules || 20;
+    if (c[list].length >= max) return;
+    const fields = this.E.fieldsFor(this.state.tab);
+    const field = rule && rule.field || (fields.includes(c.mixBy) ? c.mixBy : fields[0]);
+    const f = this.E.FIELDS[field];
+    const id = this.newId();
+    this.setCat({ [list]: [...c[list], { id, field, op: (rule && rule.op) || f.ops[0], value: (rule && rule.value) || '' }] });
+    if (!rule || this.E.OPS[rule.op].needsValue) setTimeout(() => { const el = document.getElementById('po-val-' + id); if (el) el.focus(); }, 60);
+  }
+  setRuleField(list, id, field) {
+    const f = this.E.FIELDS[field];
+    if (!f) return;
+    this.updateRule(list, id, { field, op: f.ops[0], value: '' });
+  }
+  setRuleOp(list, id, op) {
+    const cur = this.cat()[list].find((r) => r.id === id);
+    if (!cur) return;
+    const was = this.E.OPS[cur.op], now = this.E.OPS[op];
+    // Switching between "is" and "contains" keeps what's typed; switching to
+    // or from a number or no-value comparison starts empty.
+    const keep = was && now && !!was.numeric === !!now.numeric && was.needsValue && now.needsValue;
+    this.updateRule(list, id, { op, value: keep ? cur.value : '' });
+  }
+
+  moveSku(list, sku, dir) {
+    const arr = this.cat()[list].slice();
+    const i = arr.indexOf(sku), j = i + dir;
+    if (i < 0 || j < 0 || j >= arr.length) return;
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+    this.setCat({ [list]: arr });
+  }
+  addSku(list, sku) {
+    const c = this.cat();
+    const max = list === 'pinned' ? (this.state.limits.pinned || 60) : (this.state.limits.buried || 200);
+    if (c[list].length >= max || c[list].includes(sku)) return;
+    // A piece is either pinned or moved to the end, never both.
+    const other = list === 'pinned' ? 'buried' : 'pinned';
+    this.setCat({ [list]: [...c[list], sku], [other]: c[other].filter((s) => s !== sku) });
+  }
+  removeSku(list, sku) { this.setCat({ [list]: this.cat()[list].filter((s) => s !== sku) }); }
+
+  selectTab(type) {
+    if (type === this.state.tab) return;
+    this.setState({ tab: type, pvPage: 1, pinQuery: '', buryQuery: '', errorRule: null, savedMessage: '' });
+    try { const u = new URL(window.location.href); u.searchParams.set('type', type); window.history.replaceState(null, '', u); } catch { /* fine */ }
+  }
+
+  // ── Product display ──────────────────────────────────────────────────
+  titleOf(p, type) {
+    const w = p.weightCarat ? `${p.weightCarat}ct` : '';
+    if (type === 'jewelry') return (p.subcategory && p.subcategory.name) || (p.category && p.category.name) || 'Jewelry piece';
+    if (type === 'gemstone') return [p.stoneName || 'Gemstone', w].filter(Boolean).join(' · ');
+    return [w, p.shape].filter(Boolean).join(' ') || 'Diamond';
+  }
+  specOf(p, type) {
+    if (type === 'jewelry') return [p.metal, p.goldColor].filter(Boolean).join(' · ');
+    if (type === 'gemstone') return [p.shape, p.color, p.origin].filter(Boolean).join(' · ');
+    return [p.color, p.clarity, p.certificateAuthority].filter(Boolean).join(' · ');
+  }
+  thumb(p) {
+    if (p && p.photo) return { thumbStyle: `background-image:url(${JSON.stringify(p.photo)})`, thumbText: '' };
+    return { thumbStyle: '', thumbText: p && p.hasMedia ? '▶' : '—' };
+  }
+
+  search(query, type, exclude) {
+    const terms = String(query || '').toLowerCase().split(/\s+/).filter(Boolean);
+    if (!terms.length) return [];
+    const out = [];
+    for (const p of this.state.products[type] || []) {
+      if (exclude.has(p.sku)) continue;
+      const hay = [p.sku, this.titleOf(p, type), this.specOf(p, type), p.category && p.category.name].join(' ').toLowerCase();
+      if (terms.every((t) => hay.includes(t))) { out.push(p); if (out.length >= PICK_LIMIT) break; }
+    }
+    return out;
+  }
+
+  // Distinct values a field has in this catalog, most common first.
+  valuesOf(field, type) {
+    const f = this.E.FIELDS[field];
+    const counts = new Map();
+    for (const p of this.state.products[type] || []) {
+      const v = f.get(p);
+      if (v === '' || v === null || typeof v === 'boolean') continue;
+      const key = String(v).toLowerCase();
+      const cur = counts.get(key);
+      if (cur) cur.n++; else counts.set(key, { value: String(v), n: 1 });
+    }
+    return [...counts.values()].sort((a, b) => b.n - a.n || a.value.localeCompare(b.value));
+  }
+
+  async save() {
+    const form = this.state.form;
+    if (!form || this.state.saving) return;
+    // A group that isn't filled in can't be saved: show where it is.
+    for (const t of TYPES) {
+      for (const list of ['first', 'last']) {
+        const i = form.catalogs[t.key][list].findIndex((r) => !this.E.cleanRule(t.key, r));
+        if (i >= 0) {
+          const rule = form.catalogs[t.key][list][i];
+          const where = list === 'first' ? 'Show first' : 'Show last';
+          this.setState({ tab: t.key, errorRule: rule.id, errorMessage: `${t.label} › ${where}: fill in group ${i + 1}, or remove it.`, savedMessage: '' });
+          setTimeout(() => { const el = document.getElementById('po-rule-' + rule.id); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); const v = document.getElementById('po-val-' + rule.id); if (v) v.focus({ preventScroll: true }); }, 60);
+          return;
+        }
+      }
+    }
+    this.setState({ saving: true, errorMessage: '', savedMessage: '' });
+    try {
+      const catalogs = {};
+      for (const t of TYPES) {
+        const c = form.catalogs[t.key];
+        catalogs[t.key] = { ...c, first: c.first.map((r) => ({ id: r.id, field: r.field, op: r.op, value: String(r.value == null ? '' : r.value).trim() })), last: c.last.map((r) => ({ id: r.id, field: r.field, op: r.op, value: String(r.value == null ? '' : r.value).trim() })) };
+      }
+      const res = await fetch('/api/admin/catalog-order', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+        body: JSON.stringify({ catalogs, baseUpdatedAt: this.state.updatedAt }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        this.setState({ saving: false, errorMessage: json.error || 'Couldn’t save. Please try again.' });
+        return;
+      }
+      this.apply(json.data, true);
+      this.setState({ saving: false, savedMessage: 'Saved. Your catalog pages use this order now.' });
+    } catch (err) {
+      this.setState({ saving: false, errorMessage: 'Couldn’t save. Check your connection and try again.' });
+    }
+  }
+
+  renderVals() {
+    const st = this.state;
+    const E = this.E;
+    const perms = (st.admin && st.admin.permissions) || {};
+    const readOnly = !!st.admin && perms.products !== 'manage';
+    const base = {
+      adminName: st.admin ? st.admin.fullName : '',
+      handleLogout: () => this.logoutAdmin && this.logoutAdmin(),
+      newContactCount: st.newContactCount, hasNewContact: st.newContactCount > 0,
+      newInquiryCount: st.newInquiryCount || 0, hasNewInquiry: st.newInquiryCount > 0,
+      errorMessage: st.errorMessage, savedMessage: st.savedMessage,
+      loaded: st.loaded && !!E && !!st.form,
+    };
+    if (!base.loaded) return base;
+
+    const type = st.tab;
+    const meta = TYPES.find((t) => t.key === type);
+    const c = this.cat();
+    const products = st.products[type] || [];
+    const bySku = new Map(products.map((p) => [p.sku, p]));
+    const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+    const typeOn = !st.types[type] || st.types[type].enabled !== false;
+
+    // The order exactly as the storefront will build it, from the form.
+    const clean = E.normalizeCatalog(type, c);
+    const { items, placement } = E.explain(products, clean, { type, day: st.day });
+    const counts = { pinned: 0, first: 0, middle: 0, last: 0 };
+    for (const v of placement.values()) counts[v.block]++;
+
+    // Tabs
+    const tabs = TYPES.map((t) => {
+      const n = (st.products[t.key] || []).length;
+      const sc = st.server.catalogs[t.key];
+      const on = !st.types[t.key] || st.types[t.key].enabled !== false;
+      const how = !on ? 'switched off' : E.isPlain(E.normalizeCatalog(t.key, sc)) ? 'newest first' : (MODES.find((m) => m.key === sc.mode) || {}).label.toLowerCase();
+      return {
+        key: t.key, label: t.label, domId: 'po-tab-' + t.key,
+        sub: `${plural(n, 'piece', 'pieces')} · ${how}`,
+        cls: t.key === type ? 'on' : '', selected: t.key === type ? 'true' : 'false',
+        dirty: this.tabDirty(t.key),
+        isDiamond: t.key === 'diamond', isJewelry: t.key === 'jewelry', isGem: t.key === 'gemstone',
+        select: () => this.selectTab(t.key),
+      };
+    });
+
+    // Status: what the website does now (the saved settings).
+    const sc = E.normalizeCatalog(type, st.server.catalogs[type]);
+    let when = '';
+    if (st.updatedAt) { try { when = new Date(st.updatedAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch { when = ''; } }
+    const savedAt = when ? ` Last saved ${when}.` : '';
+    let statusClass, statusTitle, statusSub;
+    const describe = (x) => {
+      const bits = [];
+      if (x.mode === 'mix') bits.push(`Mixed by ${(E.FIELDS[x.mixBy] || {}).label.toLowerCase()}${x.rotate ? ', changing every day' : ''}`);
+      else if (x.mode === 'shuffle') bits.push('Shuffled, changing every day');
+      else bits.push('Newest first');
+      if (x.pinned.length) bits.push(plural(x.pinned.length, 'piece pinned', 'pieces pinned'));
+      if (x.first.length) bits.push(`${plural(x.first.length, 'group', 'groups')} shown first`);
+      if (x.last.length || x.buried.length) bits.push(`${plural(x.last.length + x.buried.length, 'group or piece', 'groups or pieces')} shown last`);
+      return bits.join(' · ');
+    };
+    if (!typeOn) { statusClass = 'is-off'; statusTitle = `The ${meta.label} catalog is switched off`; statusSub = `It’s off in Product Types, so visitors don’t see it. You can still set its order now; it’s used when you switch the catalog on.${savedAt}`; }
+    else if (E.isPlain(sc)) { statusClass = 'is-plain'; statusTitle = 'Newest first'; statusSub = `The ${meta.label} page shows your latest uploads first. Nothing is pinned or moved.${savedAt}`; }
+    else { statusClass = 'is-live'; statusTitle = `Custom order on the ${meta.label} page`; statusSub = describe(sc) + '.' + savedAt; }
+
+    // Mode
+    const modes = MODES.map((m) => ({ ...m, checked: c.mode === m.key, cls: c.mode === m.key ? 'on' : '', select: () => this.setCat({ mode: m.key }) }));
+    const mixOptions = E.mixFieldsFor(type).map((k) => ({ key: k, label: E.FIELDS[k].label }));
+    const groupsN = this.valuesOf(c.mixBy, type).length + (products.some((p) => { const v = E.FIELDS[c.mixBy].get(p); return v === '' || v === null; }) ? 1 : 0);
+    const mixNote = `${plural(groupsN, 'group', 'groups')} of ${(E.FIELDS[c.mixBy] || {}).label.toLowerCase()} in this catalog. Each group is spread evenly over all the pages${c.rotate ? ', and the order inside each group changes every day' : ', newest first within each group'}.`;
+
+    // Pinned and buried lists
+    const gone = 'Not on the website right now: hidden, deleted or members-only. It comes back here if you show it again.';
+    const skuRow = (list, sku, i, n) => {
+      const p = bySku.get(sku);
+      return {
+        pos: i + 1, cls: p ? '' : 'is-gone',
+        ...this.thumb(p),
+        title: p ? `${sku} · ${this.titleOf(p, type)}` : sku,
+        sub: p ? this.specOf(p, type) : gone, subCls: p ? '' : 'is-warn',
+        upOff: readOnly || i === 0, downOff: readOnly || i === n - 1,
+        upAria: `Move ${sku} up`, downAria: `Move ${sku} down`,
+        removeAria: list === 'pinned' ? `Unpin ${sku}` : `Put ${sku} back in the normal order`,
+        up: () => this.moveSku(list, sku, -1), down: () => this.moveSku(list, sku, 1),
+        remove: () => this.removeSku(list, sku),
+      };
+    };
+    const pins = c.pinned.map((s, i) => skuRow('pinned', s, i, c.pinned.length));
+    const buried = c.buried.map((s, i) => skuRow('buried', s, i, c.buried.length));
+    const taken = new Set([...c.pinned, ...c.buried]);
+    const result = (list) => (p) => ({ ...this.thumb(p), title: `${p.sku} · ${this.titleOf(p, type)}`, sub: this.specOf(p, type), add: () => this.addSku(list, p.sku) });
+    const pinResults = this.search(st.pinQuery, type, taken).map(result('pinned'));
+    const buryResults = this.search(st.buryQuery, type, taken).map(result('buried'));
+    const pinMax = st.limits.pinned || 60, buryMax = st.limits.buried || 200;
+    const enterAdds = (list, res) => (e) => {
+      if (e.key === 'Escape') this.setState({ [list === 'pinned' ? 'pinQuery' : 'buryQuery']: '' });
+      if (e.key === 'Enter' && res.length === 1) { e.preventDefault(); res[0].add(); }
+    };
+
+    // Rules
+    const fieldOptions = E.fieldsFor(type).map((k) => ({ key: k, label: E.FIELDS[k].label }));
+    const ruleRows = (list) => c[list].map((r) => {
+      const f = E.FIELDS[r.field] || E.FIELDS[E.fieldsFor(type)[0]];
+      const op = E.OPS[r.op] || E.OPS[f.ops[0]];
+      const onlyIs = f.ops.length === 1 && f.ops[0] === 'is';
+      const valueKind = !op.needsValue ? 'none' : op.numeric ? 'number' : onlyIs ? 'select' : 'text';
+      const vals = valueKind === 'select' || valueKind === 'text' ? this.valuesOf(r.field, type) : [];
+      if (valueKind === 'select' && r.value && !vals.some((v) => v.value.toLowerCase() === String(r.value).toLowerCase())) vals.push({ value: r.value, n: 0 });
+      const cr = E.cleanRule(type, r);
+      let countText = '', countCls = '', note = '';
+      if (!cr) { countText = op.needsValue ? 'Fill this in' : ''; countCls = st.errorRule === r.id ? 'is-warn' : ''; }
+      else {
+        const matched = products.filter((p) => E.matches(cr, p));
+        countText = matched.length ? plural(matched.length, 'piece', 'pieces') : 'No pieces match';
+        countCls = matched.length ? '' : 'is-warn';
+        if (list === 'last') {
+          const shownFirst = matched.filter((p) => { const pl = placement.get(p.sku); return pl && (pl.block === 'first' || pl.block === 'pinned'); }).length;
+          if (shownFirst) note = `${plural(shownFirst, 'of these is', 'of these are')} still shown first, because ${shownFirst === 1 ? 'it’s' : 'they’re'} pinned or ${shownFirst === 1 ? 'matches' : 'match'} a “Show first” group.`;
+        } else {
+          const buriedN = matched.filter((p) => { const pl = placement.get(p.sku); return pl && pl.block === 'last'; }).length;
+          if (buriedN) note = `${plural(buriedN, 'of these is', 'of these are')} still shown last, because you moved ${buriedN === 1 ? 'it' : 'them'} to the end by name.`;
+        }
+      }
+      return {
+        domId: 'po-rule-' + r.id, valId: 'po-val-' + r.id, listId: 'po-dl-' + r.id,
+        cls: [st.errorRule === r.id ? 'is-error' : '', valueKind === 'none' ? 'is-noval' : ''].join(' '),
+        field: r.field, op: r.op, value: r.value,
+        opSelect: f.ops.length > 1, opText: f.ops.length === 1, opLabel: op.label,
+        opOptions: f.ops.map((k) => ({ key: k, label: E.OPS[k].label })),
+        valSelect: valueKind === 'select', valText: valueKind === 'text', valNumber: valueKind === 'number', valNone: valueKind === 'none',
+        valOptions: vals.slice(0, 200).map((v) => ({ value: v.value, label: valueKind === 'select' ? `${v.value} (${v.n})` : plural(v.n, 'piece', 'pieces') })),
+        placeholder: r.op === 'starts' ? 'e.g. HS-330' : `e.g. ${(vals[0] && vals[0].value) || ''}`,
+        countText, countCls, note,
+        setField: (e) => this.setRuleField(list, r.id, e.target.value),
+        setOp: (e) => this.setRuleOp(list, r.id, e.target.value),
+        setValue: (e) => this.updateRule(list, r.id, { value: e.target.value }),
+        remove: () => this.removeRule(list, r.id),
+      };
+    });
+    const ruleMax = st.limits.rules || 20;
+    const noPhoto = products.filter((p) => !p.hasMedia).length;
+    const lastPresets = [];
+    if (noPhoto && !c.last.some((r) => r.field === 'media' && r.op === 'none')) lastPresets.push({ label: `+ Pieces with no photo or video (${noPhoto})`, add: () => this.addRule('last', { field: 'media', op: 'none', value: '' }) });
+
+    // Preview
+    const pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+    const pvPage = Math.min(st.pvPage, pages);
+    const BADGE = { pinned: ['Pinned', 'b-pinned-bg'], first: ['First', 'b-first-bg'], last: ['Last', 'b-last-bg'] };
+    const pvItems = items.slice((pvPage - 1) * PAGE_SIZE, pvPage * PAGE_SIZE).map((p, i) => {
+      const pl = placement.get(p.sku) || { block: 'middle', why: '' };
+      const b = BADGE[pl.block];
+      return {
+        ...this.thumb(p), n: (pvPage - 1) * PAGE_SIZE + i + 1, sku: p.sku,
+        sub: [this.titleOf(p, type), type === 'diamond' ? p.color : ''].filter(Boolean).join(' · '),
+        cls: 'b-' + pl.block, badge: b ? b[0] : '', badgeBg: b ? b[1] : '',
+        why: [p.sku, pl.why].filter(Boolean).join(': '),
+      };
+    });
+    const summary = [
+      counts.pinned && { label: `${counts.pinned} pinned`, bg: 'b-pinned-bg' },
+      counts.first && { label: `${counts.first} shown first`, bg: 'b-first-bg' },
+      { label: `${counts.middle} in the ${(MODES.find((m) => m.key === c.mode) || {}).label.toLowerCase()} order`, bg: 'b-middle-bg' },
+      counts.last && { label: `${counts.last} shown last`, bg: 'b-last-bg' },
+    ].filter(Boolean);
+    const dirtyHere = this.tabDirty(type);
+    const previewSub = `${meta.label} page as a guest sees it, ${PAGE_SIZE} to a page${dirtyHere ? ', including changes you haven’t saved yet' : ''}. Members also see their Exclusive Collection pieces, in the same order.${c.mode !== 'newest' ? ` Daily changes are shown for today (${st.day}).` : ''}`;
+    const goPage = (n) => this.setState({ pvPage: Math.max(1, Math.min(pages, n)) });
+
+    const dirty = this.isDirty();
+    const canEdit = !readOnly;
+    return {
+      ...base,
+      readOnly, canEdit,
+      tabs, typeLabel: meta.label, pageHref: meta.page,
+      statusClass, statusTitle, statusSub,
+
+      modes, isMix: c.mode === 'mix', mixBy: c.mixBy, mixOptions, rotate: !!c.rotate, mixNote,
+      setMixBy: (e) => this.setCat({ mixBy: e.target.value }),
+      toggleRotate: () => this.setCat({ rotate: !this.cat().rotate }),
+
+      pins, noPins: !pins.length, pinCount: `${c.pinned.length} of ${pinMax}`,
+      pickPlaceholder: `Find by SKU, ${type === 'jewelry' ? 'type or metal' : 'shape or color'}`,
+      pinQuery: st.pinQuery, setPinQuery: (e) => this.setState({ pinQuery: e.target.value }),
+      pinOpen: !!st.pinQuery.trim(), pinResults, pinNone: !pinResults.length, pinFull: readOnly || c.pinned.length >= pinMax,
+      pinNoneText: `No ${meta.many} match “${st.pinQuery.trim()}”${taken.size ? ', or they’re already pinned or moved to the end' : ''}.`,
+      pinKey: enterAdds('pinned', pinResults),
+
+      fieldOptions,
+      firstRules: ruleRows('first'), firstCount: `${counts.first} ${counts.first === 1 ? 'piece' : 'pieces'}`,
+      addFirst: () => this.addRule('first'), addFirstOff: readOnly || c.first.length >= ruleMax,
+      lastRules: ruleRows('last'), lastCount: `${counts.last} ${counts.last === 1 ? 'piece' : 'pieces'}`,
+      addLast: () => this.addRule('last'), addLastOff: readOnly || c.last.length >= ruleMax,
+      lastPresets: readOnly ? [] : lastPresets,
+
+      buried, noBuried: !buried.length,
+      buryQuery: st.buryQuery, setBuryQuery: (e) => this.setState({ buryQuery: e.target.value }),
+      buryOpen: !!st.buryQuery.trim(), buryResults, buryNone: !buryResults.length, buryFull: readOnly || c.buried.length >= buryMax,
+      buryNoneText: `No ${meta.many} match “${st.buryQuery.trim()}”${taken.size ? ', or they’re already pinned or moved to the end' : ''}.`,
+      buryKey: enterAdds('buried', buryResults),
+
+      previewSub, summary, pvItems,
+      pvEmpty: !items.length, pvEmptyText: `No ${meta.many} are on the website yet.`,
+      pvPaged: pages > 1, pvPageText: `Page ${pvPage} of ${pages} · ${plural(items.length, 'piece', 'pieces')}`,
+      pvPrevOff: pvPage <= 1, pvNextOff: pvPage >= pages,
+      pvFirst: () => goPage(1), pvPrev: () => goPage(pvPage - 1), pvNext: () => goPage(pvPage + 1), pvLast: () => goPage(pages),
+
+      save: () => this.save(),
+      saveDisabled: st.saving || readOnly || !dirty,
+      saveLabel: st.saving ? 'Saving…' : 'Save Product Order',
+      saveNote: readOnly ? 'Your role can view the product order but not change it.'
+        : dirty ? `Unsaved changes: ${TYPES.filter((t) => this.tabDirty(t.key)).map((t) => t.label).join(', ')}.`
+        : 'Changes show on your website as soon as you save.',
+      resetTab: () => this.setCat({ ...E.defaultCatalog(type), first: [], last: [], pinned: [], buried: [] }, { pvPage: 1 }),
+      resetOff: readOnly || E.isPlain(E.normalizeCatalog(type, c)) && !c.first.length && !c.last.length,
+      resetLabel: 'Reset to newest first',
+    };
+  }
+}
+</script>
+</body>
+</html>
