@@ -32,8 +32,9 @@ const googleTagManager = require('./googleTagManager');
 const socialLinks = require('./socialLinks');
 const { scriptJson } = require('./tagSettingsStore');
 
-// Where "/" redirects (server/app.js) — the page Meta reads to verify the domain.
-const HOME_PAGE = '/Home.dc.html';
+// The home page's address (lib/pages.js serves Home.dc.html there) — the page
+// Meta reads to verify the domain.
+const HOME_PAGE = '/';
 
 // Runs in the browser — added to the page as source. A tap on a WhatsApp,
 // phone, email, LINE or Skype link is a "contact" for the tags that are on.

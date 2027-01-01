@@ -382,16 +382,16 @@ a.inq-item-title:hover{color:var(--color-accent-700);}
 <div style="background:var(--color-bg);color:var(--color-text);min-height:100vh;display:flex;flex-direction:column;">
 
   <nav class="nav" style="position:sticky;top:0;background:var(--color-bg);z-index:50;padding:18px clamp(20px,6vw,56px);">
-    <div class="nav-brand" style="letter-spacing:.1em;"><a href="Home.dc.html" class="brand-link" aria-label="ONCD home">ONCD</a></div>
+    <div class="nav-brand" style="letter-spacing:.1em;"><a href="/" class="brand-link" aria-label="ONCD home">ONCD</a></div>
     <input type="checkbox" class="nav-check" id="navCheck" hidden>
     <label for="navCheck" class="nav-burger" aria-label="Toggle menu" role="button" tabindex="0" aria-expanded="false"><span></span><span></span><span></span></label>
-    <a href="Home.dc.html?cart=open" class="nav-cart-mobile" aria-label="Inquiry cart">
+    <a href="/?cart=open" class="nav-cart-mobile" aria-label="Inquiry cart">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
       <sc-if value="{{ hasCartItems }}" hint-placeholder-val="{{ false }}">
         <span style="position:absolute;top:2px;right:2px;background:var(--color-accent);color:#fff;font-size:10px;border-radius:999px;width:16px;height:16px;display:flex;align-items:center;justify-content:center;">{{ cartCount }}</span>
       </sc-if>
     </a>
-    <a href="Home.dc.html">Home</a>
+    <a href="/">Home</a>
     <sc-if value="{{ showDiamonds }}" hint-placeholder-val="{{ true }}">
       <a href="Diamonds.dc.html">Diamonds</a>
     </sc-if>
@@ -407,7 +407,7 @@ a.inq-item-title:hover{color:var(--color-accent-700);}
     <a href="About.dc.html">About</a>
     <a href="Contact.dc.html">Contact</a>
     <div style="display:flex;align-items:center;gap:18px;margin-left:28px;">
-      <a class="nav-cart-desktop" href="Home.dc.html?cart=open" aria-label="Inquiry cart" style="position:relative;color:var(--color-text);display:flex;">
+      <a class="nav-cart-desktop" href="/?cart=open" aria-label="Inquiry cart" style="position:relative;color:var(--color-text);display:flex;">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
         <sc-if value="{{ hasCartItems }}" hint-placeholder-val="{{ false }}">
           <span style="position:absolute;top:-8px;right:-10px;background:var(--color-accent);color:#fff;font-size:10px;border-radius:999px;width:16px;height:16px;display:flex;align-items:center;justify-content:center;">{{ cartCount }}</span>
@@ -445,7 +445,7 @@ a.inq-item-title:hover{color:var(--color-accent-700);}
         <p class="muted">{{ blockedMessage }}</p>
         <div class="empty-actions">
           <a href="Contact.dc.html" class="btn btn-primary">Contact our sales desk</a>
-          <a href="Home.dc.html" class="btn btn-secondary">Back to home</a>
+          <a href="/" class="btn btn-secondary">Back to home</a>
         </div>
       </div>
     </section>
@@ -476,7 +476,7 @@ a.inq-item-title:hover{color:var(--color-accent-700);}
         </sc-for>
       </nav>
       <div class="acct-side-foot">
-        <a href="Home.dc.html?cart=open" class="acct-tab"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span>Inquiry Cart</span><sc-if value="{{ hasCartItems }}" hint-placeholder-val="{{ false }}"><span class="acct-tab-badge">{{ cartCount }}</span></sc-if></a>
+        <a href="/?cart=open" class="acct-tab"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span>Inquiry Cart</span><sc-if value="{{ hasCartItems }}" hint-placeholder-val="{{ false }}"><span class="acct-tab-badge">{{ cartCount }}</span></sc-if></a>
         <button onClick="{{ handleLogout }}" class="acct-tab" style="color:var(--color-accent-700);"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Log Out</span></button>
       </div>
     </aside>
@@ -581,7 +581,7 @@ a.inq-item-title:hover{color:var(--color-accent-700);}
               <div class="panel-head"><h3>Inquiry cart</h3><span class="muted" style="font-size:13px;">{{ cartCountLabel }}</span></div>
               <sc-if value="{{ hasCartItems }}" hint-placeholder-val="{{ false }}">
                 <p class="muted" style="font-size:13px;margin:0 0 12px;">{{ cartPreview }}</p>
-                <a href="Home.dc.html?cart=open" class="btn btn-primary" style="font-size:13px;">Review &amp; send inquiry</a>
+                <a href="/?cart=open" class="btn btn-primary" style="font-size:13px;">Review &amp; send inquiry</a>
               </sc-if>
               <sc-if value="{{ !hasCartItems }}" hint-placeholder-val="{{ true }}">
                 <p class="muted" style="font-size:13px;margin:0;">Your cart is empty. Add items from your saved list or the catalog.</p>
@@ -1048,7 +1048,7 @@ a.inq-item-title:hover{color:var(--color-accent-700);}
   <footer style="background:var(--color-neutral-900);color:var(--color-neutral-300);padding:64px clamp(20px,6vw,56px) 32px;border-top:1px solid rgba(248,244,244,.1);">
     <div class="site-footer-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:40px;padding-bottom:40px;border-bottom:1px solid rgba(248,244,244,.12);">
       <div>
-        <div style="font-family:var(--font-heading);font-weight:600;font-size:19px;color:#f8f4f4;letter-spacing:.08em;"><a href="Home.dc.html" class="brand-link" aria-label="ONCD home">ONCD</a></div>
+        <div style="font-family:var(--font-heading);font-weight:600;font-size:19px;color:#f8f4f4;letter-spacing:.08em;"><a href="/" class="brand-link" aria-label="ONCD home">ONCD</a></div>
         <p style="font-size:13px;margin-top:14px;max-width:280px;opacity:.75;">{{ footerTagline }}</p>
         <oncd-social variant="footer"></oncd-social>
       </div>
@@ -1500,7 +1500,7 @@ class Component extends DCLogic {
   // the Home link is only the fallback if the cart module hasn't loaded.
   openCart() {
     if (this.cart) this.cart.openCartDrawer();
-    else window.location.href = 'Home.dc.html?cart=open';
+    else window.location.href = '/?cart=open';
   }
   refreshCart() {
     if (this.cart) this.setState({ cartItems: this.cart.getCart() });
@@ -1809,7 +1809,7 @@ class Component extends DCLogic {
       cartLabel: o.cartLabel, hasOffer: o.hasOffer, offerBadge: o.badge, onSale: o.onSale, wasLabel: o.wasLabel, priceClass: o.priceClass,
       hasMb: !!p.memberBadge, mbBadge: p.memberBadge || '',
       typeLabel: TYPE_LABEL[p.type] || '',
-      href: `${DETAIL_PAGE[p.type] || 'Home.dc.html'}?sku=${encodeURIComponent(p.sku)}`,
+      href: `${DETAIL_PAGE[p.type] || '/'}?sku=${encodeURIComponent(p.sku)}`,
       media: JSON.stringify(p.media || []),
       placeholder: `${p.shape || p.stoneName || ''} ${TYPE_LABEL[p.type] || ''}`.trim(),
       goneClass: '',
@@ -1882,7 +1882,7 @@ class Component extends DCLogic {
     const typeOn = { diamond: st.showDiamonds, jewelry: st.showJewelry, gemstone: st.showGemstones };
     const browseLinks = ['diamond', 'jewelry', 'gemstone'].filter((t) => typeOn[t])
       .map((t) => ({ href: LISTING_PAGE[t], label: `Browse ${t === 'diamond' ? 'diamonds' : t === 'jewelry' ? 'jewelry' : 'gemstones'}` }));
-    const browseHref = browseLinks.length ? browseLinks[0].href : 'Home.dc.html';
+    const browseHref = browseLinks.length ? browseLinks[0].href : '/';
     const firstName = (me.full_name || '').trim().split(/\s+/)[0] || 'there';
     const initials = (me.full_name || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase() || '·';
     const tab = st.activeTab;
@@ -2145,7 +2145,7 @@ class Component extends DCLogic {
         if (this.isProfileDirty() && !window.confirm('You have unsaved profile changes. Log out anyway?')) return;
         window.removeEventListener('beforeunload', this._onBeforeUnload);
         lsDel(CACHE_KEY);
-        if (this.logoutCustomer) this.logoutCustomer(); else window.location.href = 'Home.dc.html';
+        if (this.logoutCustomer) this.logoutCustomer(); else window.location.href = '/';
       },
       isMessages: tab === 'messages',
       contactRows, hasContactMessages: contactRows.length > 0,

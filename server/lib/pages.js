@@ -1,4 +1,4 @@
-// Sends every page (*.dc.html). Each page is sent:
+// Sends every page (*.dc.html, and the home page at "/"). Each page is sent:
 //
 //  • with versioned file addresses, an import map and module preloads
 //    (lib/assets.js), so repeat visits and moving between pages reuse the
@@ -25,18 +25,21 @@ const siteTags = require('./siteTags');
 
 const PAGE = /^\/[A-Za-z0-9_-]+\.dc\.html$/;
 const STOREFRONT_PAGE = /^\/(?!Admin)[A-Za-z0-9_-]+\.dc\.html$/;
+// The home page is served at the site's own address; its file keeps its name
+// (server/app.js sends the old /Home.dc.html address here permanently).
+const HOME_FILE = '/Home.dc.html';
 
 const VIEW_TRANSITION = '<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>';
 
 // Links to the site's own pages only; never the admin panel, the API, files,
 // downloads, or links opening a new tab. "moderate": on hover (~200 ms) or
 // the start of a tap/click — not every link on the page.
-// ('/*.dc.html' matches with or without a ?query.)
+// ('/*.dc.html' and '/' match with or without a ?query.)
 const SPECULATION_RULES = `<script type="speculationrules">${JSON.stringify({
   prerender: [{
     where: {
       and: [
-        { href_matches: '/*.dc.html' },
+        { or: [{ href_matches: '/' }, { href_matches: '/*.dc.html' }] },
         { not: { href_matches: '/Admin*' } },
         { not: { selector_matches: '[target=_blank], [download], [data-no-prerender]' } },
       ],
@@ -64,12 +67,14 @@ function insertBeforeHeadClose(html, code) {
 
 function pageMiddleware(rootDir, assets) {
   return async function sitePage(req, res, next) {
-    if ((req.method !== 'GET' && req.method !== 'HEAD') || !PAGE.test(req.path)) return next();
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    const pagePath = req.path === '/' ? HOME_FILE : req.path;
+    if (!PAGE.test(pagePath)) return next();
     let file;
-    try { file = await readPage(path.join(rootDir, req.path.slice(1))); } catch (_) { return next(); }
+    try { file = await readPage(path.join(rootDir, pagePath.slice(1))); } catch (_) { return next(); }
 
-    let html = assets.preparePage(req.path, file.html, file.key);
-    const storefront = STOREFRONT_PAGE.test(req.path);
+    let html = assets.preparePage(pagePath, file.html, file.key);
+    const storefront = STOREFRONT_PAGE.test(pagePath);
     html = insertBeforeHeadClose(html, VIEW_TRANSITION + (storefront ? SPECULATION_RULES : ''));
 
     let userData = null;

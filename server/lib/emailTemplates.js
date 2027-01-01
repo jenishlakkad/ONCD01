@@ -149,7 +149,7 @@ function layout({ brand, origin, preheader, body, footerNote }) {
   <tr><td align="center" style="padding:28px 12px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
       <tr><td align="center" bgcolor="${C.dark}" style="background:${C.dark};border-radius:12px 12px 0 0;padding:26px 24px;">
-        ${site ? `<a href="${esc(site)}/Home.dc.html" target="_blank" style="text-decoration:none;">` : ''}<span style="font-family:${SERIF};font-size:24px;letter-spacing:6px;color:#f8f4f4;font-weight:bold;">${esc(brand.name.toUpperCase())}</span>${site ? '</a>' : ''}
+        ${site ? `<a href="${esc(site)}/" target="_blank" style="text-decoration:none;">` : ''}<span style="font-family:${SERIF};font-size:24px;letter-spacing:6px;color:#f8f4f4;font-weight:bold;">${esc(brand.name.toUpperCase())}</span>${site ? '</a>' : ''}
         <div style="font-family:${SANS};font-size:10px;letter-spacing:3px;color:${C.goldLight};margin-top:6px;text-transform:uppercase;">Diamonds · Jewelry · Gemstones</div>
       </td></tr>
       <tr><td class="oncd-pad" bgcolor="${C.card}" style="background:${C.card};padding:36px 36px 22px;border-left:1px solid ${C.line};border-right:1px solid ${C.line};">
@@ -236,12 +236,12 @@ async function registrationReceivedEmail({ name, origin, customerCode }) {
     p(`Your email is verified and your trade account application is now with our team. We review every application personally — usually within one business day — and we'll email you as soon as your account is approved.`),
     customerIdLine(customerCode),
     p('Once approved you can sign in to see trade pricing, save pieces, and send and track inquiries in one place.'),
-    button('Browse the collection', `${origin}/Home.dc.html`),
+    button('Browse the collection', `${origin}/`),
   ].join('');
   return {
     subject: `We've received your ${brand.name} trade application`,
     html: layout({ brand, origin, preheader: "Your email is verified — we'll let you know as soon as your account is approved.", body }),
-    text: textOf(brand, [greeting(name), '', 'Your email is verified and your trade account application is with our team.', "We review every application — usually within one business day — and will email you once it's approved.", customerCode ? `Your customer ID: ${customerCode}` : null, '', `Browse the collection: ${origin}/Home.dc.html`]),
+    text: textOf(brand, [greeting(name), '', 'Your email is verified and your trade account application is with our team.', "We review every application — usually within one business day — and will email you once it's approved.", customerCode ? `Your customer ID: ${customerCode}` : null, '', `Browse the collection: ${origin}/`]),
   };
 }
 
@@ -351,7 +351,7 @@ async function contactAckEmail({ id, fullName, origin, isCustomer }) {
     kicker('Message received'), h1('Thanks — we have your message'), p(esc(greeting(fullName))),
     p(`Your message reached the ${brand.name} sales desk. We reply within one business day, by email${isCustomer ? ' and in your account' : ''}.`),
     details([['Reference', `#${id}`]]),
-    isCustomer ? button('View in your account', `${origin}/Dashboard.dc.html?tab=messages&message=${encodeURIComponent(id)}`) : button('Browse the collection', `${origin}/Home.dc.html`),
+    isCustomer ? button('View in your account', `${origin}/Dashboard.dc.html?tab=messages&message=${encodeURIComponent(id)}`) : button('Browse the collection', `${origin}/`),
     brand.phone ? small(`Need us sooner? Message us on WhatsApp at ${esc(brand.phone)}.`) : '',
   ].join('');
   return {

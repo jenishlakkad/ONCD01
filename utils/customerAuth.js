@@ -64,5 +64,5 @@ export async function logoutCustomer() {
   } catch {
     /* ignore network error, still redirect */
   }
-  window.location.href = 'Home.dc.html';
+  window.location.href = '/';
 }

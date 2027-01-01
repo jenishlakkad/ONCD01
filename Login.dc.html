@@ -34,10 +34,10 @@
 <div style="background:var(--color-bg);color:var(--color-text);min-height:100vh;display:flex;flex-direction:column;">
 
   <nav class="nav" style="position:sticky;top:0;background:var(--color-bg);z-index:50;padding:18px clamp(20px,6vw,56px);">
-    <div class="nav-brand" style="letter-spacing:.1em;"><a href="Home.dc.html" class="brand-link" aria-label="ONCD home">ONCD</a></div>
+    <div class="nav-brand" style="letter-spacing:.1em;"><a href="/" class="brand-link" aria-label="ONCD home">ONCD</a></div>
     <input type="checkbox" class="nav-check" id="navCheck" hidden>
     <label for="navCheck" class="nav-burger" aria-label="Toggle menu" role="button" tabindex="0" aria-expanded="false"><span></span><span></span><span></span></label>
-    <a href="Home.dc.html">Home</a>
+    <a href="/">Home</a>
     <sc-if value="{{ showDiamonds }}" hint-placeholder-val="{{ true }}">
       <a href="Diamonds.dc.html">Diamonds</a>
     </sc-if>
@@ -145,7 +145,7 @@
         <div class="otp-icon" style="background:#e6f2e8;color:#2c6a3c;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg></div>
         <h2 style="margin:0;">Email verified</h2>
         <p class="otp-lead" style="margin-bottom:8px;">Thank you! Your application is now with our team. We review every trade account — usually within one business day — and we'll email you the moment it's approved.</p>
-        <a href="Home.dc.html" class="btn btn-primary btn-block" style="margin-top:16px;">Browse the collection</a>
+        <a href="/" class="btn btn-primary btn-block" style="margin-top:16px;">Browse the collection</a>
       </div>
     </sc-if>
 
@@ -177,7 +177,7 @@
   <footer style="background:var(--color-neutral-900);color:var(--color-neutral-300);padding:64px clamp(20px,6vw,56px) 32px;border-top:1px solid rgba(248,244,244,.1);">
     <div class="site-footer-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:40px;padding-bottom:40px;border-bottom:1px solid rgba(248,244,244,.12);">
       <div>
-        <div style="font-family:var(--font-heading);font-weight:600;font-size:19px;color:#f8f4f4;letter-spacing:.08em;"><a href="Home.dc.html" class="brand-link" aria-label="ONCD home">ONCD</a></div>
+        <div style="font-family:var(--font-heading);font-weight:600;font-size:19px;color:#f8f4f4;letter-spacing:.08em;"><a href="/" class="brand-link" aria-label="ONCD home">ONCD</a></div>
         <p style="font-size:13px;margin-top:14px;max-width:280px;opacity:.75;">{{ footerTagline }}</p>
         <oncd-social variant="footer"></oncd-social>
       </div>
@@ -255,11 +255,13 @@ function footerTaglineFor(d, j, g) {
   return `${list.charAt(0).toUpperCase()}${list.slice(1)} for trade and private collectors.`;
 }
 // Where to go after signing in: the page the visitor came from (?next=),
-// but only one of this site's own pages, never an outside address.
+// but only one of this site's own pages, never an outside address
+// ("/" is the home page; "//…" would be another site and is refused).
 function afterLoginUrl() {
   try {
     const next = new URLSearchParams(location.search).get('next') || '';
     if (/^[A-Za-z][A-Za-z0-9_-]*\.dc\.html(\?[^#\s]*)?$/.test(next) && !/^(Admin|Login|Register)/.test(next)) return next;
+    if (/^\/(\?[^#\s]*)?$/.test(next)) return next;
   } catch {}
   return 'Dashboard.dc.html';
 }

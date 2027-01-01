@@ -72,7 +72,7 @@ a:hover{color:var(--color-accent-700)}
 <div style="background:var(--color-bg);color:var(--color-text);min-height:100vh;display:flex;flex-direction:column;">
 
   <nav class="nav" style="position:sticky;top:0;background:var(--color-bg);z-index:50;padding:18px clamp(20px,6vw,56px);">
-    <div class="nav-brand" style="letter-spacing:.1em;"><a href="Home.dc.html" class="brand-link" aria-label="ONCD home">ONCD</a></div>
+    <div class="nav-brand" style="letter-spacing:.1em;"><a href="/" class="brand-link" aria-label="ONCD home">ONCD</a></div>
     <input type="checkbox" class="nav-check" id="navCheck" hidden>
     <label for="navCheck" class="nav-burger" aria-label="Toggle menu" role="button" tabindex="0" aria-expanded="false"><span></span><span></span><span></span></label>
     <button onClick="{{ toggleCart }}" class="nav-cart-mobile" aria-label="Cart">
@@ -81,7 +81,7 @@ a:hover{color:var(--color-accent-700)}
         <span style="position:absolute;top:2px;right:2px;background:var(--color-accent);color:#fff;font-size:10px;border-radius:999px;width:16px;height:16px;display:flex;align-items:center;justify-content:center;">{{ cartCount }}</span>
       </sc-if>
     </button>
-    <a href="Home.dc.html">Home</a>
+    <a href="/">Home</a>
     <sc-if value="{{ showDiamonds }}" hint-placeholder-val="{{ true }}">
       <a href="Diamonds.dc.html">Diamonds</a>
     </sc-if>
@@ -137,7 +137,7 @@ a:hover{color:var(--color-accent-700)}
 
   <section class="pc-hero" aria-labelledby="pc-title">
     <div class="pc-hero-inner">
-      <div style="font-size:12px;opacity:.6;margin-bottom:26px;"><a href="Home.dc.html" style="color:inherit;">Home</a> / {{ navLabel }}</div>
+      <div style="font-size:12px;opacity:.6;margin-bottom:26px;"><a href="/" style="color:inherit;">Home</a> / {{ navLabel }}</div>
       <p class="pc-kicker">{{ kicker }}</p>
       <h1 class="pc-h1" id="pc-title">{{ title }}</h1>
       <sc-if value="{{ subtitle }}" hint-placeholder-val="{{ true }}"><p class="pc-lead">{{ subtitle }}</p></sc-if>
@@ -194,7 +194,7 @@ a:hover{color:var(--color-accent-700)}
         <p>Our specialists add to this collection regularly. In the meantime, our sales desk can source something specific for you.</p>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px;">
           <a href="Contact.dc.html" class="btn btn-primary">Contact the sales desk</a>
-          <a href="Home.dc.html" class="btn btn-secondary">Back to home</a>
+          <a href="/" class="btn btn-secondary">Back to home</a>
         </div>
       </div>
     </sc-if>
@@ -241,7 +241,7 @@ a:hover{color:var(--color-accent-700)}
   <footer style="background:var(--color-neutral-900);color:var(--color-neutral-300);padding:64px clamp(20px,6vw,56px) 32px;border-top:1px solid rgba(248,244,244,.1);">
     <div class="site-footer-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:40px;padding-bottom:40px;border-bottom:1px solid rgba(248,244,244,.12);">
       <div>
-        <div style="font-family:var(--font-heading);font-weight:600;font-size:19px;color:#f8f4f4;letter-spacing:.08em;"><a href="Home.dc.html" class="brand-link" aria-label="ONCD home">ONCD</a></div>
+        <div style="font-family:var(--font-heading);font-weight:600;font-size:19px;color:#f8f4f4;letter-spacing:.08em;"><a href="/" class="brand-link" aria-label="ONCD home">ONCD</a></div>
         <p style="font-size:13px;margin-top:14px;max-width:280px;opacity:.75;">{{ footerTagline }}</p>
         <oncd-social variant="footer"></oncd-social>
       </div>
@@ -435,7 +435,7 @@ class Component extends DCLogic {
       const res = await fetch('/api/exclusive', { credentials: 'same-origin' });
       if (res.status === 404 || res.status === 401) {
         try { sessionStorage.removeItem(INFO_CACHE); localStorage.removeItem('oncd_nav_extra_v1'); } catch {}
-        window.location.replace('Home.dc.html');
+        window.location.replace('/');
         return;
       }
       const json = await res.json();

@@ -165,7 +165,7 @@ a:hover{color:var(--color-accent-700)}
       <a href="AdminAudit.dc.html" class="side-item" data-perm="audit">Audit Reports</a>
     </div>
     <div class="adm-back" style="margin-top:auto;padding-top:20px;border-top:1px solid rgba(248,244,244,.1);">
-      <a href="Home.dc.html" class="side-item" style="color:var(--color-neutral-300);">← Back to Website</a>
+      <a href="/" class="side-item" style="color:var(--color-neutral-300);">← Back to Website</a>
     </div>
   </aside>
 
@@ -819,7 +819,7 @@ class Component extends DCLogic {
     const live = (sku) => {
       const p = products[sku];
       return p
-        ? { available: true, href: `${DETAIL_PAGE[p.type] || 'Home.dc.html'}?sku=${encodeURIComponent(sku)}`, media: JSON.stringify(p.media || []) }
+        ? { available: true, href: `${DETAIL_PAGE[p.type] || '/'}?sku=${encodeURIComponent(sku)}`, media: JSON.stringify(p.media || []) }
         : { available: false, href: '#', media: '[]' };
     };
     const toTime = (d) => fmtDate(d);

@@ -105,7 +105,14 @@ const PUBLIC_FILE = new RegExp([
   '^/vendor/[A-Za-z0-9_.-]+\\.js$',
   '^/_ds/[A-Za-z0-9_./-]+\\.(css|woff2?|ttf|otf|svg|png|jpe?g|webp|gif)$',
 ].join('|'));
-app.get('/', (req, res) => res.redirect(302, '/Home.dc.html'));
+// The home page's address is the site itself ("/", served by lib/pages.js).
+// Its old addresses — /Home.dc.html (links, bookmarks, search results, sent
+// emails) and /index.html — move there permanently, keeping any ?query
+// (e.g. ?cart=open), so search engines carry the home page's standing over.
+app.get(['/Home.dc.html', '/index.html'], (req, res) => {
+  const q = req.originalUrl.indexOf('?');
+  res.redirect(301, '/' + (q === -1 ? '' : req.originalUrl.slice(q)));
+});
 // The Exclusive Collection page (lib/exclusive.js) exists only for members.
 // A signed-in customer who isn't one gets the ordinary "page not found",
 // exactly like any address that doesn't exist; a signed-out visitor is
