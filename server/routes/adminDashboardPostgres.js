@@ -59,4 +59,15 @@ router.get('/stats', asyncRoute(async (req, res) => {
   });
 }));
 
+// Everything the dashboard draws for one period (?range=7d|30d|90d|12m):
+// KPIs with the period before for comparison, the inquiry chart, status and
+// channels, most-wanted products, countries, catalog health, records,
+// milestones and the activity feed. See lib/dashboardInsights.js.
+router.get('/insights', asyncRoute(async (req, res) => {
+  const { getInsights, RANGES } = require('../lib/dashboardInsights');
+  const range = RANGES[req.query.range] ? req.query.range : '30d';
+  res.set('Cache-Control', 'no-store');
+  res.json({ data: await getInsights(range) });
+}));
+
 module.exports = router;

@@ -23,81 +23,324 @@ a:hover{color:var(--color-accent-700)}
 .side-item{display:flex;align-items:center;gap:12px;padding:11px 16px;border-radius:var(--radius-md);font-size:13.5px;color:var(--color-neutral-300);transition:background .2s,color .2s;}
 .side-item:hover{background:rgba(248,244,244,.06);color:#f8f4f4;}
 .side-item.active{background:var(--color-accent-900);color:var(--color-accent-300);}
-.adm-th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb, var(--color-text) 55%, transparent);padding:10px 14px;border-bottom:1px solid var(--color-divider);}
-.adm-td{padding:12px 14px;border-bottom:1px solid var(--color-divider);font-size:13.5px;}
 
-/* ── Welcome banner ─────────────────────────────────────────────────── */
-.dash-welcome{
-  background:linear-gradient(135deg, var(--color-neutral-900), var(--color-accent-900));
-  color:#f8f4f4;
-  border-radius:var(--radius-lg);
-  padding:28px 32px;
-  display:flex;justify-content:space-between;align-items:center;gap:20px;
-  margin-bottom:28px;
-  flex-wrap:wrap;
-}
-.dash-welcome p{color:var(--color-neutral-300);font-size:13.5px;margin-top:6px;}
+/* ── Dashboard ───────────────────────────────────────────────────────────
+   Figures use the system sans (dataviz rule: no serif on numbers); card
+   titles keep the brand serif. Status colours always come with an icon
+   and a word, never colour alone. */
+.dash{--ok:#0aac23;--ok-ink:#006c10;--warn:#fbb315;--serious:#f18a59;--bad:#dc3c3d;--bad-ink:#b3273e;--ink-2:#6d685c;--c-dia:#9c7a2e;--c-jew:#2f6f9f;--c-gem:#a33e5c;
+  padding:28px 40px 80px;max-width:1240px;box-sizing:border-box;min-width:0;}
+.dash *{box-sizing:border-box;}
+.dash .num{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-weight:650;letter-spacing:-.01em;}
+.dash-body{transition:opacity .25s;}
+.dash-body.is-loading{opacity:.55;pointer-events:none;}
+.dash-err{font-size:13px;color:var(--bad-ink);margin:-12px 0 16px;}
 
-/* ── Quick actions ──────────────────────────────────────────────────── */
-.qa-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:36px;}
-.qa-tile{
-  position:relative;
-  display:flex;flex-direction:column;gap:12px;
-  padding:18px;
-  border:1px solid var(--color-divider);
-  border-radius:var(--radius-lg);
-  background:var(--color-bg);
-  text-decoration:none;color:var(--color-text);
-  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
-}
-.qa-tile:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);border-color:var(--color-accent-300);}
-.qa-tile:hover .qa-icon{background:var(--color-accent);color:#fff;}
-.qa-icon{
-  width:40px;height:40px;border-radius:var(--radius-md);flex:none;
-  display:flex;align-items:center;justify-content:center;
-  background:var(--color-accent-100);color:var(--color-accent-700);
-  transition:background .2s,color .2s;
-}
-.qa-label{font-size:13.5px;font-weight:600;line-height:1.3;}
-.qa-badge{
-  position:absolute;top:14px;right:14px;
-  background:var(--color-accent-700);color:#fff;
-  font-size:10.5px;font-weight:700;line-height:1;
-  padding:4px 7px;border-radius:999px;
-}
+/* Hero */
+.hero{position:relative;overflow:hidden;isolation:isolate;border-radius:20px;padding:30px 34px;margin-bottom:18px;color:#f8f4f4;
+  background:radial-gradient(120% 140% at 100% 0%, rgba(203,168,90,.28), transparent 55%), linear-gradient(135deg,#201d18 0%,#2c2417 55%,#3c2f13 100%);
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center;}
+.hero-gem{position:absolute;right:300px;top:50%;width:300px;height:300px;transform:translateY(-50%);z-index:-1;opacity:.32;pointer-events:none;}
+.hero-gem .cut{fill:none;stroke:url(#gemLine);stroke-width:1.1;}
+.hero-gem .shine{animation:gemShine 7s ease-in-out infinite;}
+@keyframes gemShine{0%,100%{transform:translateX(-260px)}50%{transform:translateX(260px)}}
+.spark{position:absolute;width:12px;height:12px;z-index:-1;pointer-events:none;color:#f3e9d2;animation:twinkle 3.2s ease-in-out infinite;}
+.spark svg{display:block;width:100%;height:100%;}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}45%{opacity:.95;transform:scale(1)}70%{opacity:.2;transform:scale(.8)}}
+.hero-kicker{display:flex;align-items:center;gap:10px;font-size:12.5px;letter-spacing:.04em;color:rgba(248,244,244,.62);}
+.hero-kicker .sep{width:4px;height:4px;border-radius:50%;background:var(--color-accent-400);}
+.hero h2{color:#fff;font-size:30px;font-weight:400;margin:10px 0 6px;line-height:1.15;}
+.hero-line{font-size:14.5px;color:rgba(248,244,244,.78);margin:0;max-width:560px;}
+.focus-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;}
+.focus{display:inline-flex;align-items:center;gap:10px;padding:9px 14px 9px 10px;border-radius:999px;font-size:13px;text-decoration:none;
+  border:1px solid rgba(248,244,244,.14);background:rgba(248,244,244,.06);color:#f8f4f4;transition:background .2s,border-color .2s,transform .2s;}
+.focus:hover{background:rgba(248,244,244,.12);color:#fff;transform:translateY(-1px);}
+.focus-n{min-width:26px;height:26px;padding:0 7px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;}
+.focus.is-hot{border-color:rgba(224,197,131,.55);background:rgba(203,168,90,.16);}
+.focus.is-hot .focus-n{background:var(--color-accent-300);color:#201d18;}
+.focus.is-done{color:rgba(248,244,244,.7);}
+.focus.is-done .focus-n{background:rgba(10,172,35,.18);color:#7fe08f;}
+.focus.is-done .focus-n svg{width:14px;height:14px;}
+.hero-today{display:flex;gap:10px;}
+.today-cell{min-width:104px;padding:14px 16px;border-radius:14px;background:rgba(248,244,244,.07);border:1px solid rgba(248,244,244,.1);backdrop-filter:blur(2px);}
+.today-cell .num{font-size:30px;line-height:1;color:#fff;display:block;}
+.today-cell span:last-child{display:block;font-size:11.5px;color:rgba(248,244,244,.62);margin-top:6px;}
+.today-h{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(248,244,244,.5);margin-bottom:10px;}
 
-/* ── Stat cards ─────────────────────────────────────────────────────── */
-.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px;}
-.stat-card{display:flex;align-items:center;gap:16px;transition:transform .2s ease,box-shadow .2s ease;}
-.stat-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);}
-.stat-icon{
-  width:48px;height:48px;border-radius:50%;flex:none;
-  display:flex;align-items:center;justify-content:center;
-  background:color-mix(in srgb, var(--stat-color) 15%, transparent);
-  color:var(--stat-color);
-}
-.stat-value{font-family:var(--font-heading);font-size:28px;font-weight:600;line-height:1;}
-.stat-label{font-size:12px;opacity:.65;margin-top:5px;}
+/* Quick links */
+.jump{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:14px;scrollbar-width:none;}
+.jump::-webkit-scrollbar{display:none;}
+.jump a{flex:none;display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:999px;border:1px solid var(--color-divider);background:var(--color-bg);color:var(--color-text);font-size:13px;transition:border-color .2s,background .2s,transform .2s;}
+.jump a:hover{border-color:var(--color-accent-300);background:var(--color-accent-100);transform:translateY(-1px);color:var(--color-text);}
+.jump .ji{width:26px;height:26px;border-radius:50%;background:var(--color-accent-100);color:var(--color-accent-700);display:inline-flex;align-items:center;justify-content:center;}
+.jump a:hover .ji{background:var(--color-accent);color:#fff;}
+.jump .ji svg{width:14px;height:14px;}
 
-/* ── Content cards (replace bare <h3> + <table> blocks) ────────────── */
-.dash-card{border:1px solid var(--color-divider);border-radius:var(--radius-lg);background:var(--color-bg);overflow:hidden;}
-.dash-card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--color-divider);}
-.dash-card-head h3{margin:0;font-size:16.5px;display:flex;align-items:center;gap:10px;}
-.dash-card-head h3 svg{color:var(--color-accent-700);flex:none;}
-.dash-card .tbl-wrap{border:none;}
-.dash-card table{margin-top:0 !important;}
-.dash-card .adm-th:first-child,.dash-card .adm-td:first-child{padding-left:20px;}
-.dash-card .adm-th:last-child,.dash-card .adm-td:last-child{padding-right:20px;}
-.dash-card tbody tr{transition:background .15s;}
-.dash-card tbody tr:hover{background:var(--color-surface);}
-.dash-card tbody tr:last-child .adm-td{border-bottom:none;}
-.dash-empty{padding:44px 20px;text-align:center;font-size:13px;opacity:.6;}
+/* Attention strip */
+.attn{display:flex;align-items:center;gap:16px;padding:14px 18px;border-radius:14px;border:1px solid var(--color-accent-300);background:linear-gradient(90deg,var(--color-accent-100),#fbf6ea);margin-bottom:18px;flex-wrap:wrap;}
+.attn-ico{width:36px;height:36px;border-radius:50%;background:var(--color-accent);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;}
+.attn-txt{flex:1;min-width:220px;font-size:13.5px;}
+.attn-txt strong{display:block;font-size:14.5px;}
+.attn-txt span{color:var(--ink-2);}
 
-.dash-tables-grid{display:grid;grid-template-columns:1fr;gap:24px;margin-top:24px;}
-@media (min-width:900px){
-  .dash-tables-grid{grid-template-columns:1fr 1fr;}
+/* Period picker */
+.range-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 16px;flex-wrap:wrap;}
+.range-l{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.range-l h6{color:var(--color-accent-700);margin:0;}
+.seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--color-surface);border:1px solid var(--color-divider);}
+.seg button{border:0;background:transparent;font:inherit;font-size:13px;padding:7px 14px;border-radius:999px;cursor:pointer;color:var(--ink-2);transition:background .2s,color .2s;}
+.seg button:hover{color:var(--color-text);}
+.seg button[aria-pressed="true"]{background:var(--color-bg);color:var(--color-text);font-weight:600;box-shadow:var(--shadow-sm);}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2);}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(10,172,35,.5);animation:pulse 2.2s infinite;}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(10,172,35,.45)}70%{box-shadow:0 0 0 8px rgba(10,172,35,0)}100%{box-shadow:0 0 0 0 rgba(10,172,35,0)}}
+.icon-btn{width:32px;height:32px;border-radius:50%;border:1px solid var(--color-divider);background:var(--color-bg);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--color-text);}
+.icon-btn:hover{border-color:var(--color-accent-300);}
+.icon-btn.is-spin svg{animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* KPI tiles */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px;}
+.kpi{position:relative;border:1px solid var(--color-divider);border-radius:16px;background:var(--color-bg);padding:16px 16px 10px;overflow:hidden;transition:transform .2s,box-shadow .2s,border-color .2s;}
+.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--color-accent-300);}
+.kpi-top{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-2);}
+.kpi-ico{width:30px;height:30px;border-radius:9px;background:var(--color-accent-100);color:var(--color-accent-700);display:inline-flex;align-items:center;justify-content:center;flex:none;}
+.kpi-ico svg{width:16px;height:16px;}
+.kpi-value{display:block;font-size:34px;line-height:1;margin:14px 0 8px;color:var(--color-text);}
+.kpi-delta{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2);flex-wrap:wrap;}
+.kpi-delta b{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;font-weight:650;font-size:11.5px;}
+.kpi-delta.up b{background:rgba(10,172,35,.1);color:var(--ok-ink);}
+.kpi-delta.down b{background:rgba(220,60,61,.09);color:var(--bad-ink);}
+.kpi-delta.flat b,.kpi-delta.new b{background:var(--color-surface);color:var(--color-text);}
+.kpi-spark{height:34px;margin:8px -4px 0;}
+
+/* Cards */
+.grid-a{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px;margin-bottom:18px;}
+.grid-b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-bottom:18px;}
+.cx{border:1px solid var(--color-divider);border-radius:16px;background:var(--color-bg);padding:18px 20px 20px;min-width:0;}
+.cx-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px 12px;margin-bottom:14px;flex-wrap:wrap;}
+.cx-head h3{font-size:17px;margin:0;display:flex;align-items:center;gap:9px;}
+.cx-head h3 svg{color:var(--color-accent-700);flex:none;}
+.cx-sub{font-size:12.5px;color:var(--ink-2);margin:4px 0 0;}
+.cx-link{font-size:12.5px;white-space:nowrap;}
+.cx-btn{border:1px solid var(--color-divider);background:var(--color-bg);border-radius:999px;font:inherit;font-size:12px;padding:5px 12px;cursor:pointer;color:var(--color-text);white-space:nowrap;}
+.cx-btn:hover{border-color:var(--color-accent-300);}
+.cx-empty{padding:34px 10px;text-align:center;font-size:13px;color:var(--ink-2);}
+.cx-empty .cx-btn{margin-top:10px;}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;}
+
+/* Chart */
+.chart-box{width:100%;min-height:262px;}
+.dc-chart{display:block;outline:none;border-radius:8px;}
+.dc-chart:focus-visible{box-shadow:0 0 0 2px var(--color-accent);}
+.dc-tick{font-size:11px;fill:#6d685c;font-variant-numeric:tabular-nums;}
+.dc-cap{font-size:11.5px;font-weight:650;fill:#221f1c;}
+.dc-ref-l{font-size:11px;fill:#6d685c;font-weight:600;}
+.dc-ref-v{font-size:11.5px;fill:#221f1c;font-weight:650;}
+.dc-col{transition:opacity .15s;}
+.dc-col.is-dim{opacity:.38;}
+@keyframes dcGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.dc-tip{position:fixed;left:0;top:0;z-index:999;pointer-events:none;opacity:0;transition:opacity .12s;background:#201d18;color:#f8f4f4;border-radius:10px;padding:8px 11px;box-shadow:var(--shadow-lg);max-width:260px;}
+.dc-tip-v{font-size:13.5px;font-weight:700;}
+.dc-tip-l{font-size:11.5px;color:rgba(248,244,244,.7);margin-top:2px;}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;}
+.tbl th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);padding:8px 10px;border-bottom:1px solid var(--color-divider);}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--color-divider);font-variant-numeric:tabular-nums;}
+.tbl td:last-child,.tbl th:last-child{text-align:right;}
+.tbl-scroll{max-height:262px;overflow:auto;}
+
+/* Pipeline */
+.pipe-fig{display:flex;align-items:baseline;gap:10px;margin:2px 0 14px;}
+.pipe-fig .num{font-size:40px;line-height:1;}
+.pipe-fig span:last-child{font-size:13px;color:var(--ink-2);}
+.segbar{display:flex;gap:2px;height:28px;border-radius:6px;}
+.segbar > div{height:100%;border-radius:4px;display:flex;align-items:center;padding:0 8px;font-size:12px;font-weight:700;min-width:0;white-space:nowrap;overflow:visible;cursor:default;transition:filter .15s;}
+.segbar > div:hover,.segbar > div:focus-visible{filter:brightness(1.08);outline:none;box-shadow:0 0 0 2px var(--color-bg),0 0 0 3px var(--color-text);}
+.st-legend{display:grid;gap:8px;margin:14px 0 18px;}
+.st-row{display:flex;align-items:center;gap:10px;font-size:13px;}
+.st-row .st-n{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:650;}
+.st-ico{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none;}
+.st-ico svg{width:13px;height:13px;}
+.sub-h{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:0 0 10px;}
+.rank{display:grid;gap:10px;}
+.rank-row{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 36px;align-items:center;gap:10px;font-size:13px;}
+.rank-name{display:flex;align-items:center;gap:8px;min-width:0;}
+.rank-name span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.track{height:8px;border-radius:999px;background:var(--color-surface);overflow:hidden;display:flex;gap:2px;}
+.track > i{display:block;height:100%;border-radius:999px;background:var(--c-dia);transition:width .6s cubic-bezier(.2,.8,.2,1);}
+.rank-n{text-align:right;font-variant-numeric:tabular-nums;font-weight:650;}
+.ch-ico{width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;background:var(--color-surface);color:var(--color-text);flex:none;font-size:10px;font-weight:700;}
+.cc{width:28px;height:20px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;background:var(--color-accent-100);color:var(--color-accent-800);font-size:10.5px;font-weight:700;letter-spacing:.04em;flex:none;}
+.fresh{font-size:11px;color:var(--ok-ink);margin-left:6px;white-space:nowrap;}
+
+/* Most wanted */
+.mw{display:grid;gap:4px;}
+.mw-row{display:grid;grid-template-columns:30px 48px minmax(0,1fr) minmax(90px,.9fr);gap:12px;align-items:center;padding:8px;border-radius:12px;transition:background .15s;}
+.mw-row:hover{background:var(--color-surface);}
+.medal{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;color:#5a4a28;background:var(--color-surface);}
+.medal-1{background:linear-gradient(135deg,#f7e3a1,#d4a938 60%,#b38a22);color:#3c2f13;box-shadow:0 2px 6px rgba(179,138,34,.35);}
+.medal-2{background:linear-gradient(135deg,#f1f1f1,#c2c5c9 60%,#9ea3a8);color:#33373b;}
+.medal-3{background:linear-gradient(135deg,#f3cfa8,#c98a52 60%,#a86a35);color:#3d2410;}
+.mw-img{width:48px;height:48px;border-radius:10px;background:var(--color-surface) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--color-accent-700);overflow:hidden;}
+.mw-img img{width:100%;height:100%;object-fit:cover;display:block;}
+.mw-t{min-width:0;}
+.mw-t a,.mw-t strong{display:block;font-size:13.5px;font-weight:600;color:var(--color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mw-t a:hover{color:var(--color-accent-700);}
+.mw-meta{font-size:11.5px;color:var(--ink-2);display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:2px;}
+.mini-tag{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:4px;background:var(--color-surface);color:var(--ink-2);}
+.mw-bar .track{height:8px;}
+.mw-bar .track > i:nth-child(2){background:var(--c-jew);}
+.mw-nums{font-size:11.5px;color:var(--ink-2);margin-top:5px;text-align:right;white-space:nowrap;}
+
+/* Catalog */
+.cat-top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;margin-bottom:16px;}
+.ring{position:relative;width:104px;height:104px;}
+.ring svg{transform:rotate(-90deg);display:block;}
+.ring-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring-c .num{font-size:26px;line-height:1;}
+.ring-c span:last-child{font-size:10.5px;color:var(--ink-2);margin-top:3px;text-transform:uppercase;letter-spacing:.1em;}
+.ring-arc{transition:stroke-dasharray 1s cubic-bezier(.2,.8,.2,1);}
+.checks{display:grid;gap:9px;}
+.check{display:flex;align-items:center;gap:10px;font-size:13px;}
+.check a{margin-left:auto;font-size:12px;white-space:nowrap;}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:var(--color-surface);font-size:12.5px;color:var(--color-text);}
+.chip b{font-variant-numeric:tabular-nums;}
+a.chip:hover{background:var(--color-accent-100);color:var(--color-text);}
+.type-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--ink-2);}
+.type-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;}
+.type-legend b{color:var(--color-text);font-variant-numeric:tabular-nums;margin-left:4px;}
+
+/* Milestones + records */
+.ms{display:grid;gap:14px;}
+.ms-row{display:grid;gap:6px;}
+.ms-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;}
+.ms-top b{font-variant-numeric:tabular-nums;}
+.ms .track{height:10px;}
+.ms .track > i{background:linear-gradient(90deg,var(--color-accent-400),var(--color-accent));}
+.ms-note{font-size:11.5px;color:var(--ink-2);}
+.ms-note.hot{color:var(--color-accent-700);font-weight:600;}
+.records{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px;}
+.rec{border-radius:12px;background:var(--color-surface);padding:12px;min-width:0;}
+.rec-ico{width:28px;height:28px;border-radius:8px;background:var(--color-bg);color:var(--color-accent-700);display:flex;align-items:center;justify-content:center;margin-bottom:8px;}
+.rec-ico svg{width:15px;height:15px;}
+.rec .num{display:block;font-size:18px;line-height:1.15;}
+.rec-l{font-size:11px;color:var(--ink-2);margin-top:3px;}
+
+/* Inbox + activity */
+.list{display:grid;}
+.li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--color-divider);color:var(--color-text);border-radius:8px;}
+.li:last-child{border-bottom:none;}
+a.li:hover{background:var(--color-surface);color:var(--color-text);}
+.av{width:36px;height:36px;border-radius:50%;background:var(--color-accent-100);color:var(--color-accent-800);display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;}
+.li-t{min-width:0;}
+.li-t strong{display:block;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.li-t span{display:block;font-size:12px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.li-r{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:5px;}
+.rel{font-size:11.5px;color:var(--ink-2);white-space:nowrap;}
+.pill-st{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:650;padding:3px 8px;border-radius:999px;white-space:nowrap;}
+.pill-st i{width:7px;height:7px;border-radius:50%;}
+.pill-st.pending{background:#fff4d6;color:#7a5200;}
+.pill-st.pending i{background:var(--warn);}
+.pill-st.replied{background:rgba(10,172,35,.1);color:var(--ok-ink);}
+.pill-st.replied i{background:var(--ok);}
+.pill-st.closed{background:var(--color-surface);color:var(--ink-2);}
+.pill-st.closed i{background:#a39e92;}
+.feed{position:relative;display:grid;}
+.feed::before{content:"";position:absolute;left:17px;top:8px;bottom:8px;width:1px;background:var(--color-divider);}
+.fe{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:start;padding:8px 6px;border-radius:8px;color:var(--color-text);}
+a.fe:hover{background:var(--color-surface);color:var(--color-text);}
+.fe-ico{width:24px;height:24px;margin:2px 0 0 6px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--color-bg);border:1px solid var(--color-divider);color:var(--color-accent-700);position:relative;z-index:1;}
+.fe-ico svg{width:12px;height:12px;}
+.fe-inquiry .fe-ico{background:var(--color-accent);border-color:var(--color-accent);color:#fff;}
+.fe-signup .fe-ico{background:var(--c-jew);border-color:var(--c-jew);color:#fff;}
+.fe-save .fe-ico{background:var(--c-gem);border-color:var(--c-gem);color:#fff;}
+.fe-t{font-size:13px;min-width:0;}
+.fe-line{display:block;line-height:1.4;}
+.fe-d{display:block;font-size:12px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px;}
+.fe-x{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--color-surface);color:var(--ink-2);margin-left:6px;vertical-align:1px;}
+
+@media (max-width:1180px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));}
 }
+@media (max-width:1023px){
+  .dash{padding:20px 16px 64px;}
+  .hero{grid-template-columns:1fr;padding:24px 20px;gap:20px;border-radius:16px;}
+  .hero h2{font-size:25px !important;}
+  .hero-gem{width:220px;height:220px;right:-70px;top:-10px;transform:none;opacity:.22;}
+  .hero-today{width:100%;}
+  .today-cell{flex:1;min-width:0;padding:12px;}
+  .today-cell .num{font-size:24px;}
+  .grid-a,.grid-b{grid-template-columns:minmax(0,1fr);}
+  .records{grid-template-columns:minmax(0,1fr);}
+  .rec{display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:12px;align-items:center;}
+  .rec-ico{grid-row:span 2;margin:0;}
+}
+@media (max-width:560px){
+  .kpi{padding:14px 12px 8px;}
+  .kpi-value{font-size:28px;margin:12px 0 6px;}
+  .kpi-top{font-size:12px;}
+  .kpi-ico{display:none;}
+  .seg button{padding:7px 10px;font-size:12.5px;}
+  .range-row{align-items:flex-start;}
+  .cx{padding:16px 14px 16px;}
+  .mw-row{grid-template-columns:26px 44px minmax(0,1fr);}
+  .mw-bar{grid-column:2 / -1;}
+  .mw-img{width:44px;height:44px;}
+  .cat-top{grid-template-columns:minmax(0,1fr);justify-items:center;}
+  .checks{width:100%;}
+  .rank-row{grid-template-columns:minmax(0,128px) minmax(0,1fr) 30px;}
+}
+@media (prefers-reduced-motion:reduce){
+  .hero-gem .shine,.spark,.live-dot,.icon-btn.is-spin svg{animation:none !important;}
+  .spark{opacity:.6;}
+  .kpi,.focus,.jump a{transition:none;}
+}
+/* The role can't open a page → its shortcut is hidden too (same rule as the menu). */
+html[data-adm-deny~="contact"] .dash [data-perm="contact"],
+html[data-adm-deny~="users"] .dash [data-perm="users"],
+html[data-adm-deny~="products"] .dash [data-perm="products"],
+html[data-adm-deny~="homepage"] .dash [data-perm="homepage"],
+html[data-adm-deny~="seo"] .dash [data-perm="seo"],
+html[data-adm-deny~="settings"] .dash [data-perm="settings"],
+html[data-adm-deny~="audit"] .dash [data-perm="audit"],
+html[data-adm-deny~="categories"] .dash [data-perm="categories"]{display:none !important;}
+/* Icons: one stroke set, painted in currentColor through a mask. */
+.ico{display:inline-block;width:16px;height:16px;flex:none;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat;}
+.cx-head h3 .ico{color:var(--color-accent-700);width:17px;height:17px;}
+.fe-ico .ico,.st-ico .ico{width:12px;height:12px;}
+.attn-ico .ico{width:18px;height:18px;}
+.mw-img .ico{width:20px;height:20px;}
+.i-chat{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.3 0-2.5-.3-3.6-.8L3 21l1.8-5.4a8.4 8.4 0 0 1-.8-3.6A8.5 8.5 0 0 1 12.5 3 8.5 8.5 0 0 1 21 11.5Z'/%3E%3C/svg%3E");}
+.i-gem{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12l4 5-10 13L2 8Z'/%3E%3Cpath d='M2 8h20M9 3 7 8l5 13 5-13-2-5'/%3E%3C/svg%3E");}
+.i-userplus{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Cpath d='M2 21c0-4 3-7 7-7M19 8v6M16 11h6'/%3E%3C/svg%3E");}
+.i-usercheck{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Cpath d='M2 21c0-4 3-7 7-7'/%3E%3Cpath d='m16 13 2 2 4-4'/%3E%3C/svg%3E");}
+.i-heart{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20s-7-4.4-9.3-9A5 5 0 0 1 12 6a5 5 0 0 1 9.3 5c-2.3 4.6-9.3 9-9.3 9Z'/%3E%3C/svg%3E");}
+.i-plus{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8v8M8 12h8'/%3E%3C/svg%3E");}
+.i-mail{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='5' width='20' height='14' rx='2'/%3E%3Cpath d='m3 7 9 6 9-6'/%3E%3C/svg%3E");}
+.i-layout{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Cpath d='M3 9h18M8 9v11'/%3E%3C/svg%3E");}
+.i-tag{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z'/%3E%3Ccircle cx='7.5' cy='7.5' r='1.5'/%3E%3C/svg%3E");}
+.i-search{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E");}
+.i-clipboard{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='4' width='14' height='17' rx='2'/%3E%3Cpath d='M9 3h6v3H9zM9 13l2 2 4-4'/%3E%3C/svg%3E");}
+.i-sliders{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h9M17 7h3M4 17h3M11 17h9'/%3E%3Ccircle cx='15' cy='7' r='2'/%3E%3Ccircle cx='9' cy='17' r='2'/%3E%3C/svg%3E");}
+.i-reply{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14 4 9l5-5'/%3E%3Cpath d='M4 9h10a6 6 0 0 1 6 6v3'/%3E%3C/svg%3E");}
+.i-pen{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E");}
+.i-check{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E");}
+.i-alert{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8v5M12 16.5v.5'/%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3C/svg%3E");}
+.i-clock{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");}
+.i-archive{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='4' rx='1'/%3E%3Cpath d='M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4'/%3E%3C/svg%3E");}
+.i-trophy{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0ZM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3'/%3E%3C/svg%3E");}
+.i-calendar{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E");}
+.i-sparkle{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z'/%3E%3C/svg%3E");}
+.i-bell{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0'/%3E%3C/svg%3E");}
+.i-chart{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20V10M10 20V4M16 20v-7M21 20H3'/%3E%3C/svg%3E");}
+.i-flow{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h12M3 12h8M3 18h4'/%3E%3Cpath d='m15 15 3 3 4-5'/%3E%3C/svg%3E");}
+.i-crown{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5Z'/%3E%3C/svg%3E");}
+.i-globe{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/%3E%3C/svg%3E");}
+.i-pulse{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h4l3-8 4 16 3-8h4'/%3E%3C/svg%3E");}
 </style>
+
 </helmet>
 
 <div class="adm-shell" style="background:var(--color-bg);color:var(--color-text);">
@@ -149,8 +392,8 @@ a:hover{color:var(--color-accent-700)}
     </div>
   </aside>
 
-  <main style="padding:32px 40px 80px;max-width:1180px;">
-    <div class="adm-page-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;">
+  <main class="dash">
+    <div class="adm-page-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;">
       <div><h6 style="color:var(--color-accent-700);">Overview</h6><h1 style="font-size:28px;margin-top:6px;">Dashboard</h1></div>
       <div style="display:flex;align-items:center;gap:12px;">
         <oncd-help page="dashboard"></oncd-help>
@@ -159,147 +402,282 @@ a:hover{color:var(--color-accent-700)}
       </div>
     </div>
     <sc-if value="{{ errorMessage }}" hint-placeholder-val="{{ false }}">
-      <p style="font-size:13px;color:var(--color-accent-700);margin-top:-16px;margin-bottom:16px;">{{ errorMessage }}</p>
+      <p class="dash-err" role="alert">{{ errorMessage }}</p>
     </sc-if>
 
-    <div class="dash-welcome">
+    <!-- Today: greeting, what's waiting, today's numbers -->
+    <div class="hero">
+      <svg class="hero-gem" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="gemLine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0c583"/><stop offset="1" stop-color="#9c7a2e"/></linearGradient>
+          <linearGradient id="gemShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <mask id="gemMask"><g stroke="#fff" stroke-width="1.6" fill="none"><path d="M60 40h80l34 34-74 96-74-96Z"/><path d="M26 74h148M60 40l20 34 20-34 20 34 20-34M80 74l20 96 20-96"/></g></mask>
+        </defs>
+        <g class="cut"><path d="M60 40h80l34 34-74 96-74-96Z"/><path d="M26 74h148M60 40l20 34 20-34 20 34 20-34M80 74l20 96 20-96"/></g>
+        <g mask="url(#gemMask)"><rect class="shine" x="-60" y="0" width="120" height="200" fill="url(#gemShine)"/></g>
+      </svg>
+      <span class="spark" style="left:58%;top:18%;animation-delay:.2s;"><svg viewBox="0 0 12 12"><path d="M6 0l1.2 4.8L12 6l-4.8 1.2L6 12l-1.2-4.8L0 6l4.8-1.2Z" fill="currentColor"/></svg></span>
+      <span class="spark" style="left:44%;top:12%;width:9px;height:9px;animation-delay:1.4s;"><svg viewBox="0 0 12 12"><path d="M6 0l1.2 4.8L12 6l-4.8 1.2L6 12l-1.2-4.8L0 6l4.8-1.2Z" fill="currentColor"/></svg></span>
+      <span class="spark" style="left:88%;top:12%;width:8px;height:8px;animation-delay:2.3s;"><svg viewBox="0 0 12 12"><path d="M6 0l1.2 4.8L12 6l-4.8 1.2L6 12l-1.2-4.8L0 6l4.8-1.2Z" fill="currentColor"/></svg></span>
+      <div style="min-width:0;">
+        <div class="hero-kicker"><span>{{ todayLabel }}</span><span class="sep"></span><span>{{ clockLabel }}</span></div>
+        <h2>{{ greeting }}, {{ adminFirstName }}</h2>
+        <p class="hero-line">{{ heroLine }}</p>
+        <div class="focus-row">
+          <sc-for list="{{ focusItems }}" as="f" hint-placeholder-count="3">
+            <a href="{{ f.href }}" class="focus {{ f.cls }}" data-perm="{{ f.perm }}">
+              <span class="focus-n">
+                <sc-if value="{{ f.done }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></sc-if>
+                <sc-if value="{{ !f.done }}" hint-placeholder-val="{{ true }}">{{ f.n }}</sc-if>
+              </span>{{ f.label }}
+            </a>
+          </sc-for>
+        </div>
+      </div>
       <div>
-        <h2 style="color:#f8f4f4;font-size:22px;font-weight:400;">{{ greeting }}, {{ adminFirstName }}.</h2>
-        <p>{{ todayLabel }} — here's what needs your attention today.</p>
-      </div>
-      <div class="tag tag-accent" style="flex:none;">{{ pendingApprovalsLabel }}</div>
-    </div>
-
-    <h6 style="color:var(--color-accent-700);margin-bottom:12px;">Quick Actions</h6>
-    <div class="qa-grid">
-      <a href="AdminProducts.dc.html" class="qa-tile">
-        <div class="qa-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></div>
-        <div class="qa-label">Add Product</div>
-      </a>
-      <a href="AdminUsers.dc.html" class="qa-tile">
-        <sc-if value="{{ hasPendingApprovals }}" hint-placeholder-val="{{ false }}">
-          <span class="qa-badge">{{ pendingApprovalsCount }}</span>
-        </sc-if>
-        <div class="qa-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7"/><path d="m16 13 2 2 4-4"/></svg></div>
-        <div class="qa-label">User Approvals</div>
-      </a>
-      <a href="AdminContact.dc.html" class="qa-tile">
-        <sc-if value="{{ hasNewContact }}" hint-placeholder-val="{{ false }}">
-          <span class="qa-badge">{{ newContactCount }}</span>
-        </sc-if>
-        <div class="qa-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
-        <div class="qa-label">Contact Messages</div>
-      </a>
-      <a href="AdminHomepage.dc.html" class="qa-tile">
-        <div class="qa-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 9v11"/></svg></div>
-        <div class="qa-label">Homepage Editor</div>
-      </a>
-      <a href="AdminCategories.dc.html" class="qa-tile">
-        <div class="qa-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20.6 12.3 12.3 20.6a2 2 0 0 1-2.8 0l-7-7a2 2 0 0 1 0-2.8L10.8 2.5a2 2 0 0 1 1.4-.6H19a2 2 0 0 1 2 2v6.9a2 2 0 0 1-.4 1.4Z"/><circle cx="15.5" cy="7.5" r="1.3"/></svg></div>
-        <div class="qa-label">Categories</div>
-      </a>
-      <a href="AdminSeo.dc.html" class="qa-tile">
-        <div class="qa-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
-        <div class="qa-label">SEO</div>
-      </a>
-      <a href="AdminAudit.dc.html" class="qa-tile">
-        <div class="qa-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6a1 1 0 0 1 1 1v1H8V4a1 1 0 0 1 1-1Z"/><path d="m9 13 2 2 4-4"/></svg></div>
-        <div class="qa-label">Audit Reports</div>
-      </a>
-      <a href="AdminSettings.dc.html" class="qa-tile">
-        <div class="qa-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></div>
-        <div class="qa-label">Settings</div>
-      </a>
-    </div>
-
-    <h6 style="color:var(--color-accent-700);margin-bottom:12px;">Snapshot</h6>
-    <div class="stat-grid">
-      <div class="card elev-sm stat-card" style="--stat-color:#b3273e;">
-        <div class="stat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7"/><path d="m16 13 2 2 4-4"/></svg></div>
-        <div><div class="stat-value">{{ pendingApprovalsCount }}</div><div class="stat-label">Pending Approvals</div></div>
-      </div>
-      <div class="card elev-sm stat-card" style="--stat-color:var(--color-accent);">
-        <div class="stat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></div>
-        <div><div class="stat-value">{{ totalProductsCount }}</div><div class="stat-label">Total Products</div></div>
-      </div>
-      <div class="card elev-sm stat-card" style="--stat-color:var(--color-accent-700);">
-        <div class="stat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.3 0-2.5-.3-3.6-.8L3 21l1.8-5.4a8.4 8.4 0 0 1-.8-3.6A8.5 8.5 0 0 1 12.5 3 8.5 8.5 0 0 1 21 11.5Z"/></svg></div>
-        <div><div class="stat-value">{{ inquiriesWeekCount }}</div><div class="stat-label">Inquiries This Week</div></div>
-      </div>
-      <div class="card elev-sm stat-card" style="--stat-color:var(--color-neutral-800);">
-        <div class="stat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg></div>
-        <div><div class="stat-value">{{ activeTypesCount }}</div><div class="stat-label">Active Product Types</div></div>
-      </div>
-    </div>
-
-    <div class="dash-tables-grid">
-      <div class="dash-card">
-        <div class="dash-card-head">
-          <h3><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7"/><path d="m16 13 2 2 4-4"/></svg>Pending User Approvals</h3>
-          <a href="AdminUsers.dc.html" style="font-size:12.5px;">View all →</a>
+        <div class="today-h">Today so far</div>
+        <div class="hero-today">
+          <sc-for list="{{ todayCells }}" as="t" hint-placeholder-count="3">
+            <div class="today-cell"><span class="num js-count" data-value="{{ t.value }}"></span><span>{{ t.label }}</span></div>
+          </sc-for>
         </div>
-        <sc-if value="{{ hasPendingUsers }}" hint-placeholder-val="{{ true }}">
-          <div class="tbl-wrap"><table class="table">
-            <thead><tr><th class="adm-th">Name</th><th class="adm-th">Company</th><th class="adm-th">Country</th><th class="adm-th">Status</th></tr></thead>
-            <tbody>
-              <sc-for list="{{ pendingUsers }}" as="u" hint-placeholder-count="3">
-                <tr><td class="adm-td">{{ u.name }}</td><td class="adm-td">{{ u.company }}</td><td class="adm-td">{{ u.country }}</td><td class="adm-td"><span class="tag tag-neutral">Pending</span></td></tr>
-              </sc-for>
-            </tbody>
-          </table></div>
-        </sc-if>
-        <sc-if value="{{ !hasPendingUsers }}" hint-placeholder-val="{{ false }}">
-          <div class="dash-empty">No pending approvals right now.</div>
-        </sc-if>
-      </div>
-
-      <div class="dash-card">
-        <div class="dash-card-head">
-          <h3><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.3 0-2.5-.3-3.6-.8L3 21l1.8-5.4a8.4 8.4 0 0 1-.8-3.6A8.5 8.5 0 0 1 12.5 3 8.5 8.5 0 0 1 21 11.5Z"/></svg>Recent Inquiries</h3>
-          <a href="AdminInquiries.dc.html" style="font-size:12.5px;">{{ inquiriesLinkLabel }}</a>
-        </div>
-        <sc-if value="{{ hasRecentInquiries }}" hint-placeholder-val="{{ true }}">
-          <div class="tbl-wrap"><table class="table">
-            <thead><tr><th class="adm-th">Inquiry</th><th class="adm-th">Customer</th><th class="adm-th">Channel</th><th class="adm-th">Status</th><th class="adm-th">Date</th></tr></thead>
-            <tbody>
-              <sc-for list="{{ recentInquiries }}" as="i" hint-placeholder-count="4">
-                <tr><td class="adm-td"><a href="{{ i.href }}">{{ i.label }}</a><div style="font-size:11px;opacity:.55;">{{ i.sku }}</div></td><td class="adm-td">{{ i.customer }}</td><td class="adm-td">{{ i.channel }}</td><td class="adm-td"><span class="tag {{ i.tagClass }}">{{ i.statusLabel }}</span></td><td class="adm-td">{{ i.date }}</td></tr>
-              </sc-for>
-            </tbody>
-          </table></div>
-        </sc-if>
-        <sc-if value="{{ !hasRecentInquiries }}" hint-placeholder-val="{{ false }}">
-          <div class="dash-empty">No inquiries yet.</div>
-        </sc-if>
       </div>
     </div>
 
-    <div class="dash-card" style="margin-top:24px;">
-      <div class="dash-card-head">
-        <h3><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6a1 1 0 0 1 1 1v1H8V4a1 1 0 0 1 1-1Z"/><path d="m9 13 2 2 4-4"/></svg>Recent Audit Activity</h3>
-        <a href="AdminAudit.dc.html" style="font-size:12.5px;">View full audit log & reports →</a>
+    <nav class="jump" aria-label="Shortcuts">
+      <sc-for list="{{ jumpLinks }}" as="j" hint-placeholder-count="8">
+        <a href="{{ j.href }}" data-perm="{{ j.perm }}"><span class="ji"><i class="ico i-{{ j.icon }}"></i></span>{{ j.label }}</a>
+      </sc-for>
+    </nav>
+
+    <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
+      <div class="attn" data-perm="users">
+        <span class="attn-ico"><i class="ico i-bell"></i></span>
+        <div class="attn-txt"><strong>{{ pendingTitle }}</strong><span>{{ pendingNames }}</span></div>
+        <a href="AdminUsers.dc.html" class="btn btn-primary" style="padding:8px 16px;font-size:13px;">Review now</a>
       </div>
-      <sc-if value="{{ hasRecentAudits }}" hint-placeholder-val="{{ true }}">
-        <div class="tbl-wrap"><table class="table">
-          <thead><tr><th class="adm-th">Date</th><th class="adm-th">Actor</th><th class="adm-th">Action</th><th class="adm-th">Target</th><th class="adm-th">Module</th></tr></thead>
-          <tbody>
-            <sc-for list="{{ recentAudits }}" as="a" hint-placeholder-count="8">
-              <tr><td class="adm-td">{{ a.date }}</td><td class="adm-td">{{ a.actor }}</td><td class="adm-td">{{ a.action }}</td><td class="adm-td">{{ a.target }}</td><td class="adm-td"><span class="tag tag-neutral">{{ a.module }}</span></td></tr>
+    </sc-if>
+
+    <div class="range-row">
+      <div class="range-l">
+        <h6>Performance</h6>
+        <div class="seg" role="group" aria-label="Period">
+          <sc-for list="{{ ranges }}" as="r" hint-placeholder-count="4">
+            <button type="button" aria-pressed="{{ r.pressed }}" onClick="{{ r.select }}">{{ r.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+      <div class="live">
+        <span class="live-dot" aria-hidden="true"></span><span>{{ updatedLabel }}</span>
+        <button type="button" class="icon-btn {{ refreshCls }}" onClick="{{ refresh }}" aria-label="Refresh now" title="Refresh now"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3.9M4 4v4h4M4 13a8 8 0 0 0 14.9 3.9M20 20v-4h-4"/></svg></button>
+      </div>
+    </div>
+
+    <div class="dash-body {{ bodyCls }}">
+      <div class="kpis">
+        <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+          <div class="kpi">
+            <div class="kpi-top"><span class="kpi-ico"><i class="ico i-{{ k.icon }}"></i></span>{{ k.label }}</div>
+            <span class="kpi-value num js-count" data-value="{{ k.value }}"></span>
+            <div class="kpi-delta {{ k.deltaCls }}"><b>{{ k.deltaText }}</b><span>{{ k.vsText }}</span></div>
+            <div class="kpi-spark js-spark" data-values="{{ k.spark }}"></div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div class="grid-a">
+        <div class="cx">
+          <div class="cx-head">
+            <div><h3><i class="ico i-chart"></i>Inquiries over time</h3><p class="cx-sub">{{ trendSub }}</p></div>
+            <sc-if value="{{ !trendEmpty }}" hint-placeholder-val="{{ true }}"><button type="button" class="cx-btn" onClick="{{ toggleTable }}" aria-pressed="{{ showTable }}">{{ tableBtnLabel }}</button></sc-if>
+          </div>
+          <sc-if value="{{ trendEmpty }}" hint-placeholder-val="{{ false }}">
+            <div class="cx-empty">No inquiries in the {{ rangeLabel }}.<br/><button type="button" class="cx-btn" onClick="{{ showYear }}">See the last 12 months</button></div>
+          </sc-if>
+          <sc-if value="{{ showChart }}" hint-placeholder-val="{{ true }}">
+            <div class="chart-box js-chart" data-chart="{{ chartSpec }}"></div>
+          </sc-if>
+          <sc-if value="{{ showTableView }}" hint-placeholder-val="{{ false }}">
+            <div class="tbl-scroll"><table class="tbl">
+              <thead><tr><th>Period</th><th>Inquiries</th></tr></thead>
+              <tbody><sc-for list="{{ trendRows }}" as="row" hint-placeholder-count="6"><tr><td>{{ row.label }}</td><td>{{ row.value }}</td></tr></sc-for></tbody>
+            </table></div>
+          </sc-if>
+        </div>
+
+        <div class="cx">
+          <div class="cx-head"><div><h3><i class="ico i-flow"></i>Inquiry pipeline</h3><p class="cx-sub">Inquiries received in the {{ rangeLabel }}</p></div><a class="cx-link" href="AdminInquiries.dc.html" data-perm="contact">Open →</a></div>
+          <sc-if value="{{ pipeEmpty }}" hint-placeholder-val="{{ false }}"><div class="cx-empty">Nothing received in this period yet.</div></sc-if>
+          <sc-if value="{{ !pipeEmpty }}" hint-placeholder-val="{{ true }}">
+            <div class="pipe-fig"><span class="num js-count" data-value="{{ answeredPct }}"></span><span>% answered or closed</span></div>
+            <div class="segbar" role="img" aria-label="{{ pipeAria }}">
+              <sc-for list="{{ pipeParts }}" as="s" hint-placeholder-count="3">
+                <div style="width:{{ s.pct }}%;background:{{ s.color }};color:{{ s.ink }};" data-tip="{{ s.tip }}" tabindex="0">{{ s.inside }}</div>
+              </sc-for>
+            </div>
+            <div class="st-legend">
+              <sc-for list="{{ pipeLegend }}" as="s" hint-placeholder-count="3">
+                <div class="st-row"><span class="st-ico" style="background:{{ s.soft }};color:{{ s.iconInk }};"><i class="ico i-{{ s.icon }}"></i></span>{{ s.label }}<span class="st-n">{{ s.n }}</span></div>
+              </sc-for>
+            </div>
+            <p class="sub-h">By channel</p>
+            <div class="rank">
+              <sc-for list="{{ channelRows }}" as="c" hint-placeholder-count="3">
+                <div class="rank-row" data-tip="{{ c.tip }}"><span class="rank-name"><span class="ch-ico">{{ c.abbr }}</span><span>{{ c.name }}</span></span><span class="track"><i style="width:{{ c.pct }}%;"></i></span><span class="rank-n">{{ c.n }}</span></div>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+
+      <div class="grid-a">
+        <div class="cx">
+          <div class="cx-head">
+            <div><h3><i class="ico i-crown"></i>Most wanted</h3><p class="cx-sub">Pieces customers asked about or saved · {{ rangeLabel }}</p></div>
+            <div class="legend"><span><i style="background:var(--c-dia);"></i>Inquiries</span><span><i style="background:var(--c-jew);"></i>Saves</span></div>
+          </div>
+          <sc-if value="{{ mwEmpty }}" hint-placeholder-val="{{ false }}">
+            <div class="cx-empty">No product interest in this period yet.<br/><button type="button" class="cx-btn" onClick="{{ showYear }}">See the last 12 months</button></div>
+          </sc-if>
+          <div class="mw">
+            <sc-for list="{{ mwRows }}" as="m" hint-placeholder-count="5">
+              <div class="mw-row">
+                <span class="medal {{ m.medal }}">{{ m.rank }}</span>
+                <span class="mw-img">
+                  <sc-if value="{{ m.image }}" hint-placeholder-val="{{ false }}"><img src="{{ m.image }}" alt="" loading="lazy" decoding="async" onError="{{ m.hideImg }}"/></sc-if>
+                  <sc-if value="{{ !m.image }}" hint-placeholder-val="{{ true }}"><i class="ico i-gem"></i></sc-if>
+                </span>
+                <div class="mw-t">
+                  <sc-if value="{{ m.href }}" hint-placeholder-val="{{ true }}"><a href="{{ m.href }}" target="_blank" rel="noopener" title="Open on the website">{{ m.title }}</a></sc-if>
+                  <sc-if value="{{ !m.href }}" hint-placeholder-val="{{ false }}"><strong>{{ m.title }}</strong></sc-if>
+                  <div class="mw-meta"><span>{{ m.sku }}</span><span class="mini-tag">{{ m.typeLabel }}</span><sc-if value="{{ m.hidden }}" hint-placeholder-val="{{ false }}"><span class="mini-tag">Hidden</span></sc-if></div>
+                </div>
+                <div class="mw-bar" data-tip="{{ m.tip }}">
+                  <span class="track"><i style="width:{{ m.inqPct }}%;"></i><i style="width:{{ m.savPct }}%;"></i></span>
+                  <div class="mw-nums">{{ m.nums }}</div>
+                </div>
+              </div>
             </sc-for>
-          </tbody>
-        </table></div>
-      </sc-if>
-      <sc-if value="{{ !hasRecentAudits }}" hint-placeholder-val="{{ false }}">
-        <div class="dash-empty">No audit activity recorded yet.</div>
-      </sc-if>
+          </div>
+        </div>
+
+        <div class="cx">
+          <div class="cx-head"><div><h3><i class="ico i-globe"></i>Where your buyers are</h3><p class="cx-sub">Registered customers · all time</p></div><a class="cx-link" href="AdminUsers.dc.html" data-perm="users">Customers →</a></div>
+          <sc-if value="{{ countriesEmpty }}" hint-placeholder-val="{{ false }}"><div class="cx-empty">No customers yet.</div></sc-if>
+          <div class="rank">
+            <sc-for list="{{ countryRows }}" as="c" hint-placeholder-count="5">
+              <div class="rank-row" data-tip="{{ c.tip }}"><span class="rank-name"><span class="cc">{{ c.code }}</span><span>{{ c.name }}</span></span><span class="track"><i style="width:{{ c.pct }}%;"></i></span><span class="rank-n">{{ c.n }}</span></div>
+            </sc-for>
+          </div>
+          <sc-if value="{{ freshCustomers }}" hint-placeholder-val="{{ false }}"><p class="cx-sub" style="margin-top:14px;"><span class="fresh">▲ {{ freshCustomers }}</span> new in the {{ rangeLabel }}</p></sc-if>
+        </div>
+      </div>
+
+      <div class="grid-b">
+        <div class="cx">
+          <div class="cx-head"><div><h3><i class="ico i-gem"></i>Catalog health</h3><p class="cx-sub">{{ catalogSub }}</p></div><a class="cx-link" href="AdminProducts.dc.html" data-perm="products">Products →</a></div>
+          <div class="cat-top">
+            <div class="ring" role="img" aria-label="{{ ringAria }}">
+              <svg width="104" height="104" viewBox="0 0 104 104"><circle cx="52" cy="52" r="42" fill="none" stroke="var(--color-surface)" stroke-width="10"/><circle class="ring-arc" cx="52" cy="52" r="42" fill="none" stroke="{{ ringColor }}" stroke-width="10" stroke-linecap="round" style="stroke-dasharray:{{ ringDash }};"/></svg>
+              <div class="ring-c"><span class="num js-count" data-value="{{ healthScore }}"></span><span>{{ ringWord }}</span></div>
+            </div>
+            <div class="checks">
+              <sc-for list="{{ checks }}" as="c" hint-placeholder-count="3">
+                <div class="check"><span class="st-ico" style="background:{{ c.soft }};color:{{ c.ink }};"><i class="ico i-{{ c.icon }}"></i></span><span>{{ c.text }}</span><sc-if value="{{ c.missing }}" hint-placeholder-val="{{ false }}"><a href="AdminProducts.dc.html" data-perm="products">{{ c.fixLabel }}</a></sc-if></div>
+              </sc-for>
+            </div>
+          </div>
+          <div class="segbar" role="img" aria-label="{{ typeAria }}">
+            <sc-for list="{{ typeParts }}" as="t" hint-placeholder-count="3">
+              <div style="width:{{ t.pct }}%;background:{{ t.color }};color:#fff;" data-tip="{{ t.tip }}" tabindex="0">{{ t.inside }}</div>
+            </sc-for>
+          </div>
+          <div class="type-legend">
+            <sc-for list="{{ typeParts }}" as="t" hint-placeholder-count="3"><span><i style="background:{{ t.color }};"></i>{{ t.name }}<b>{{ t.n }}</b></span></sc-for>
+          </div>
+          <div class="chips">
+            <sc-for list="{{ catChips }}" as="c" hint-placeholder-count="4"><a class="chip" href="{{ c.href }}" data-perm="products"><b>{{ c.n }}</b>{{ c.label }}</a></sc-for>
+          </div>
+        </div>
+
+        <div class="cx">
+          <div class="cx-head"><div><h3><i class="ico i-trophy"></i>Milestones &amp; records</h3><p class="cx-sub">How far you've come</p></div></div>
+          <div class="ms">
+            <sc-for list="{{ milestoneRows }}" as="m" hint-placeholder-count="4">
+              <div class="ms-row">
+                <div class="ms-top"><span>{{ m.label }}</span><span><b>{{ m.valueLabel }}</b> / {{ m.nextLabel }}</span></div>
+                <span class="track" role="img" aria-label="{{ m.aria }}"><i style="width:{{ m.pct }}%;"></i></span>
+                <span class="ms-note {{ m.noteCls }}">{{ m.note }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div class="records">
+            <sc-for list="{{ records }}" as="r" hint-placeholder-count="3">
+              <div class="rec"><span class="rec-ico"><i class="ico i-{{ r.icon }}"></i></span><span class="num">{{ r.value }}</span><div class="rec-l">{{ r.label }}</div></div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-b">
+        <div class="cx">
+          <div class="cx-head"><div><h3><i class="ico i-chat"></i>Latest inquiries</h3><p class="cx-sub">{{ inboxSub }}</p></div><a class="cx-link" href="AdminInquiries.dc.html" data-perm="contact">Inbox →</a></div>
+          <sc-if value="{{ latestEmpty }}" hint-placeholder-val="{{ false }}"><div class="cx-empty">No inquiries yet.</div></sc-if>
+          <div class="list">
+            <sc-for list="{{ latest }}" as="i" hint-placeholder-count="5">
+              <a class="li" href="{{ i.href }}">
+                <span class="av">{{ i.initials }}</span>
+                <span class="li-t"><strong>{{ i.customer }}</strong><span>{{ i.meta }}</span></span>
+                <span class="li-r"><span class="pill-st {{ i.status }}"><i></i>{{ i.statusLabel }}</span><span class="rel" title="{{ i.when }}">{{ i.rel }}</span></span>
+              </a>
+            </sc-for>
+          </div>
+        </div>
+
+        <div class="cx">
+          <div class="cx-head"><div><h3><i class="ico i-pulse"></i>Live activity</h3><p class="cx-sub">Customers and team, newest first</p></div><a class="cx-link" href="AdminAudit.dc.html" data-perm="audit">Audit log →</a></div>
+          <sc-if value="{{ feedEmpty }}" hint-placeholder-val="{{ false }}"><div class="cx-empty">Nothing has happened yet.</div></sc-if>
+          <div class="feed">
+            <sc-for list="{{ feed }}" as="e" hint-placeholder-count="8">
+              <a class="fe fe-{{ e.kind }}" href="{{ e.href }}">
+                <span class="fe-ico"><i class="ico i-{{ e.icon }}"></i></span>
+                <span class="fe-t"><span class="fe-line"><strong>{{ e.who }}</strong> {{ e.verb }}<sc-if value="{{ e.times }}" hint-placeholder-val="{{ false }}"><b class="fe-x" title="{{ e.timesTitle }}">{{ e.timesLabel }}</b></sc-if></span><span class="fe-d">{{ e.detail }}</span></span>
+                <span class="rel" title="{{ e.when }}">{{ e.rel }}</span>
+              </a>
+            </sc-for>
+          </div>
+        </div>
+      </div>
     </div>
   </main>
 </div>
 
 </x-dc>
 <script type="text/x-dc" data-dc-script>
+// Admin › Dashboard. Data: GET /api/admin/dashboard/insights?range=…
+// (server/lib/dashboardInsights.js). Charts, sparklines, count-up numbers
+// and tooltips are drawn by utils/dashCharts.js after each render.
+const RANGE_KEY = 'oncd.dash.range';
+const RANGES = [['7d', '7 days'], ['30d', '30 days'], ['90d', '90 days'], ['12m', '12 months']];
+const CHANNELS = { email: ['Email', '@'], whatsapp: ['WhatsApp', 'WA'], line: ['LINE', 'L'], skype: ['Skype', 'S'], other: ['Other', '•'] };
+const TYPE_LABEL = { diamond: 'Diamond', jewelry: 'Jewelry', gemstone: 'Gemstone' };
+const STATUS = {
+  pending: { label: 'Awaiting reply', color: '#fbb315', ink: '#0b0b0b', soft: '#fff4d6', iconInk: '#7a5200', icon: 'clock' },
+  replied: { label: 'Replied', color: '#0aac23', ink: '#ffffff', soft: 'rgba(10,172,35,.12)', iconInk: '#006c10', icon: 'reply' },
+  closed: { label: 'Closed', color: '#c7c2b6', ink: '#221f1c', soft: '#efece5', iconInk: '#37342c', icon: 'archive' },
+};
+const WEEKDAYS = ['', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays', 'Sundays'];
+const fmt = (n) => Number(n || 0).toLocaleString('en-US');
+const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : (many || one + 's')}`;
+const day = (s) => new Date(s + 'T00:00:00Z');
+const fmtDay = (s, o) => day(s).toLocaleDateString('en-US', { timeZone: 'UTC', ...o });
+
 class Component extends DCLogic {
-  state = { admin: null, errorMessage: '', stats: [], pendingUsers: [], recentInquiries: [], recentAudits: [], newContactCount: 0 };
+  state = {
+    admin: null, errorMessage: '', ins: null, loading: false, updatedAt: 0, now: Date.now(),
+    range: (() => { try { const r = localStorage.getItem(RANGE_KEY); return RANGES.some(([k]) => k === r) ? r : '30d'; } catch { return '30d'; } })(),
+    showTable: false, newContactCount: 0, newInquiryCount: 0,
+  };
 
   async componentDidMount() {
     const { fetchAdminSession, logoutAdmin } = await import('./utils/adminAuth.js');
@@ -307,63 +685,293 @@ class Component extends DCLogic {
     const me = await fetchAdminSession();
     if (!me) { window.location.href = 'AdminLogin.dc.html'; return; }
     this.setState({ admin: me });
-    import('./utils/contactBadge.js').then((m) => m.fetchInboxCounts().then((c) => this.setState({ newContactCount: c.contact, newInquiryCount: c.inquiries })));
+    import('./utils/dashCharts.js').then((m) => { this.charts = m; m.hydrate(document); });
+    this.loadCounts();
+    await this.load(this.state.range);
+    // Keep it live: the clock every 20s, the numbers every minute while the
+    // tab is visible (and straight away when you come back to it).
+    this.clock = setInterval(() => this.setState({ now: Date.now() }), 20000);
+    this.poll = setInterval(() => { if (document.visibilityState === 'visible') this.refresh(true); }, 60000);
+    this.onVis = () => { if (document.visibilityState === 'visible' && Date.now() - this.state.updatedAt > 60000) this.refresh(true); };
+    document.addEventListener('visibilitychange', this.onVis);
+  }
+
+  componentDidUpdate() { if (this.charts) this.charts.hydrate(document); }
+
+  componentWillUnmount() {
+    clearInterval(this.clock); clearInterval(this.poll);
+    if (this.onVis) document.removeEventListener('visibilitychange', this.onVis);
+  }
+
+  loadCounts() {
+    import('./utils/contactBadge.js').then((m) => m.fetchInboxCounts().then((c) => this.setState({ newContactCount: c.contact, newInquiryCount: c.inquiries }))).catch(() => {});
+  }
+
+  async load(range, quiet) {
+    const seq = (this.seq = (this.seq || 0) + 1);
+    if (!quiet) this.setState({ loading: true });
     try {
-      const res = await fetch('/api/admin/dashboard/stats', { credentials: 'same-origin' });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Failed to load dashboard.');
-      this.setState(json.data);
+      const res = await fetch('/api/admin/dashboard/insights?range=' + encodeURIComponent(range), { credentials: 'same-origin' });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || 'Could not load the dashboard.');
+      if (seq !== this.seq) return; // a newer request won
+      this.setState({ ins: json.data, loading: false, errorMessage: '', updatedAt: Date.now(), now: Date.now() });
     } catch (err) {
-      this.setState({ errorMessage: err.message });
+      if (seq !== this.seq) return;
+      this.setState({ loading: false, errorMessage: (err && err.message) || 'Could not load the dashboard.' });
     }
   }
 
+  refresh(quiet) { this.loadCounts(); return this.load(this.state.range, quiet); }
+
+  setRange(range) {
+    if (range === this.state.range) return;
+    try { localStorage.setItem(RANGE_KEY, range); } catch { /* private mode */ }
+    this.setState({ range });
+    this.load(range);
+  }
+
+  rel(iso) {
+    if (!iso) return '';
+    const t = Date.parse(iso), s = Math.max(0, (this.state.now - t) / 1000);
+    if (s < 60) return 'just now';
+    if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+    if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+    if (s < 172800) return 'yesterday';
+    if (s < 7 * 86400) return `${Math.floor(s / 86400)} days ago`;
+    const d = new Date(t);
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(d.getFullYear() !== new Date(this.state.now).getFullYear() ? { year: 'numeric' } : {}) });
+  }
+
+  whenFull(iso) { return iso ? new Date(iso).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : ''; }
+
   renderVals() {
-    const fmtDate = (d) => {
-      if (!d) return '—';
-      const dt = new Date(d.replace(' ', 'T'));
-      return isNaN(dt) ? d : dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    };
-    const channelLabels = { whatsapp: 'WhatsApp', email: 'Email', line: 'LINE', skype: 'Skype' };
-    const statusLabels = { pending: 'Awaiting reply', replied: 'Replied', closed: 'Closed' };
-    const recentInquiries = this.state.recentInquiries.map((i) => ({
-      ...i, channel: channelLabels[i.channel] || i.channel, date: fmtDate(i.date),
-      label: i.ref || `#${i.id}`, href: `AdminInquiries.dc.html?id=${i.id}`,
-      statusLabel: statusLabels[i.status] || i.status || '', tagClass: i.status === 'pending' ? 'tag-accent' : 'tag-neutral',
+    const st = this.state;
+    const ins = st.ins;
+    const now = new Date(st.now);
+    const hour = now.getHours();
+    const greeting = hour < 5 ? 'Working late' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+    const fullName = st.admin ? st.admin.fullName || '' : '';
+    const rangeMeta = ins ? ins.range : { label: 'last 30 days', prevLabel: 'previous 30 days', unit: 'day', buckets: [] };
+    const today = ins ? ins.today : { inquiries: 0, signups: 0, saves: 0, awaitingReply: 0, pendingApprovals: 0 };
+
+    // ── Hero ────────────────────────────────────────────────────────────
+    const waiting = [
+      { n: today.awaitingReply, one: 'inquiry is', many: 'inquiries are', tail: 'waiting for your reply' },
+      { n: today.pendingApprovals, one: 'sign-up needs', many: 'sign-ups need', tail: 'your approval' },
+      { n: st.newContactCount, one: 'new message is', many: 'new messages are', tail: 'in the inbox' },
+    ].filter((w) => w.n > 0).map((w) => `${fmt(w.n)} ${w.n === 1 ? w.one : w.many} ${w.tail}`);
+    const heroLine = !ins ? 'Gathering today’s numbers…'
+      : waiting.length ? waiting.join(' · ') + '.'
+      : 'You’re all caught up — nothing is waiting on you. Enjoy the calm ✦';
+    const focus = (n, label, doneLabel, href, perm) => ({ n: fmt(n), label: n > 0 ? label : doneLabel, href, perm, done: n === 0, cls: n > 0 ? 'is-hot' : 'is-done' });
+    const focusItems = [
+      focus(today.awaitingReply, today.awaitingReply === 1 ? 'inquiry awaiting reply' : 'inquiries awaiting reply', 'Inquiries answered', 'AdminInquiries.dc.html', 'contact'),
+      focus(today.pendingApprovals, today.pendingApprovals === 1 ? 'sign-up to approve' : 'sign-ups to approve', 'No sign-ups waiting', 'AdminUsers.dc.html', 'users'),
+      focus(st.newContactCount, st.newContactCount === 1 ? 'new message' : 'new messages', 'Inbox clear', 'AdminContact.dc.html', 'contact'),
+    ];
+    const todayCells = [
+      { label: today.inquiries === 1 ? 'inquiry' : 'inquiries', value: today.inquiries },
+      { label: today.signups === 1 ? 'sign-up' : 'sign-ups', value: today.signups },
+      { label: today.saves === 1 ? 'save' : 'saves', value: today.saves },
+    ];
+
+    // ── KPIs ────────────────────────────────────────────────────────────
+    const kpiDefs = [['inquiries', 'Inquiries', 'chat'], ['pieces', 'Pieces requested', 'gem'], ['signups', 'New sign-ups', 'userplus'], ['saves', 'Wishlist saves', 'heart']];
+    const kpis = kpiDefs.map(([key, label, icon]) => {
+      const k = ins ? ins.kpis[key] : { value: 0, prev: 0, series: [] };
+      let deltaText, deltaCls;
+      if (!k.prev && !k.value) { deltaText = 'No change'; deltaCls = 'flat'; }
+      else if (!k.prev) { deltaText = 'New'; deltaCls = 'new'; }
+      else {
+        const pct = Math.round(((k.value - k.prev) / k.prev) * 100);
+        deltaText = pct === 0 ? '0%' : `${pct > 0 ? '▲' : '▼'} ${Math.abs(pct)}%`;
+        deltaCls = pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat';
+      }
+      return { key, label, icon, value: k.value, deltaText, deltaCls, vsText: `vs ${rangeMeta.prevLabel} (${fmt(k.prev)})`, spark: (k.series || []).join(',') };
+    });
+
+    // ── Trend chart ─────────────────────────────────────────────────────
+    const unit = rangeMeta.unit;
+    const buckets = rangeMeta.buckets || [];
+    const series = ins ? ins.kpis.inquiries.series : [];
+    const axis = buckets.map((b, i) => {
+      if (unit === 'month') { const m = fmtDay(b.start, { month: 'short' }); return (i === 0 || b.start.slice(5, 7) === '01') ? `${m} ’${b.start.slice(2, 4)}` : m; }
+      return fmtDay(b.start, { month: 'short', day: 'numeric' });
+    });
+    const tips = buckets.map((b, i) => {
+      const soFar = i === buckets.length - 1 ? ' (so far)' : '';
+      if (unit === 'month') return fmtDay(b.start, { month: 'long', year: 'numeric' }) + soFar;
+      if (unit === 'week') return `Week of ${fmtDay(b.start, { month: 'short', day: 'numeric' })} – ${fmtDay(b.end, { month: 'short', day: 'numeric' })}` + soFar;
+      return fmtDay(b.start, { weekday: 'short', month: 'short', day: 'numeric' }) + (i === buckets.length - 1 ? ' (today)' : '');
+    });
+    const total = series.reduce((a, b) => a + b, 0);
+    const per = unit === 'month' ? 'month' : unit === 'week' ? 'week' : 'day';
+    const avg = series.length ? Math.round((total / series.length) * 10) / 10 : 0;
+    const chartSpec = JSON.stringify({
+      values: series, labels: axis, tips, avg, avgLabel: 'Avg', unit: 'inquiry', units: 'inquiries',
+      summary: `Inquiries per ${per}, ${rangeMeta.label}: ${total} in total, average ${avg} per ${per}. Use the left and right arrow keys to read each ${per}.`,
+    });
+    const trendEmpty = !!ins && total === 0;
+    const trendRows = buckets.map((b, i) => ({ label: tips[i], value: fmt(series[i] || 0) })).reverse();
+
+    // ── Pipeline ────────────────────────────────────────────────────────
+    const stc = ins ? ins.status : { pending: 0, replied: 0, closed: 0 };
+    const stTotal = stc.pending + stc.replied + stc.closed;
+    const pipeParts = ['pending', 'replied', 'closed'].filter((k) => stc[k] > 0).map((k) => {
+      const pct = (stc[k] / stTotal) * 100;
+      return { pct: pct.toFixed(2), color: STATUS[k].color, ink: STATUS[k].ink, inside: pct >= 12 ? fmt(stc[k]) : '', tip: `${plural(stc[k], 'inquiry', 'inquiries')}|${STATUS[k].label} · ${Math.round(pct)}%` };
+    });
+    const pipeLegend = ['pending', 'replied', 'closed'].map((k) => ({ ...STATUS[k], n: fmt(stc[k]) }));
+    const answeredPct = stTotal ? Math.round(((stc.replied + stc.closed) / stTotal) * 100) : 0;
+    const chEntries = Object.entries(ins ? ins.channels : {}).sort((a, b) => b[1] - a[1]);
+    const chMax = chEntries.length ? chEntries[0][1] : 1;
+    const channelRows = chEntries.map(([k, n]) => {
+      const [name, abbr] = CHANNELS[k] || [k, k.slice(0, 2).toUpperCase()];
+      return { name, abbr, n: fmt(n), pct: ((n / chMax) * 100).toFixed(1), tip: `${plural(n, 'inquiry', 'inquiries')}|via ${name} · ${Math.round((n / (stTotal || 1)) * 100)}%` };
+    });
+
+    // ── Most wanted ─────────────────────────────────────────────────────
+    const tops = ins ? ins.topProducts : [];
+    const mwMax = Math.max(1, ...tops.map((p) => p.inquiries + p.saves));
+    const mwRows = tops.map((p, i) => ({
+      rank: i + 1, medal: i < 3 ? `medal-${i + 1}` : '', title: p.title || p.sku, sku: p.sku, typeLabel: TYPE_LABEL[p.type] || 'Item',
+      image: p.image || '', href: p.href || '', hidden: !p.live,
+      inqPct: ((p.inquiries / mwMax) * 100).toFixed(1), savPct: ((p.saves / mwMax) * 100).toFixed(1),
+      nums: [p.inquiries ? plural(p.inquiries, 'inquiry', 'inquiries') : '', p.saves ? plural(p.saves, 'save') : ''].filter(Boolean).join(' · '),
+      tip: `${plural(p.inquiries, 'inquiry', 'inquiries')} · ${plural(p.saves, 'save')}|${p.pieces ? plural(p.pieces, 'piece') + ' requested · ' : ''}${p.sku}`,
+      hideImg: (e) => { e.target.style.display = 'none'; },
     }));
-    const statValue = (label) => {
-      const s = this.state.stats.find((x) => x.label === label);
-      return s ? s.value : 0;
-    };
-    const hour = new Date().getHours();
-    const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
-    const todayLabel = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-    const fullName = this.state.admin ? this.state.admin.fullName : '';
-    const pendingApprovalsCount = statValue('Pending Approvals');
+
+    // ── Countries ───────────────────────────────────────────────────────
+    const cs = ins ? ins.countries : [];
+    const head = cs.slice(0, 6);
+    const rest = cs.slice(6);
+    if (rest.length) head.push({ code: '+', name: `${rest.length} more`, customers: rest.reduce((a, c) => a + c.customers, 0), fresh: rest.reduce((a, c) => a + c.fresh, 0) });
+    const cMax = Math.max(1, ...head.map((c) => c.customers));
+    const cTotal = cs.reduce((a, c) => a + c.customers, 0);
+    const countryRows = head.map((c) => ({
+      code: c.code || '–', name: c.name, n: fmt(c.customers), pct: ((c.customers / cMax) * 100).toFixed(1),
+      tip: `${plural(c.customers, 'customer')}|${c.name} · ${Math.round((c.customers / (cTotal || 1)) * 100)}% of all${c.fresh ? ` · ${c.fresh} new this period` : ''}`,
+    }));
+    const freshCustomers = cs.reduce((a, c) => a + c.fresh, 0);
+
+    // ── Catalog ─────────────────────────────────────────────────────────
+    const cat = ins ? ins.catalog : { live: 0, hidden: 0, total: 0, types: {}, checks: [], score: 0, onSale: 0, exclusive: 0, featured: 0 };
+    const typeDefs = [['diamond', 'Diamonds', 'var(--c-dia)'], ['jewelry', 'Jewelry', 'var(--c-jew)'], ['gemstone', 'Gemstones', 'var(--c-gem)']];
+    const typeParts = typeDefs.filter(([k]) => (cat.types[k] || 0) > 0).map(([k, name, color]) => {
+      const n = cat.types[k]; const pct = (n / (cat.live || 1)) * 100;
+      return { name, color, n: fmt(n), pct: pct.toFixed(2), inside: pct >= 11 ? `${Math.round(pct)}%` : '', tip: `${plural(n, 'live piece')}|${name} · ${Math.round(pct)}% of the catalog` };
+    });
+    const score = cat.score || 0;
+    const C = 2 * Math.PI * 42;
+    const ringColor = score >= 95 ? '#0aac23' : score >= 80 ? '#9c7a2e' : '#f18a59';
+    const checks = (cat.checks || []).map((c) => {
+      const ok = c.missing === 0;
+      return {
+        text: `${c.pct}% ${c.label}`, missing: c.missing, fixLabel: `${fmt(c.missing)} to fix →`,
+        icon: ok ? 'check' : 'alert', soft: ok ? 'rgba(10,172,35,.12)' : '#fde9dd', ink: ok ? '#006c10' : '#9a4a20',
+      };
+    });
+    const catChips = [
+      { n: fmt(cat.hidden), label: 'hidden', href: 'AdminProducts.dc.html' },
+      { n: fmt(cat.exclusive), label: 'exclusive', href: 'AdminProducts.dc.html?exclusive=1' },
+      { n: fmt(cat.featured), label: 'featured', href: 'AdminProducts.dc.html?featured=1' },
+      { n: fmt(cat.onSale), label: 'on sale now', href: 'AdminSales.dc.html' },
+    ];
+
+    // ── Milestones + records ────────────────────────────────────────────
+    const ms = ins ? ins.milestones : null;
+    const msDefs = [['inquiries', 'Inquiries received', 'inquiry', 'inquiries'], ['customers', 'Approved customers', 'customer'], ['saves', 'Wishlist saves', 'save'], ['products', 'Live products', 'product']];
+    const milestoneRows = ms ? msDefs.map(([k, label, one, many]) => {
+      const m = ms[k]; const pct = Math.min(100, (m.value / m.next) * 100);
+      const close = pct >= 85;
+      return {
+        label, valueLabel: fmt(m.value), nextLabel: fmt(m.next), pct: pct.toFixed(1),
+        note: close ? `Almost there ✦ ${plural(m.toGo, one, many)} to go` : `${plural(m.toGo, one, many)} to reach ${fmt(m.next)}`,
+        noteCls: close ? 'hot' : '', aria: `${label}: ${fmt(m.value)} of ${fmt(m.next)}`,
+      };
+    }) : [];
+    const rec = ins ? ins.records : {};
+    const records = [];
+    if (rec.bestDay) records.push({ icon: 'trophy', value: plural(rec.bestDay.n, 'inquiry', 'inquiries'), label: `Best day · ${fmtDay(rec.bestDay.d, { month: 'short', day: 'numeric', year: 'numeric' })}` });
+    if (rec.busiestWeekday) records.push({ icon: 'calendar', value: WEEKDAYS[rec.busiestWeekday.dow] || '', label: `Busiest day · ${Math.round((rec.busiestWeekday.n / (rec.busiestWeekday.total || 1)) * 100)}% of inquiries` });
+    if (rec.firstInquiry) {
+      const months = Math.max(0, Math.round((st.now - Date.parse(rec.firstInquiry)) / (30.44 * 86400000)));
+      records.push({ icon: 'sparkle', value: months >= 1 ? plural(months, 'month') : 'This month', label: `Taking inquiries since ${new Date(rec.firstInquiry).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}` });
+    }
+
+    // ── Latest inquiries + activity ─────────────────────────────────────
+    const initials = (name) => String(name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase() || '?';
+    const latest = (ins ? ins.latestInquiries : []).map((i) => ({
+      href: `AdminInquiries.dc.html?id=${i.id}`, initials: initials(i.customer), customer: i.customer,
+      meta: [i.ref || `#${i.id}`, plural(i.items, 'piece'), (CHANNELS[i.channel] || [i.channel])[0]].filter(Boolean).join(' · '),
+      status: STATUS[i.status] ? i.status : 'closed', statusLabel: STATUS[i.status] ? STATUS[i.status].label : (i.status || ''),
+      rel: this.rel(i.at), when: this.whenFull(i.at),
+    }));
+    const feed = (ins ? ins.activity : []).slice(0, 8).map((e) => {
+      const base = { kind: e.kind, who: e.who, rel: this.rel(e.at), when: this.whenFull(e.at), times: 0, timesLabel: '', timesTitle: '' };
+      switch (e.kind) {
+        case 'inquiry': return { ...base, icon: 'chat', verb: 'sent an inquiry', detail: [e.a, e.c ? plural(Number(e.c), 'piece') : '', (CHANNELS[e.b] || [e.b])[0]].filter(Boolean).join(' · '), href: `AdminInquiries.dc.html?id=${e.id}` };
+        case 'signup': return { ...base, icon: 'userplus', verb: 'signed up', detail: [e.b, e.a].filter(Boolean).join(' · '), href: `AdminUsers.dc.html?customer=${e.id}` };
+        case 'contact': return { ...base, icon: 'mail', verb: 'sent a message', detail: e.a, href: `AdminContact.dc.html?id=${e.id}` };
+        case 'save': return { ...base, icon: 'heart', verb: 'saved a piece', detail: [e.a, e.b].filter(Boolean).join(' · '), href: 'AdminUsers.dc.html' };
+        case 'reply': return { ...base, icon: 'reply', verb: 'replied to an inquiry', detail: e.a, href: `AdminInquiries.dc.html?id=${e.b}` };
+        default: return { ...base, kind: 'admin', icon: 'pen', verb: String(e.a || '').replace(/^./, (c) => c.toLowerCase()), detail: [e.c, e.count > 1 ? 'latest: ' + e.b : e.b].filter(Boolean).join(' · '), times: e.count > 1 ? e.count : 0, timesLabel: `×${fmt(e.count)}`, timesTitle: `${fmt(e.count)} changes in a row`, href: 'AdminAudit.dc.html' };
+      }
+    });
+
+    const pendingList = ins ? ins.pending : [];
+    const updatedLabel = st.loading ? 'Refreshing…' : st.updatedAt ? `Live · updated ${new Date(st.updatedAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}` : 'Connecting…';
+
     return {
-      stats: this.state.stats,
-      pendingUsers: this.state.pendingUsers,
-      hasPendingUsers: this.state.pendingUsers.length > 0,
-      recentInquiries,
-      hasRecentInquiries: recentInquiries.length > 0,
-      inquiriesLinkLabel: this.state.newInquiryCount ? `${this.state.newInquiryCount} awaiting reply →` : 'Open inbox →',
-      recentAudits: this.state.recentAudits,
-      hasRecentAudits: this.state.recentAudits.length > 0,
-      errorMessage: this.state.errorMessage,
-      adminName: fullName,
-      adminFirstName: fullName ? fullName.split(' ')[0] : 'there',
-      greeting, todayLabel,
+      adminName: fullName, adminFirstName: fullName ? fullName.split(' ')[0] : 'there',
+      errorMessage: st.errorMessage,
       handleLogout: () => this.logoutAdmin && this.logoutAdmin(),
-      newContactCount: this.state.newContactCount,
-      hasNewContact: this.state.newContactCount > 0,
-      newInquiryCount: this.state.newInquiryCount || 0,
-      hasNewInquiry: this.state.newInquiryCount > 0,
-      pendingApprovalsCount,
-      pendingApprovalsLabel: `${pendingApprovalsCount} awaiting approval`,
-      hasPendingApprovals: pendingApprovalsCount > 0,
-      totalProductsCount: statValue('Total Products'),
-      inquiriesWeekCount: statValue('Inquiries This Week'),
-      activeTypesCount: statValue('Active Product Types'),
+      newContactCount: st.newContactCount, hasNewContact: st.newContactCount > 0,
+      newInquiryCount: st.newInquiryCount || 0, hasNewInquiry: st.newInquiryCount > 0,
+      greeting, heroLine, focusItems, todayCells,
+      todayLabel: now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }),
+      clockLabel: now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
+      jumpLinks: [
+        { href: 'AdminProducts.dc.html', perm: 'products', icon: 'plus', label: 'Add product' },
+        { href: 'AdminInquiries.dc.html', perm: 'contact', icon: 'chat', label: 'Inquiries' },
+        { href: 'AdminContact.dc.html', perm: 'contact', icon: 'mail', label: 'Messages' },
+        { href: 'AdminUsers.dc.html', perm: 'users', icon: 'usercheck', label: 'User approval' },
+        { href: 'AdminSales.dc.html', perm: 'products', icon: 'tag', label: 'Sales' },
+        { href: 'AdminHomepage.dc.html', perm: 'homepage', icon: 'layout', label: 'Homepage' },
+        { href: 'AdminSeo.dc.html', perm: 'seo', icon: 'search', label: 'SEO' },
+        { href: 'AdminAudit.dc.html', perm: 'audit', icon: 'clipboard', label: 'Audit' },
+        { href: 'AdminSettings.dc.html', perm: 'settings', icon: 'sliders', label: 'Settings' },
+      ],
+      hasPending: pendingList.length > 0,
+      pendingTitle: `${plural(today.pendingApprovals || pendingList.length, 'sign-up')} waiting for approval`,
+      pendingNames: pendingList.slice(0, 3).map((p) => [p.name, p.company, p.country].filter(Boolean).join(', ')).join(' · ') + (pendingList.length > 3 ? ' …' : ''),
+      ranges: RANGES.map(([k, label]) => ({ label, pressed: st.range === k, select: () => this.setRange(k) })),
+      updatedLabel, refreshCls: st.loading ? 'is-spin' : '', refresh: () => this.refresh(false),
+      bodyCls: st.loading && ins ? 'is-loading' : '',
+      rangeLabel: rangeMeta.label,
+      kpis,
+      trendSub: `Per ${per} · ${rangeMeta.label} · ${plural(total, 'inquiry', 'inquiries')}`,
+      chartSpec, trendEmpty, trendRows,
+      showChart: !trendEmpty && !st.showTable, showTableView: !trendEmpty && st.showTable,
+      showTable: st.showTable, tableBtnLabel: st.showTable ? 'Show chart' : 'Show table',
+      toggleTable: () => this.setState({ showTable: !st.showTable }),
+      showYear: () => this.setRange('12m'),
+      pipeEmpty: !!ins && stTotal === 0, pipeParts, pipeLegend, answeredPct, channelRows,
+      pipeAria: ['pending', 'replied', 'closed'].map((k) => `${STATUS[k].label} ${stc[k]}`).join(', '),
+      mwRows, mwEmpty: !!ins && mwRows.length === 0,
+      countryRows, countriesEmpty: !!ins && countryRows.length === 0, freshCustomers,
+      catalogSub: `${fmt(cat.live)} live of ${fmt(cat.total)} products`,
+      healthScore: score, ringDash: `${((score / 100) * C).toFixed(1)} ${C.toFixed(1)}`, ringColor,
+      ringWord: score >= 95 ? 'Great' : score >= 80 ? 'Good' : 'Needs work',
+      ringAria: `Catalog health ${score} out of 100`,
+      checks, typeParts, catChips,
+      typeAria: typeParts.map((t) => `${t.name} ${t.n}`).join(', '),
+      milestoneRows, records,
+      latest, latestEmpty: !!ins && latest.length === 0,
+      inboxSub: st.newInquiryCount ? `${plural(st.newInquiryCount, 'inquiry', 'inquiries')} not opened yet` : 'Newest first',
+      feed, feedEmpty: !!ins && feed.length === 0,
     };
   }
 }

@@ -9,13 +9,19 @@
 export const HELP = {
   dashboard: {
     title: 'Dashboard',
-    intro: 'Your starting point: what needs attention today, and shortcuts to the pages you use most.',
+    intro: 'Your starting point: what needs you today, how the business is doing, and shortcuts to the pages you use most. It refreshes itself every minute while it is open.',
     sections: [
       { h: 'What you see here', icon: '◎', items: [
-        '**Snapshot** — accounts waiting for approval, total products, inquiries this week and how many product types are switched on.',
-        '**Pending User Approvals** — the newest sign-ups waiting for you. “View all →” opens User Approval.',
-        '**Recent Inquiries** — the latest requests from customers, newest first.',
-        '**Recent Audit Activity** — the last changes made by anyone on the team.',
+        '**Today** — the dark banner: inquiries waiting for a reply, sign-ups to approve and new messages (tap one to go there), plus today’s inquiries, sign-ups and wishlist saves. When nothing is waiting it tells you you’re all caught up.',
+        '**Period (7 days · 30 days · 90 days · 12 months)** — changes every number and chart below it. Each number is compared with the period just before (for example the 30 days before the last 30).',
+        '**Inquiries over time** — one bar per day, week or month. Point at a bar (or focus the chart and use the arrow keys) to read it; the dashed line is the average. **Show table** lists the same numbers.',
+        '**Inquiry pipeline** — how many inquiries from the period are awaiting reply, replied or closed, and which channel they came through.',
+        '**Most wanted** — the pieces customers asked about or saved most in the period. Click a name to open it on the website.',
+        '**Where your buyers are** — registered customers by country (rejected accounts are left out).',
+        '**Catalog health** — how many live products have a photo or video, a price and a category, and the split between diamonds, jewelry and gemstones.',
+        '**Milestones & records** — how close you are to the next round number, your best day and busiest day of the week.',
+        '**Latest inquiries** and **Live activity** — the newest requests, and everything customers and the team did, newest first. Repeated team changes are grouped (“×12”).',
+        'All days are counted in Hong Kong time, the same clock as Sales & Discounts.',
       ] },
       { h: 'A good daily routine', icon: '✓', steps: [
         'Answer new **Inquiries** (the red number in the menu shows how many are waiting).',
