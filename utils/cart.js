@@ -7,6 +7,7 @@ import { inquiryTitle, inquirySpecRows, inquiryPriceLabel } from './inquiryItem.
 import { refFor, rememberNote, pendingFor } from './inquiryRef.js';
 import { readCachedTypeVisibility } from './productTypes.js';
 import { trackAddToCart, trackLead } from './tracking.js';
+import { lineChatUrl } from './inquiryChannels.js';
 
 const KEY = 'aurum_cart_v1';
 
@@ -187,19 +188,21 @@ export function buildMessage(items, opts) {
   return lines.join('\n');
 }
 
-// contacts matches the shape returned by GET /api/settings/public:
-// { whatsapp, inquiryEmail, lineId, skypeId, ... }
-// Opens a chat with the business's LINE account. A personal LINE ID needs
-// line.me/ti/p/~ID; an official account (@ID) uses line.me/R/ti/p/@ID.
-export function lineChatUrl(id) {
-  const v = String(id || '').trim().replace(/^~/, '');
-  if (!v) return '';
-  return v.startsWith('@') ? 'https://line.me/R/ti/p/' + encodeURIComponent(v) : 'https://line.me/ti/p/~' + encodeURIComponent(v);
-}
+// LINE chat links live with the other channel rules (utils/inquiryChannels.js).
+export { lineChatUrl };
 
+// contacts matches the shape returned by GET /api/settings/public:
+// { whatsapp, inquiryEmail, supportEmail, lineId, skypeId, channels, ... }
 export function channelLink(channel, message, contacts) {
   const text = message || '';
   const c = contacts || {};
+  // A channel this visitor may not use (Admin › Settings › Inquiry
+  // Channels) gets no link — e.g. Email for approved accounts only must not
+  // fall back to the public support address.
+  if (Array.isArray(c.channels) && channel !== 'skype') {
+    const ch = c.channels.find((x) => x && x.key === channel);
+    if (!ch || ch.open !== true) return '#';
+  }
   // Not set up in Admin > Settings: no link rather than a made-up contact.
   const contact = { whatsapp: c.whatsapp, email: c.inquiryEmail || c.supportEmail, line: c.lineId, skype: c.skypeId }[channel];
   if (!contact || !String(contact).trim()) return '#';

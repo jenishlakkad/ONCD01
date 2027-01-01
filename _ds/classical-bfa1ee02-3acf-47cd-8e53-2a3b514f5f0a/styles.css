@@ -117,6 +117,11 @@ input,textarea,select{font-family:inherit;}
 .btn-added{background:var(--color-accent-100);border-color:var(--color-accent-300);color:var(--color-accent-800);}
 .btn-added:hover{background:var(--color-accent-300);border-color:var(--color-accent-300);color:var(--color-accent-800);}
 .inquire-disabled{pointer-events:none;opacity:.4;cursor:not-allowed;}
+/* "Send this inquiry via" buttons in the Inquire dialog sit in one row (an
+   inline grid style on the page). On the narrowest phones a locked button's
+   lock icon + "WhatsApp" can't fit a third of the row, so they stack.
+   !important because it has to beat that inline style. */
+@media (max-width:359px){.inq-ch-row{grid-auto-flow:row !important;}}
 .btn-block{width:100%;}
 .btn-icon{padding:0;width:40px;height:40px;flex:none;}
 

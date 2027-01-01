@@ -10,6 +10,10 @@ const ACCOUNT_CACHE_KEY = 'oncd_account_cache_v1';
 // Last-seen extra nav entry for this account (see memberNavVals() in the
 // pages), so it paints without waiting for the session check.
 const NAV_EXTRA_KEY = 'oncd_nav_extra_v1';
+// An approved account's own copy of the public settings — its WhatsApp/LINE
+// contacts may be for approved accounts only (utils/settings.js).
+const MEMBER_SETTINGS_KEY = 'oncd_public_settings_member_v1';
+const dropMemberSettings = () => { try { sessionStorage.removeItem(MEMBER_SETTINGS_KEY); } catch {} };
 
 // Read synchronously in page state initializers, e.g.:
 //   customer: hasSessionHint() ? {} : null
@@ -23,6 +27,7 @@ export function hasSessionHint() {
 // session on this device may belong to a different account, so it's dropped.
 export function setSessionHint() {
   try { localStorage.setItem(HINT_KEY, '1'); localStorage.removeItem(ACCOUNT_CACHE_KEY); localStorage.removeItem(NAV_EXTRA_KEY); } catch {}
+  dropMemberSettings();
 }
 
 export async function fetchCustomerSession() {
@@ -30,6 +35,7 @@ export async function fetchCustomerSession() {
     const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
     if (!res.ok) {
       try { localStorage.removeItem(HINT_KEY); localStorage.removeItem(ACCOUNT_CACHE_KEY); localStorage.removeItem(NAV_EXTRA_KEY); } catch {}
+      dropMemberSettings();
       return null;
     }
     const json = await res.json();
@@ -52,6 +58,7 @@ export async function logoutCustomer() {
     /* ignore */
   }
   try { localStorage.removeItem('aurum_session_hint'); localStorage.removeItem(ACCOUNT_CACHE_KEY); localStorage.removeItem(NAV_EXTRA_KEY); } catch {}
+  dropMemberSettings();
   try {
     await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
   } catch {

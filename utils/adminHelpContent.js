@@ -26,7 +26,7 @@ export const HELP = {
       { h: 'How the admin panel fits together', icon: '⇄', items: [
         '**Customers** — Inquiries, Contact Messages, User Approval and Exclusive Collection: everything about the people who buy from you.',
         '**Catalog** — Products, plus the lists they use: Categories (how shoppers browse), Attributes (shape, colour, metal…), Sales & Discounts and Product Types (which catalogs are online).',
-        '**Website** — Homepage, About Page, SEO, Meta Pixel and Google Tag Manager: what visitors read, and how Facebook, Instagram and Google measure your adverts.',
+        '**Website** — Homepage, About Page, Social Media, SEO, Meta Pixel and Google Tag Manager: what visitors read, where they can follow you, and how Facebook, Instagram and Google measure your adverts.',
         '**System** — Settings (contact details, prices), Roles (who can open what) and Audit Reports (the change log).',
       ] },
       { h: 'Setting up a new catalog — the order that works', icon: '①', steps: [
@@ -395,11 +395,18 @@ export const HELP = {
 
   settings: {
     title: 'Settings',
-    intro: 'Your business details, where inquiries go, who sees prices, and your own password.',
+    intro: 'Your business details, how customers can send inquiries (and who may use each channel), who sees prices, and your own password.',
     sections: [
-      { h: 'Site Identity & Inquiry Channels', icon: '✉', items: [
-        '**Site Name** and **Support Email** appear in the footer and emails.',
-        '**WhatsApp**, **Email for Inquiries** and **LINE ID** are the ways customers can send you an inquiry. Leave WhatsApp or LINE empty and that option disappears from the inquiry basket. Email is always offered — if Email for Inquiries is empty, the Support Email is used.',
+      { h: 'Site Identity', icon: '✉', items: [
+        '**Site Name** and **Support Email** appear in the footer and emails. The Support Email is your general address, shown to everyone.',
+      ] },
+      { h: 'Inquiry Channels — who can use each one', icon: '◐', items: [
+        '**WhatsApp**, **Email** and **LINE** are the ways customers send you an inquiry — from the Inquiry Cart, the Inquire button on each piece and the Contact page.',
+        'For each one choose **Who can use it**: **Everyone**; **Approved users only** — signed-in customers whose account you’ve approved, the same rule as prices; or **Off** — not offered anywhere (the number or ID stays saved).',
+        'With **Approved users only**, guests and accounts waiting for approval see the channel locked, with a prompt to sign in or register. Its number, address or ID is never sent to their browser — not even hidden in the page.',
+        'Your **WhatsApp number** is also the phone number in the website footer, on the Contact page and in emails, so it’s only shown to the people who may use WhatsApp. If **Social Media** shows everyone a WhatsApp link to the same number, the WhatsApp card warns you — that link would still give guests the number.',
+        'If **Email for inquiries** is empty, inquiries go to the **Support Email**. A channel left empty isn’t offered.',
+        'Keep at least one channel on, so customers can always reach you. The **Preview** shows what guests and approved users will see before you save.',
       ] },
       { h: 'Price Visibility — the one place for prices', icon: '$', items: [
         '**Show Prices to Everyone** — anyone can see prices.',
@@ -410,7 +417,32 @@ export const HELP = {
       ] },
       { h: 'Your password', icon: '🔑', text: 'Changes your own admin login. Forgot it? Use “Forgot password” on the sign-in page.' },
     ],
-    related: [['Product Types', 'AdminProductTypes.dc.html'], ['Roles', 'AdminRoles.dc.html']],
+    related: [['Social Media', 'AdminSocial.dc.html'], ['Product Types', 'AdminProductTypes.dc.html'], ['Roles', 'AdminRoles.dc.html']],
+  },
+
+  social: {
+    title: 'Social Media',
+    intro: 'The links to your Instagram, Facebook, WhatsApp channel and other pages — shown as icons in the footer of every page and as “Follow us” on the Contact page.',
+    sections: [
+      { h: 'Add a link', icon: '+', steps: [
+        'Click **+ Add a link** and choose the platform (or **Other link** for anything else, like a blog).',
+        'Paste the address of your page. For most platforms you can just type **@yourname** — it becomes the full link for you.',
+        'Click **Save Social Links**. It’s on your website straight away.',
+      ] },
+      { h: 'Who can see them', icon: '◐', items: [
+        '**Everyone** — every visitor.',
+        '**Approved users only** — only signed-in customers whose account you’ve approved, the same rule as prices. Guests and accounts waiting for approval don’t see these links at all — not even hidden in the page.',
+        '**Choose for each link** — set Everyone or Approved users only on each link, e.g. Instagram for everyone and a private WhatsApp group for approved customers.',
+      ] },
+      { h: 'Switching links on and off', icon: '◑', items: [
+        'Each link has its own switch: off hides it from the website but keeps it here.',
+        'The switch at the top hides every link at once.',
+        '**Where** chooses the footer, the Contact page, or both.',
+      ] },
+      { h: 'Order and removing', icon: '⇅', text: 'Use the ↑ ↓ arrows to change the order — the website shows them in the same order. **Remove** deletes a link (you can **Undo** until you save). The Preview shows what guests and approved users will see before you save.' },
+    ],
+    tip: 'Links everyone can see are also given to Google as your business’s official profiles (on the home page, hidden from visitors), which can help them appear with your website in search results.',
+    related: [['Settings', 'AdminSettings.dc.html'], ['User Approval', 'AdminUsers.dc.html'], ['Audit Reports', 'AdminAudit.dc.html']],
   },
 
   roles: {

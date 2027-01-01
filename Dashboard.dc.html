@@ -12,6 +12,7 @@
 <script src="./utils/offerView.js"></script>
 <script src="./support.js"></script>
 <script src="./product-media.js"></script>
+<script type="module" src="./utils/socialLinks.js"></script>
 </head>
 <body>
 <x-dc>
@@ -594,6 +595,9 @@ a.inq-item-title:hover{color:var(--color-accent-700);}
                   <span style="font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ d.value }}</span>
                 </a>
               </sc-for>
+              <sc-if value="{{ deskNote }}" hint-placeholder-val="{{ false }}">
+                <p class="muted" style="font-size:12.5px;line-height:1.5;margin:10px 0 0;">{{ deskNote }}</p>
+              </sc-if>
             </div>
           </div>
         </div>
@@ -727,7 +731,7 @@ a.inq-item-title:hover{color:var(--color-accent-700);}
                         </div>
                       </sc-if>
                       <sc-if value="{{ !q.canReply }}" hint-placeholder-val="{{ false }}">
-                        <div class="convo-off muted">Replies from our desk reach you on {{ q.channelLabel }}. Use “Continue on {{ q.followUpLabel }}” below to add anything.</div>
+                        <div class="convo-off muted">{{ q.convoOffLine }}</div>
                       </sc-if>
                     </div>
                     <div class="inq-actions">
@@ -1045,6 +1049,7 @@ a.inq-item-title:hover{color:var(--color-accent-700);}
       <div>
         <div style="font-family:var(--font-heading);font-weight:600;font-size:19px;color:#f8f4f4;letter-spacing:.08em;"><a href="Home.dc.html" class="brand-link" aria-label="ONCD home">ONCD</a></div>
         <p style="font-size:13px;margin-top:14px;max-width:280px;opacity:.75;">{{ footerTagline }}</p>
+        <oncd-social variant="footer"></oncd-social>
       </div>
       <div>
         <h6 style="color:#f8f4f4;opacity:.6;">Shop</h6>
@@ -1227,7 +1232,8 @@ class Component extends DCLogic {
     activeTab: tabFromUrl(),
     now: Date.now(),
     ...readTypeVisibility(),
-    settings: { whatsapp: '', inquiryEmail: '', supportEmail: '', lineId: '', skypeId: '' },
+    // The copy saved by the last page (utils/settings.js), so the sales-desk links paint at once.
+    settings: (() => { try { return JSON.parse((localStorage.getItem('aurum_session_hint') === '1' && sessionStorage.getItem('oncd_public_settings_member_v1')) || localStorage.getItem('oncd_public_settings_v1') || 'null') || { whatsapp: '', inquiryEmail: '', supportEmail: '', lineId: '', skypeId: '' }; } catch { return { whatsapp: '', inquiryEmail: '', supportEmail: '', lineId: '', skypeId: '' }; } })(),
     accountMenuOpen: false,
     cartItems: [],
     personal: null, historyCount: 0,
@@ -1250,6 +1256,7 @@ class Component extends DCLogic {
     import('./utils/productTypes.js').then((m) => m.fetchProductTypeVisibility())
       .then((v) => this.setState({ showDiamonds: v.diamond, showJewelry: v.jewelry, showGemstones: v.gemstone }));
     import('./utils/settings.js').then((m) => m.fetchPublicSettings()).then((s) => this.setState({ settings: s || this.state.settings }));
+    import('./utils/inquiryChannels.js').then((m) => { this.inquiryChannelRules = m; this.forceUpdate(); }).catch(() => {});
     import('./utils/customerAuth.js').then((m) => { this.logoutCustomer = m.logoutCustomer; });
     import('./utils/recentlyViewed.js').then((m) => { this.recent = m; this.setState({ historyCount: m.getRecentlyViewed().length }); this.maybeLoadPersonal(); });
     import('./utils/cart.js').then((m) => { this.cart = m; this.refreshCart(); this.maybeLoadPersonal(); });
@@ -1809,25 +1816,59 @@ class Component extends DCLogic {
     };
   }
 
+  // Who may use each channel: Admin › Settings › Inquiry Channels
+  // (utils/inquiryChannels.js). The server only sends the contacts of the
+  // channels this account may use.
+  channelList() {
+    const icr = this.inquiryChannelRules;
+    if (!icr) return [];
+    const me = (this.state.data && this.state.data.me) || null;
+    return icr.channelStates(this.state.settings || {}, { approved: !!(me && me.status === 'approved') });
+  }
+
   deskLinks() {
+    const icr = this.inquiryChannelRules;
     const s = this.state.settings || {};
     const links = [];
-    const wa = String(s.whatsapp || '').replace(/[^\d]/g, '');
-    if (wa) links.push({ key: 'whatsapp', label: 'WhatsApp', value: '+' + wa, href: `https://wa.me/${wa}` });
-    const email = s.inquiryEmail || s.supportEmail;
-    if (email) links.push({ key: 'email', label: 'Email', value: email, href: `mailto:${email}` });
-    if (s.lineId) links.push({ key: 'line', label: 'LINE', value: s.lineId, href: (String(s.lineId).trim().startsWith('@') ? 'https://line.me/R/ti/p/' + encodeURIComponent(String(s.lineId).trim()) : 'https://line.me/ti/p/~' + encodeURIComponent(String(s.lineId).trim().replace(/^~/, ''))) });
+    for (const c of this.channelList()) {
+      const href = c.locked ? '' : icr.chatLink(s, c.key);
+      if (!href) continue;
+      const contact = icr.contactOf(s, c.key);
+      links.push({ key: c.key, label: c.label, value: c.key === 'whatsapp' ? '+' + contact.replace(/[^\d]/g, '') : contact, href });
+    }
     if (!links.length) links.push({ key: 'contact', label: 'Contact', value: 'Contact page', href: 'Contact.dc.html' });
     return links;
   }
 
-  followUpHref(message) {
+  // The line under "Your sales desk" when some channels are still locked.
+  deskNote() {
+    const icr = this.inquiryChannelRules;
+    if (!icr) return '';
+    const me = (this.state.data && this.state.data.me) || null;
+    const note = icr.lockNote(this.channelList(), me && me.id ? me : null);
+    return note ? note.text : '';
+  }
+
+  // "Continue on …" for a past inquiry: the channel it was sent on, if this
+  // account may still use it, else the first one it may.
+  followUpFor(message, channel) {
+    const icr = this.inquiryChannelRules;
     const s = this.state.settings || {};
-    const wa = String(s.whatsapp || '').replace(/[^\d]/g, '');
-    if (wa) return `https://wa.me/${wa}?text=${encodeURIComponent(message)}`;
-    const email = s.inquiryEmail || s.supportEmail;
-    if (email) return `mailto:${email}?subject=${encodeURIComponent('Inquiry follow-up')}&body=${encodeURIComponent(message)}`;
-    return 'Contact.dc.html';
+    const usable = this.channelList().filter((c) => !c.locked).map((c) => c.key);
+    const order = [channel, ...usable].filter((k, i, a) => usable.includes(k) && a.indexOf(k) === i);
+    for (const k of order) {
+      const contact = icr.contactOf(s, k);
+      if (k === 'whatsapp') {
+        const wa = contact.replace(/[^\d]/g, '');
+        if (wa) return { key: k, href: `https://wa.me/${wa}?text=${encodeURIComponent(message)}` };
+      } else if (k === 'email' && contact) {
+        return { key: k, href: `mailto:${contact}?subject=${encodeURIComponent('Inquiry follow-up')}&body=${encodeURIComponent(message)}` };
+      } else if (k === 'line') {
+        const href = icr.lineChatUrl(contact);
+        if (href) return { key: k, href };
+      }
+    }
+    return { key: 'contact', href: 'Contact.dc.html' };
   }
 
   renderVals() {
@@ -1877,6 +1918,8 @@ class Component extends DCLogic {
       const date = fmtDate(inq.createdAt);
       const followUp = `Hello, I'm following up on my inquiry ${inq.ref || `#${inq.id}`} from ${date}` +
         (n ? ` (${items.map((i) => i.sku).join(', ')})` : '') + `. Customer ID: ${me.id}.`;
+      const follow = this.followUpFor(followUp, inq.channel);
+      const followButton = follow.key === 'contact' ? 'Message us on the Contact page' : `Continue on ${FOLLOW_UP_LABEL[follow.key] || follow.key}`;
       const key = `i${inq.id}`;
       const msgs = inq.messages || [];
       // "Replied" is reached once the desk has answered at all — a later
@@ -1896,8 +1939,8 @@ class Component extends DCLogic {
         composerPlaceholder: status === 'closed' ? 'Send a message to reopen this inquiry…' : 'Ask about price, certificates, delivery…',
         send: () => this.sendInquiryMessage(inq),
         canResolve: status !== 'closed', resolve: () => this.resolveInquiry(inq),
-        followUpLabel: FOLLOW_UP_LABEL[inq.channel] || 'WhatsApp',
-        followUpButton: `Continue on ${FOLLOW_UP_LABEL[inq.channel] || 'WhatsApp'}`,
+        followUpButton: followButton,
+        convoOffLine: `Replies from our desk reach you on ${CHANNEL_LABEL[inq.channel] || inq.channel}. Use “${followButton}” below to add anything.`,
         metaLine: [`${n} item${n === 1 ? '' : 's'}`, CHANNEL_LABEL[inq.channel] || inq.channel, `${fmtDate(inq.createdAt)} (${timeAgo(inq.createdAt, now)})`,
           msgs.length ? `${msgs.length} message${msgs.length === 1 ? '' : 's'}` : '', inq.ref ? `#${inq.id}` : ''].filter(Boolean).join(' · '),
         id: inq.id, status, anchorId: `inq-${inq.id}`, titleLabel: inq.ref || `Inquiry #${inq.id}`,
@@ -1923,7 +1966,7 @@ class Component extends DCLogic {
             : 'These items are already in your inquiry cart.';
           this.showToast(msg, 'Review & send', () => this.openCart());
         },
-        followUpHref: this.followUpHref(followUp),
+        followUpHref: follow.href,
         toggle: () => this.setState({ expandedId: expanded ? null : inq.id }),
         openInList: () => this.openInquiry(inq.id),
       };
@@ -2146,7 +2189,7 @@ class Component extends DCLogic {
       stats,
       hasInquiries: inquiries.length > 0, recentInquiries: inquiries.slice(0, 4),
       profileIncomplete: savedPct < 100, profileMissing: PROFILE_FIELDS.filter(([, col]) => !String(me[col] || '').trim()).map(([, , label]) => label).slice(0, 4),
-      deskLinks, deskPrimaryHref: deskLinks[0].href,
+      deskLinks, deskPrimaryHref: deskLinks[0].href, deskNote: this.deskNote(),
       hasSavedPreview: savedAll.length > 0, savedPreview: savedAll.slice(0, 8), savedCount: savedAll.length, viewAllSavedLabel: `View all ${savedAll.length} →`,
       railStep: (e) => this.railStep(e), railSync: (e) => this.railSync(e),
       hasRecentlyViewed: recentlyViewed.length > 0, recentlyViewed,

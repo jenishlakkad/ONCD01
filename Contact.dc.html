@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#201d18">
 <script src="./utils/diamondLoader.js"></script>
 <script src="./support.js"></script>
+<script type="module" src="./utils/socialLinks.js"></script>
 </head>
 <body>
 <x-dc>
@@ -97,13 +98,20 @@ a:hover{color:var(--color-accent-700)}
         </sc-if>
       </div>
 
-      <div class="hr"></div>
-      <p style="font-size:13px;opacity:.6;margin-bottom:10px;">Or message us directly</p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <sc-if value="{{ waHref }}" hint-placeholder-val="{{ true }}"><a href="{{ waHref }}" target="_blank" rel="noopener" class="btn btn-secondary">WhatsApp</a></sc-if>
-        <sc-if value="{{ mailHref }}" hint-placeholder-val="{{ true }}"><a href="{{ mailHref }}" class="btn btn-secondary">Email</a></sc-if>
-        <sc-if value="{{ lineHref }}" hint-placeholder-val="{{ true }}"><a href="{{ lineHref }}" target="_blank" rel="noopener" class="btn btn-secondary">LINE</a></sc-if>
-      </div>
+      <!-- Channels and who may use them: Admin › Settings › Inquiry Channels (utils/inquiryChannels.js). -->
+      <sc-if value="{{ hasDirectChannels }}" hint-placeholder-val="{{ true }}">
+        <div class="hr"></div>
+        <p style="font-size:13px;opacity:.6;margin-bottom:10px;">Or message us directly</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <sc-for list="{{ directChannels }}" as="ch" hint-placeholder-count="3">
+            <a href="{{ ch.href }}" target="{{ ch.target }}" rel="noopener" class="btn btn-secondary {{ ch.cls }}" aria-disabled="{{ ch.ariaDisabled }}" title="{{ ch.title }}"><sc-if value="{{ ch.locked }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex:none;"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></sc-if>{{ ch.label }}</a>
+          </sc-for>
+        </div>
+        <sc-if value="{{ directNote }}" hint-placeholder-val="{{ false }}">
+          <p style="font-size:12.5px;opacity:.65;margin:10px 0 0;max-width:420px;line-height:1.55;">{{ directNote }}<sc-if value="{{ directSignIn }}" hint-placeholder-val="{{ false }}"> <a href="Login.dc.html">Sign in</a> or <a href="Register.dc.html">register</a> {{ directTail }}</sc-if></p>
+        </sc-if>
+      </sc-if>
+      <oncd-social variant="contact"></oncd-social>
     </div>
 
     <div>
@@ -145,6 +153,7 @@ a:hover{color:var(--color-accent-700)}
       <div>
         <div style="font-family:var(--font-heading);font-weight:600;font-size:19px;color:#f8f4f4;letter-spacing:.08em;"><a href="Home.dc.html" class="brand-link" aria-label="ONCD home">ONCD</a></div>
         <p style="font-size:13px;margin-top:14px;max-width:280px;opacity:.75;">{{ footerTagline }}</p>
+        <oncd-social variant="footer"></oncd-social>
       </div>
       <div>
         <h6 style="color:#f8f4f4;opacity:.6;">Shop</h6>
@@ -239,7 +248,7 @@ class Component extends DCLogic {
     submitted: false, ...readTypeVisibility(),
     customer: (() => { try { return localStorage.getItem('aurum_session_hint') === '1' ? {} : null; } catch { return null; } })(),
     accountMenuOpen: false,
-    settings: (() => { try { return JSON.parse(localStorage.getItem('oncd_public_settings_v1') || 'null') || {}; } catch { return {}; } })(),
+    settings: (() => { try { return JSON.parse((localStorage.getItem('aurum_session_hint') === '1' && sessionStorage.getItem('oncd_public_settings_member_v1')) || localStorage.getItem('oncd_public_settings_v1') || 'null') || {}; } catch { return {}; } })(),
     form: this.emptyForm, formError: '', submitting: false,
   };
 
@@ -247,6 +256,7 @@ class Component extends DCLogic {
     const { fetchProductTypeVisibility } = await import('./utils/productTypes.js');
     fetchProductTypeVisibility().then((v) => this.setState({ showDiamonds: v.diamond, showJewelry: v.jewelry, showGemstones: v.gemstone }));
 
+    import('./utils/inquiryChannels.js').then((m) => { this.inquiryChannelRules = m; this.forceUpdate(); }).catch(() => {});
     const { fetchPublicSettings } = await import('./utils/settings.js');
     fetchPublicSettings().then((s) => this.setState({ settings: s }));
 
@@ -278,6 +288,31 @@ class Component extends DCLogic {
     }
   }
 
+  // "Or message us directly": the channels this visitor may use, then the
+  // locked ones (Admin › Settings › Inquiry Channels).
+  directChannelVals() {
+    const icr = this.inquiryChannelRules;
+    const s = this.state.settings;
+    if (!icr || !icr.settingsKnown(s)) return { hasDirectChannels: false, directChannels: [], directNote: '', directSignIn: false, directTail: '' };
+    const me = this.state.customer && this.state.customer.id ? this.state.customer : null;
+    const approved = !!(me && me.status === 'approved');
+    const list = icr.openFirst(icr.channelStates(s, { approved }));
+    const channels = list.map((c) => {
+      const href = c.locked ? '' : icr.chatLink(s, c.key, { approved });
+      return {
+        key: c.key, label: c.label, locked: !href,
+        href: href || '#', target: c.key === 'email' || !href ? '_self' : '_blank',
+        cls: href ? '' : 'inquire-disabled', ariaDisabled: href ? undefined : 'true',
+        title: c.locked ? `${c.label} is for approved trade accounts` : undefined,
+      };
+    });
+    const note = icr.lockNote(list, me);
+    return {
+      hasDirectChannels: channels.length > 0, directChannels: channels,
+      directNote: note ? note.text : '', directSignIn: !!(note && note.signIn), directTail: (note && note.tail) || '',
+    };
+  }
+
   renderVals() {
     const s = this.state.settings;
     const fh = {};
@@ -306,11 +341,12 @@ class Component extends DCLogic {
       ...splitEmail(s.supportEmail || s.inquiryEmail || ''),
       footerPhone: s.whatsapp || '',
       footerPhoneHref: 'tel:' + String(s.whatsapp || '').replace(/[^\d+]/g, ''),
-      // Only channels actually set up in Admin > Settings get a button.
-      waHref: s.whatsapp ? 'https://wa.me/' + String(s.whatsapp).replace(/[^\d]/g, '') : '',
+      // The number arrives only for visitors who may use WhatsApp.
       telHref: s.whatsapp ? 'tel:' + String(s.whatsapp).replace(/[^\d+]/g, '') : '',
-      mailHref: (s.inquiryEmail || s.supportEmail) ? 'mailto:' + (s.inquiryEmail || s.supportEmail) : '',
-      lineHref: s.lineId ? (String(s.lineId).trim().startsWith('@') ? 'https://line.me/R/ti/p/' + encodeURIComponent(String(s.lineId).trim()) : 'https://line.me/ti/p/~' + encodeURIComponent(String(s.lineId).trim().replace(/^~/, ''))) : '',
+      // The general address (Site Identity); the inquiry email only stands
+      // in for it when this visitor may use the Email channel.
+      mailHref: (s.supportEmail || s.inquiryEmail) ? 'mailto:' + (s.supportEmail || s.inquiryEmail) : '',
+      ...this.directChannelVals(),
       form: this.state.form, fh,
       formError: this.state.formError,
       submitting: this.state.submitting,

@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social Media — ONCD Admin</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#201d18">
+<script src="./utils/diamondLoader.js"></script>
+<script src="./utils/adminShell.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/classical-bfa1ee02-3acf-47cd-8e53-2a3b514f5f0a/styles.css">
+<style>
+body{margin:0}
+a{color:var(--color-accent);text-decoration:none}
+a:hover{color:var(--color-accent-700)}
+.side-item{display:flex;align-items:center;gap:12px;padding:11px 16px;border-radius:var(--radius-md);font-size:13.5px;color:var(--color-neutral-300);transition:background .2s,color .2s;}
+.side-item:hover{background:rgba(248,244,244,.06);color:#f8f4f4;}
+.side-item.active{background:var(--color-accent-900);color:var(--color-accent-300);}
+
+.sl-wrap{display:flex;flex-direction:column;gap:16px;max-width:860px;}
+.sl-status{display:flex;align-items:flex-start;gap:14px;border-radius:var(--radius-md);padding:16px 18px;border:1px solid var(--color-divider);}
+.sl-status.is-live{border-color:#bfe0c8;background:#f1faf3;}
+.sl-status.is-off{background:var(--color-neutral-50,#f7f5f2);}
+.sl-dot{width:12px;height:12px;border-radius:50%;flex:none;margin-top:4px;background:var(--color-neutral-400,#a39e96);}
+.sl-status.is-live .sl-dot{background:#2f9a55;box-shadow:0 0 0 4px rgba(47,154,85,.16);}
+.sl-status strong{font-size:15px;}
+.sl-status-sub{font-size:13px;opacity:.75;margin-top:3px;line-height:1.5;}
+.sl-card{border:1px solid var(--color-divider);border-radius:var(--radius-md);padding:20px;}
+.sl-card h4{margin:0;}
+.sl-sub{font-size:13px;opacity:.7;margin:6px 0 0;line-height:1.55;}
+.sl-row{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;}
+.sl-block{margin-top:20px;transition:opacity .2s;}
+.sl-dim{opacity:.55;}
+.sl-label{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.6;margin:22px 0 10px;}
+.sl-block > .sl-label:first-child{margin-top:0;}
+.sl-radios{display:flex;flex-direction:column;gap:12px;}
+.sl-radio{align-items:flex-start !important;}
+.sl-radio .dot{margin-top:2px;}
+.sl-radio input:disabled ~ *{cursor:not-allowed;}
+.sl-radio-t{display:block;font-weight:600;}
+.sl-radio-h{display:block;font-size:12.5px;opacity:.7;margin-top:2px;line-height:1.5;}
+.sl-checks{display:flex;flex-wrap:wrap;gap:10px 28px;}
+.sl-check{display:inline-flex;align-items:center;gap:9px;font-size:13.5px;cursor:pointer;}
+.sl-check input{width:17px;height:17px;margin:0;accent-color:var(--color-accent);cursor:pointer;flex:none;}
+.sl-count{font-size:12.5px;opacity:.65;white-space:nowrap;margin-top:4px;}
+.sl-empty{margin-top:16px;padding:20px;border:1px dashed var(--color-divider);border-radius:var(--radius-md);font-size:13.5px;opacity:.75;text-align:center;}
+.sl-list{display:flex;flex-direction:column;gap:12px;margin-top:16px;}
+.sl-list:empty{display:none;}
+.sl-item{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"move ico main side";gap:14px;align-items:start;border:1px solid var(--color-divider);border-radius:var(--radius-md);padding:14px 16px 14px 12px;background:var(--color-surface,#fff);transition:border-color .2s,box-shadow .2s;}
+.sl-move{grid-area:move;display:flex;flex-direction:column;gap:4px;}
+.sl-ico{grid-area:ico;width:40px;height:40px;border-radius:50%;background:var(--color-accent-100);color:var(--color-accent-900);display:inline-flex;align-items:center;justify-content:center;}
+.sl-main{grid-area:main;min-width:0;}
+.sl-side{grid-area:side;display:flex;flex-direction:column;align-items:flex-end;gap:8px;min-width:64px;}
+.sl-item.is-off{background:var(--color-neutral-50,#f7f5f2);}
+.sl-item.is-off .sl-ico,.sl-item.is-off .sl-fields,.sl-item.is-off .sl-f-url{opacity:.6;}
+.sl-item.is-error{border-color:#e0a9a4;box-shadow:0 0 0 3px rgba(179,38,30,.08);}
+.sl-mv{width:28px;height:26px;border:1px solid var(--color-divider);border-radius:6px;background:var(--color-surface,#fff);cursor:pointer;font-size:13px;line-height:1;color:inherit;padding:0;}
+.sl-mv:hover:not(:disabled){border-color:var(--color-accent);}
+.sl-mv:disabled{opacity:.3;cursor:default;}
+.sl-fields{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:12px;}
+.sl-main .field{margin:0;}
+.sl-main .field label{font-size:12px;}
+.sl-main .input{width:100%;box-sizing:border-box;}
+.sl-f-url{margin-top:12px !important;}
+.sl-hint{font-size:12.5px;opacity:.7;margin-top:6px;line-height:1.5;overflow-wrap:anywhere;}
+.sl-hint:empty{display:none;}
+.sl-hint.is-error{opacity:1;color:#b3261e;}
+.sl-hint.is-warn{opacity:1;color:#8a5a00;}
+.sl-aud{margin-top:12px !important;max-width:260px;}
+.sl-item-foot{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-top:10px;font-size:12.5px;}
+.sl-aud-note{opacity:.65;}
+.sl-side-state{font-size:12px;opacity:.65;}
+.sl-remove{background:none;border:none;color:#b3261e;font:inherit;font-size:12.5px;cursor:pointer;padding:4px 0;}
+.sl-remove:hover:not(:disabled){text-decoration:underline;}
+.sl-remove:disabled{opacity:.4;cursor:not-allowed;}
+.sl-linkbtn{background:none;border:none;color:var(--color-accent-700);font:inherit;font-size:13px;cursor:pointer;padding:0;text-decoration:underline;}
+.sl-undo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:13px;padding:10px 14px;border-radius:var(--radius-md);background:var(--color-neutral-50,#f7f5f2);}
+.sl-add{margin-top:16px;}
+.sl-picker{margin-top:16px;border:1px solid var(--color-divider);border-radius:var(--radius-md);padding:14px;}
+.sl-picker-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:13.5px;}
+.sl-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;}
+.sl-pick{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--color-divider);border-radius:10px;background:var(--color-surface,#fff);cursor:pointer;font:inherit;font-size:13.5px;color:inherit;text-align:left;min-height:44px;}
+.sl-pick:hover,.sl-pick:focus-visible{border-color:var(--color-accent);color:var(--color-accent-800);}
+.sl-previews{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:14px;}
+.sl-pv-h{font-size:12.5px;font-weight:600;margin-bottom:8px;}
+.sl-pv-foot{background:var(--color-neutral-900);color:var(--color-neutral-300);border-radius:var(--radius-md);padding:16px;min-height:72px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-sizing:border-box;}
+.sl-pv-ic{width:36px;height:36px;border:1px solid rgba(248,244,244,.2);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;}
+.sl-pv-ic.is-named{width:auto;padding:0 12px;gap:8px;border-radius:999px;font-size:12.5px;}
+.sl-pv-none{font-size:12.5px;opacity:.6;}
+.sl-save{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.sl-save-note{font-size:13px;opacity:.75;}
+.sl-msg{font-size:13px;margin:-16px 0 0;}
+.sl-msg.is-error{color:#b3261e;}
+.sl-msg.is-ok{color:#2f7a45;}
+.switch{width:42px;height:23px;border-radius:999px;border:none;cursor:pointer;position:relative;padding:0;flex:none;margin-top:2px;}
+.switch span{position:absolute;top:2px;width:19px;height:19px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:var(--shadow-sm);}
+.switch:disabled{cursor:not-allowed;opacity:.5;}
+@media (max-width:767px){
+  .sl-card{padding:16px;}
+  .sl-item{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"ico side" "main main" "move move";padding:14px;}
+  .sl-side{flex-direction:row;align-items:center;justify-self:end;gap:12px;}
+  .sl-move{flex-direction:row;}
+  .sl-mv{width:44px;height:36px;}
+  .sl-fields{grid-template-columns:minmax(0,1fr);}
+  .sl-aud{max-width:none;}
+  .sl-save .btn{width:100%;min-height:48px;}
+  .sl-row{flex-wrap:wrap;}
+}
+</style>
+</helmet>
+
+<div class="adm-shell" style="background:var(--color-bg);color:var(--color-text);">
+  <aside style="background:var(--color-neutral-900);color:var(--color-neutral-300);padding:24px 16px;display:flex;flex-direction:column;gap:4px;">
+    <div style="font-family:var(--font-heading);font-weight:600;font-size:17px;color:#f8f4f4;letter-spacing:.08em;padding:0 8px 20px;"><a href="AdminDashboard.dc.html" class="brand-link" aria-label="Admin dashboard">ONCD ADMIN</a></div>
+    <button type="button" class="adm-menu-btn" aria-expanded="false" aria-label="Open the admin menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu<span class="cur"></span></button>
+    <a href="AdminDashboard.dc.html" class="side-item" data-perm="dashboard">Dashboard</a>
+    <div class="side-sec" data-sec="customers">
+      <div class="side-h">Customers</div>
+      <a href="AdminInquiries.dc.html" class="side-item" data-perm="contact">Inquiries
+        <sc-if value="{{ hasNewInquiry }}" hint-placeholder-val="{{ false }}">
+          <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newInquiryCount }}</span>
+        </sc-if>
+      </a>
+      <a href="AdminContact.dc.html" class="side-item" data-perm="contact">Contact Messages
+        <sc-if value="{{ hasNewContact }}" hint-placeholder-val="{{ false }}">
+          <span style="margin-left:auto;background:var(--color-accent-700);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;">{{ newContactCount }}</span>
+        </sc-if>
+      </a>
+      <a href="AdminUsers.dc.html" class="side-item" data-perm="users">User Approval</a>
+      <a href="AdminExclusive.dc.html" class="side-item" data-perm="exclusive">Exclusive Collection</a>
+    </div>
+    <div class="side-sec" data-sec="catalog">
+      <div class="side-h">Catalog</div>
+      <a href="AdminProducts.dc.html" class="side-item" data-perm="products">Products</a>
+      <a href="AdminCategories.dc.html" class="side-item" data-perm="categories">Categories</a>
+      <a href="AdminAttributes.dc.html" class="side-item" data-perm="categories">Attributes</a>
+      <a href="AdminSales.dc.html" class="side-item" data-perm="products">Sales &amp; Discounts</a>
+      <a href="AdminProductTypes.dc.html" class="side-item" data-perm="producttypes">Product Types</a>
+    </div>
+    <div class="side-sec" data-sec="website">
+      <div class="side-h">Website</div>
+      <a href="AdminHomepage.dc.html" class="side-item" data-perm="homepage">Homepage</a>
+      <a href="AdminAbout.dc.html" class="side-item" data-perm="about">About Page</a>
+      <a href="AdminSocial.dc.html" class="side-item active" data-perm="settings" aria-current="page">Social Media</a>
+      <a href="AdminSeo.dc.html" class="side-item" data-perm="seo">SEO</a>
+      <a href="AdminMetaPixel.dc.html" class="side-item" data-perm="seo">Meta Pixel</a>
+      <a href="AdminGoogleTag.dc.html" class="side-item" data-perm="seo">Google Tag Manager</a>
+    </div>
+    <div class="side-sec" data-sec="system">
+      <div class="side-h">System</div>
+      <a href="AdminSettings.dc.html" class="side-item" data-perm="settings">Settings</a>
+      <a href="AdminRoles.dc.html" class="side-item" data-perm="roles">Roles</a>
+      <a href="AdminAudit.dc.html" class="side-item" data-perm="audit">Audit Reports</a>
+    </div>
+    <div class="adm-back" style="margin-top:auto;padding-top:20px;border-top:1px solid rgba(248,244,244,.1);">
+      <a href="Home.dc.html" class="side-item" style="color:var(--color-neutral-300);">← Back to Website</a>
+    </div>
+  </aside>
+
+  <main style="padding:32px 40px 80px;max-width:1180px;">
+    <div class="adm-page-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;">
+      <div><h6 style="color:var(--color-accent-700);">Website</h6><h1 style="font-size:28px;margin-top:6px;">Social Media</h1></div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <oncd-help page="social"></oncd-help>
+        <div class="tag tag-outline">Admin: {{ adminName }}</div>
+        <button onClick="{{ handleLogout }}" class="btn btn-ghost" style="padding:6px 10px;font-size:12px;">Log Out</button>
+      </div>
+    </div>
+
+    <sc-if value="{{ errorMessage }}" hint-placeholder-val="{{ false }}">
+      <p class="sl-msg is-error" role="alert">{{ errorMessage }}</p>
+    </sc-if>
+    <sc-if value="{{ savedMessage }}" hint-placeholder-val="{{ false }}">
+      <p class="sl-msg is-ok" role="status">{{ savedMessage }}</p>
+    </sc-if>
+
+    <sc-if value="{{ loaded }}" hint-placeholder-val="{{ true }}">
+      <div class="sl-wrap">
+        <div class="sl-status {{ statusClass }}" role="status">
+          <span class="sl-dot" aria-hidden="true"></span>
+          <div>
+            <strong>{{ statusTitle }}</strong>
+            <div class="sl-status-sub">{{ statusSub }}</div>
+          </div>
+        </div>
+
+        <section class="sl-card" aria-labelledby="sl-h-show">
+          <div class="sl-row">
+            <div>
+              <h4 id="sl-h-show">Show on your website</h4>
+              <p class="sl-sub">Your links appear as small icons in the footer of every page, and as a “Follow us” list on the Contact page. Switch this off to hide them all at once — your links stay saved here.</p>
+            </div>
+            <button type="button" class="switch" role="switch" aria-checked="{{ enabledAria }}" aria-label="Social media links on or off" onClick="{{ toggleEnabled }}" disabled="{{ readOnly }}" style="background:{{ enabledBg }};"><span style="left:{{ enabledKnob }};"></span></button>
+          </div>
+          <div class="sl-block {{ dimClass }}">
+            <div class="sl-label" id="sl-l-who">Who can see them</div>
+            <div class="sl-radios" role="radiogroup" aria-labelledby="sl-l-who">
+              <sc-for list="{{ audienceModes }}" as="m" hint-placeholder-count="3">
+                <label class="radio sl-radio"><input type="radio" name="slAudience" checked="{{ m.checked }}" onChange="{{ m.select }}" disabled="{{ readOnly }}"/><span class="dot"></span><span><span class="sl-radio-t">{{ m.label }}</span><span class="sl-radio-h">{{ m.help }}</span></span></label>
+              </sc-for>
+            </div>
+            <div class="sl-label">Where</div>
+            <div class="sl-checks">
+              <label class="sl-check"><input type="checkbox" checked="{{ placeFooter }}" onChange="{{ toggleFooter }}" disabled="{{ readOnly }}"/><span>Footer of every page</span></label>
+              <label class="sl-check"><input type="checkbox" checked="{{ placeContact }}" onChange="{{ toggleContact }}" disabled="{{ readOnly }}"/><span>Contact page (“Follow us”)</span></label>
+            </div>
+          </div>
+        </section>
+
+        <section class="sl-card" aria-labelledby="sl-h-links">
+          <div class="sl-row">
+            <div>
+              <h4 id="sl-h-links">Your links</h4>
+              <p class="sl-sub">Add any page — a social profile, a WhatsApp channel, a blog. Switch a link off to hide it without deleting it. Use the arrows to change the order.</p>
+            </div>
+            <span class="sl-count">{{ countLabel }}</span>
+          </div>
+
+          <sc-if value="{{ noLinks }}" hint-placeholder-val="{{ false }}">
+            <div class="sl-empty">No links yet — add your first one below.</div>
+          </sc-if>
+
+          <div class="sl-list">
+            <sc-for list="{{ rows }}" as="l" hint-placeholder-count="2">
+              <div class="sl-item {{ l.cls }}" id="{{ l.domId }}">
+                <div class="sl-move">
+                  <button type="button" class="sl-mv" onClick="{{ l.up }}" disabled="{{ l.upOff }}" aria-label="{{ l.upAria }}" title="Move up">↑</button>
+                  <button type="button" class="sl-mv" onClick="{{ l.down }}" disabled="{{ l.downOff }}" aria-label="{{ l.downAria }}" title="Move down">↓</button>
+                </div>
+                <span class="sl-ico" aria-hidden="true"><oncd-social-icon platform="{{ l.platform }}" size="20"></oncd-social-icon></span>
+                <div class="sl-main">
+                  <div class="sl-fields">
+                    <div class="field"><label for="{{ l.pid }}">Platform</label>
+                      <select id="{{ l.pid }}" class="input" value="{{ l.platform }}" onChange="{{ l.setPlatform }}" disabled="{{ readOnly }}">
+                        <sc-for list="{{ platformOptions }}" as="p" hint-placeholder-count="3"><option value="{{ p.key }}">{{ p.label }}</option></sc-for>
+                      </select>
+                    </div>
+                    <div class="field"><label for="{{ l.nid }}">{{ l.nameLabel }}</label><input id="{{ l.nid }}" class="input" maxlength="40" autocomplete="off" value="{{ l.label }}" placeholder="{{ l.namePlaceholder }}" onChange="{{ l.setLabel }}" disabled="{{ readOnly }}"/></div>
+                  </div>
+                  <div class="field sl-f-url"><label for="{{ l.uid }}">Link address</label><input id="{{ l.uid }}" class="input" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="500" value="{{ l.url }}" placeholder="{{ l.example }}" onChange="{{ l.setUrl }}" onBlur="{{ l.tidyUrl }}" disabled="{{ readOnly }}" aria-describedby="{{ l.hid }}" aria-invalid="{{ l.invalidAria }}"/>
+                    <div id="{{ l.hid }}" class="sl-hint {{ l.hintClass }}">{{ l.hint }}</div>
+                  </div>
+                  <sc-if value="{{ perLink }}" hint-placeholder-val="{{ false }}">
+                    <div class="field sl-aud"><label for="{{ l.aid }}">Who sees this link</label>
+                      <select id="{{ l.aid }}" class="input" value="{{ l.audience }}" onChange="{{ l.setAudience }}" disabled="{{ readOnly }}">
+                        <option value="all">Everyone</option>
+                        <option value="approved">Approved users only</option>
+                      </select>
+                    </div>
+                  </sc-if>
+                  <div class="sl-item-foot">
+                    <span class="sl-aud-note">{{ l.audienceNote }}</span>
+                    <sc-if value="{{ l.canOpen }}" hint-placeholder-val="{{ true }}"><a href="{{ l.openHref }}" target="_blank" rel="noopener" class="sl-open">Open link ↗</a></sc-if>
+                  </div>
+                </div>
+                <div class="sl-side">
+                  <button type="button" class="switch" role="switch" aria-checked="{{ l.onAria }}" aria-label="{{ l.switchAria }}" onClick="{{ l.toggle }}" disabled="{{ readOnly }}" style="background:{{ l.onBg }};"><span style="left:{{ l.onKnob }};"></span></button>
+                  <span class="sl-side-state">{{ l.stateLabel }}</span>
+                  <button type="button" class="sl-remove" onClick="{{ l.remove }}" aria-label="{{ l.removeAria }}" disabled="{{ readOnly }}">Remove</button>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+
+          <sc-if value="{{ undoShown }}" hint-placeholder-val="{{ false }}">
+            <div class="sl-undo" role="status"><span>{{ undoText }}</span><button type="button" class="sl-linkbtn" onClick="{{ undoRemove }}">Undo</button></div>
+          </sc-if>
+
+          <sc-if value="{{ pickerClosed }}" hint-placeholder-val="{{ true }}">
+            <button type="button" class="btn btn-secondary sl-add" onClick="{{ openPicker }}" disabled="{{ addDisabled }}">+ Add a link</button>
+          </sc-if>
+          <sc-if value="{{ pickerOpen }}" hint-placeholder-val="{{ false }}">
+            <div class="sl-picker" role="group" aria-labelledby="sl-picker-h">
+              <div class="sl-picker-h"><strong id="sl-picker-h">Choose a platform</strong><button type="button" class="sl-linkbtn" onClick="{{ closePicker }}">Cancel</button></div>
+              <div class="sl-picker-grid">
+                <sc-for list="{{ pickerOptions }}" as="p" hint-placeholder-count="6">
+                  <button type="button" class="sl-pick" onClick="{{ p.pick }}"><oncd-social-icon platform="{{ p.key }}" size="18"></oncd-social-icon><span>{{ p.label }}</span></button>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+        </section>
+
+        <section class="sl-card" aria-labelledby="sl-h-preview">
+          <h4 id="sl-h-preview">Preview</h4>
+          <p class="sl-sub">{{ previewSub }}</p>
+          <div class="sl-previews">
+            <div>
+              <div class="sl-pv-h">Guests and accounts waiting for approval</div>
+              <div class="sl-pv-foot">
+                <sc-if value="{{ pvGuestEmpty }}" hint-placeholder-val="{{ false }}"><span class="sl-pv-none">{{ pvEmptyText }}</span></sc-if>
+                <sc-for list="{{ pvGuest }}" as="p" hint-placeholder-count="3"><span class="sl-pv-ic {{ p.cls }}" title="{{ p.label }}"><oncd-social-icon platform="{{ p.platform }}" size="16"></oncd-social-icon><sc-if value="{{ p.named }}" hint-placeholder-val="{{ false }}"><span>{{ p.label }}</span></sc-if></span></sc-for>
+              </div>
+            </div>
+            <div>
+              <div class="sl-pv-h">Approved users</div>
+              <div class="sl-pv-foot">
+                <sc-if value="{{ pvApprovedEmpty }}" hint-placeholder-val="{{ false }}"><span class="sl-pv-none">{{ pvEmptyText }}</span></sc-if>
+                <sc-for list="{{ pvApproved }}" as="p" hint-placeholder-count="4"><span class="sl-pv-ic {{ p.cls }}" title="{{ p.label }}"><oncd-social-icon platform="{{ p.platform }}" size="16"></oncd-social-icon><sc-if value="{{ p.named }}" hint-placeholder-val="{{ false }}"><span>{{ p.label }}</span></sc-if></span></sc-for>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="sl-save">
+          <button type="button" onClick="{{ save }}" class="btn btn-primary" disabled="{{ saveDisabled }}">{{ saveLabel }}</button>
+          <span class="sl-save-note">{{ saveNote }}</span>
+        </div>
+      </div>
+    </sc-if>
+  </main>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const AUDIENCE_MODES = [
+  { key: 'all', label: 'Everyone', help: 'Every visitor, signed in or not.' },
+  { key: 'approved', label: 'Approved users only', help: 'Only signed-in customers whose account you’ve approved (User Approval). Guests and accounts still waiting for approval don’t see the links at all.' },
+  { key: 'each', label: 'Choose for each link', help: 'Pick “Everyone” or “Approved users only” on each link below.' },
+];
+
+class Component extends DCLogic {
+  state = {
+    admin: null, loaded: false, errorMessage: '', errorIndex: -1, savedMessage: '', saving: false,
+    server: null, form: null, platforms: [], maxLinks: 30, saved: false, updatedAt: null,
+    picker: false, tried: false, removed: null, newContactCount: 0, newInquiryCount: 0,
+  };
+
+  async componentDidMount() {
+    const { fetchAdminSession, logoutAdmin } = await import('./utils/adminAuth.js');
+    this.logoutAdmin = logoutAdmin;
+    const me = await fetchAdminSession();
+    if (!me) { window.location.href = 'AdminLogin.dc.html'; return; }
+    this.setState({ admin: me });
+    import('./utils/contactBadge.js').then((m) => m.fetchInboxCounts().then((c) => this.setState({ newContactCount: c.contact, newInquiryCount: c.inquiries })));
+    import('./utils/socialIcons.js').catch(() => {}); // defines <oncd-social-icon>
+    this.load();
+    // Leaving with unsaved changes asks first.
+    this._beforeUnload = (e) => { if (this.isDirty()) { e.preventDefault(); e.returnValue = ''; } };
+    window.addEventListener('beforeunload', this._beforeUnload);
+  }
+
+  componentWillUnmount() {
+    window.removeEventListener('beforeunload', this._beforeUnload);
+  }
+
+  copy(s) {
+    return {
+      enabled: s.enabled !== false,
+      audience: s.audience || 'all',
+      placements: { footer: s.placements ? s.placements.footer !== false : true, contact: s.placements ? s.placements.contact !== false : true },
+      links: (s.links || []).map((l) => ({ id: l.id, platform: l.platform, label: l.label || '', url: l.url || '', enabled: l.enabled !== false, audience: l.audience === 'approved' ? 'approved' : 'all' })),
+    };
+  }
+
+  apply(data) {
+    const c = this.copy(data.settings || {});
+    this.setState({
+      loaded: true, server: c, form: this.copy(c),
+      platforms: data.platforms || [], maxLinks: data.maxLinks || 30,
+      saved: !!data.saved, updatedAt: data.updatedAt || null,
+      errorIndex: -1, tried: false, removed: null, picker: false,
+    });
+  }
+
+  async load() {
+    try {
+      const res = await fetch('/api/admin/social-links', { credentials: 'same-origin' });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || 'Couldn’t load the social media links. Refresh the page to try again.');
+      this.apply(json.data);
+    } catch (err) {
+      this.setState({ errorMessage: err.message });
+    }
+  }
+
+  platform(key) {
+    return this.state.platforms.find((p) => p.key === key) || this.state.platforms.find((p) => p.key === 'other') || { key: 'other', label: 'Other link', domains: [], handleUrl: '', example: 'https://…' };
+  }
+
+  // Same rules as the server (server/lib/socialLinks.js cleanUrl): the
+  // address, '' when nothing's typed, or null when it can't be one.
+  cleanUrl(platformKey, input) {
+    let s = String(input == null ? '' : input).trim();
+    if (!s) return '';
+    const p = this.platform(platformKey);
+    const handle = /^@([A-Za-z0-9._-]{1,64})$/.exec(s);
+    if (handle) return p.handleUrl ? p.handleUrl.replace('{h}', handle[1]) : null;
+    if (/^\/\//.test(s)) s = 'https:' + s;
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) {
+      if (/^[a-z][a-z0-9+.-]*:/i.test(s) && !/^[^:/]+\.[^:/]+:\d/.test(s)) return null;
+      s = 'https://' + s;
+    }
+    let u;
+    try { u = new URL(s); } catch { return null; }
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+    if (u.username || u.password) return null;
+    if (!/^[a-z0-9-]+(\.[a-z0-9-]+)*\.(?:[a-z]{2,}|xn--[a-z0-9-]{2,})$/i.test(u.hostname)) return null;
+    return u.href.length > 500 ? null : u.href;
+  }
+
+  hostOf(url) { try { return new URL(url).hostname.replace(/^www\./i, ''); } catch { return ''; } }
+
+  nameOf(l) {
+    const label = String(l.label || '').replace(/\s+/g, ' ').trim();
+    if (label) return label;
+    if (l.platform === 'other') return this.hostOf(this.cleanUrl('other', l.url) || '') || 'Other link';
+    return this.platform(l.platform).label;
+  }
+
+  // The link's problem ('' when fine) — what Save would refuse.
+  linkProblem(l) {
+    const raw = String(l.url || '').trim();
+    if (!raw) return 'Enter the link address.';
+    if (this.cleanUrl(l.platform, raw) === null) {
+      const p = this.platform(l.platform);
+      if (/^@/.test(raw) && !p.handleUrl) return `Enter the full address — an @name isn’t enough for ${p.label}.`;
+      return `That isn’t a web address. It should look like ${p.example}.`;
+    }
+    return '';
+  }
+
+  // Soft check: a link that isn't on the platform's usual addresses.
+  domainWarning(l, url) {
+    const p = this.platform(l.platform);
+    if (!url || !p.domains || !p.domains.length) return '';
+    const host = this.hostOf(url).toLowerCase();
+    const ok = p.domains.some((d) => host === d || host.endsWith('.' + d));
+    return ok ? '' : `This doesn’t look like a ${p.label} address — check it’s the right link.`;
+  }
+
+  comparable(f) {
+    return JSON.stringify({
+      enabled: f.enabled, audience: f.audience, placements: f.placements,
+      links: f.links.map((l) => [l.id, l.platform, String(l.label || '').replace(/\s+/g, ' ').trim(), this.cleanUrl(l.platform, l.url) || String(l.url || '').trim(), l.enabled, l.audience]),
+    });
+  }
+
+  isDirty() {
+    const a = this.state.server, b = this.state.form;
+    if (!a || !b) return false;
+    return this.comparable(a) !== this.comparable(b);
+  }
+
+  setForm(patch, extra = {}) {
+    this.setState({ form: { ...this.state.form, ...patch }, savedMessage: '', errorMessage: '', errorIndex: -1, ...extra });
+  }
+
+  // Handlers look the link up again by id, so they always act on the
+  // current version of it.
+  updateLink(id, patch) {
+    const form = this.state.form;
+    this.setForm({ links: form.links.map((l) => (l.id === id ? { ...l, ...patch } : l)) });
+  }
+
+  moveLink(id, dir) {
+    const links = this.state.form.links.slice();
+    const i = links.findIndex((l) => l.id === id);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= links.length) return;
+    [links[i], links[j]] = [links[j], links[i]];
+    this.setForm({ links });
+  }
+
+  removeLink(id) {
+    const links = this.state.form.links;
+    const i = links.findIndex((l) => l.id === id);
+    if (i < 0) return;
+    this.setForm({ links: links.filter((l) => l.id !== id) }, { removed: { link: links[i], index: i } });
+  }
+
+  undoRemove() {
+    const r = this.state.removed;
+    if (!r) return;
+    const links = this.state.form.links.slice();
+    links.splice(Math.min(r.index, links.length), 0, r.link);
+    this.setForm({ links }, { removed: null });
+  }
+
+  newId() {
+    const b = new Uint8Array(6);
+    (window.crypto || {}).getRandomValues ? window.crypto.getRandomValues(b) : b.forEach((_, i) => { b[i] = Math.floor(Math.random() * 256); });
+    return 'l' + Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+  }
+
+  addLink(platformKey) {
+    const form = this.state.form;
+    if (!form || form.links.length >= this.state.maxLinks) return;
+    const id = this.newId();
+    this.setForm({ links: [...form.links, { id, platform: platformKey, label: '', url: '', enabled: true, audience: 'all' }] }, { picker: false, removed: null });
+    setTimeout(() => {
+      const el = document.getElementById('sl-url-' + id);
+      if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    }, 60);
+  }
+
+  focusRow(i) {
+    const l = this.state.form && this.state.form.links[i];
+    if (!l) return;
+    setTimeout(() => {
+      const row = document.getElementById('sl-row-' + l.id);
+      if (row) row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      const el = document.getElementById('sl-url-' + l.id);
+      if (el) el.focus({ preventScroll: true });
+    }, 60);
+  }
+
+  async save() {
+    const form = this.state.form;
+    if (!form || this.state.saving) return;
+    const seen = new Map();
+    for (let i = 0; i < form.links.length; i++) {
+      const l = form.links[i];
+      const name = `Link ${i + 1} (${this.nameOf(l)})`;
+      const problem = this.linkProblem(l);
+      if (problem) { this.setState({ errorMessage: `${name}: ${problem}`, errorIndex: i, tried: true, savedMessage: '' }); this.focusRow(i); return; }
+      const url = this.cleanUrl(l.platform, l.url);
+      if (seen.has(url)) { this.setState({ errorMessage: `${name} is the same address as link ${seen.get(url) + 1}.`, errorIndex: i, tried: true, savedMessage: '' }); this.focusRow(i); return; }
+      seen.set(url, i);
+    }
+    this.setState({ saving: true, errorMessage: '', savedMessage: '' });
+    try {
+      const res = await fetch('/api/admin/social-links', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+        body: JSON.stringify({
+          enabled: form.enabled, audience: form.audience, placements: form.placements,
+          links: form.links.map((l) => ({ id: l.id, platform: l.platform, label: String(l.label || '').replace(/\s+/g, ' ').trim(), url: this.cleanUrl(l.platform, l.url), enabled: l.enabled, audience: l.audience })),
+          baseUpdatedAt: this.state.updatedAt,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const idx = typeof json.index === 'number' ? json.index : -1;
+        this.setState({ saving: false, errorMessage: json.error || 'Couldn’t save. Please try again.', errorIndex: idx, tried: idx >= 0 });
+        if (idx >= 0) this.focusRow(idx);
+        return;
+      }
+      this.apply(json.data);
+      const s = json.data.settings;
+      this.setState({
+        saving: false,
+        savedMessage: s.enabled ? 'Saved — your website shows these links now.' : 'Saved — social media links are hidden on your website.',
+      });
+    } catch (err) {
+      this.setState({ saving: false, errorMessage: 'Couldn’t save — check your connection and try again.' });
+    }
+  }
+
+  // Who sees a link, by the setting for all links or its own.
+  audienceOf(f, l) { return f.audience === 'each' ? l.audience : f.audience; }
+
+  renderVals() {
+    const st = this.state;
+    const form = st.form || this.copy({});
+    const server = st.server || form;
+    const perms = (st.admin && st.admin.permissions) || {};
+    const readOnly = !!st.admin && perms.settings !== 'manage';
+    const dirty = this.isDirty();
+    const sw = (on) => ({ bg: on ? 'var(--color-accent)' : 'var(--color-divider)', knob: on ? '21px' : '2px', aria: on ? 'true' : 'false' });
+    const en = sw(form.enabled);
+    const perLink = form.audience === 'each';
+    const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+    // Status: what the website shows now (the saved settings).
+    const sActive = server.links.filter((l) => l.enabled);
+    const sApproved = sActive.filter((l) => this.audienceOf(server, l) === 'approved').length;
+    const where = [server.placements.footer && 'in the footer of every page', server.placements.contact && 'on the Contact page'].filter(Boolean).join(' and ');
+    let when = '';
+    if (st.updatedAt) {
+      try { when = new Date(st.updatedAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch { when = ''; }
+    }
+    const saved = when ? ` Last saved ${when}.` : '';
+    let statusClass = 'is-off', statusTitle, statusSub;
+    if (!server.enabled) { statusTitle = 'Off'; statusSub = 'No social media links are shown on your website.' + saved; }
+    else if (!server.links.length) { statusTitle = 'No links yet'; statusSub = 'Add a link below and save — it shows on your website straight away.'; }
+    else if (!sActive.length) { statusTitle = 'Nothing shown'; statusSub = 'Every link is switched off.' + saved; }
+    else if (!where) { statusTitle = 'Nothing shown'; statusSub = 'Neither the footer nor the Contact page is ticked under “Where”.' + saved; }
+    else {
+      statusClass = 'is-live';
+      statusTitle = 'On your website';
+      const count = plural(sActive.length, 'link', 'links');
+      const who = sApproved === 0 ? `${count}, for everyone`
+        : sApproved === sActive.length ? `${count}, for approved users only`
+        : `${count} — ${sActive.length - sApproved} for everyone, ${sApproved} for approved users only`;
+      statusSub = `${who}. Shown ${where}.${saved}`;
+    }
+
+    const options = st.platforms.map((p) => ({ key: p.key, label: p.label }));
+    const n = form.links.length;
+    const rows = form.links.map((l, i) => {
+      const p = this.platform(l.platform);
+      const name = this.nameOf(l);
+      const url = this.cleanUrl(l.platform, l.url);
+      const problem = this.linkProblem(l);
+      const raw = String(l.url || '').trim();
+      const showError = !!raw && url === null || ((st.tried || i === st.errorIndex) && !!problem);
+      const warn = url ? this.domainWarning(l, url) : '';
+      let hint = '', hintClass = '';
+      if (showError) { hint = problem; hintClass = 'is-error'; }
+      else if (warn) { hint = warn; hintClass = 'is-warn'; }
+      else if (url && url !== raw) hint = `Links to ${url}`;
+      const aud = this.audienceOf(form, l);
+      const s = sw(l.enabled);
+      return {
+        domId: 'sl-row-' + l.id, pid: 'sl-pf-' + l.id, nid: 'sl-nm-' + l.id, uid: 'sl-url-' + l.id, hid: 'sl-hint-' + l.id, aid: 'sl-aud-' + l.id,
+        cls: [l.enabled ? '' : 'is-off', i === st.errorIndex || showError ? 'is-error' : ''].join(' '),
+        platform: l.platform, label: l.label, url: l.url, audience: l.audience,
+        nameLabel: l.platform === 'other' ? 'Name shown' : 'Name shown (optional)',
+        namePlaceholder: l.platform === 'other' ? 'e.g. Our blog' : p.label,
+        example: p.example,
+        hint, hintClass, invalidAria: showError ? 'true' : 'false',
+        canOpen: !!url, openHref: url || '#',
+        audienceNote: !form.enabled ? 'Hidden — the section is switched off'
+          : !l.enabled ? 'Hidden — this link is switched off'
+          : aud === 'approved' ? 'Seen by approved users only' : 'Seen by everyone',
+        stateLabel: l.enabled ? 'Shown' : 'Hidden',
+        onBg: s.bg, onKnob: s.knob, onAria: s.aria,
+        switchAria: `Show ${name} on the website`,
+        upOff: readOnly || i === 0, downOff: readOnly || i === n - 1,
+        upAria: `Move ${name} up`, downAria: `Move ${name} down`, removeAria: `Remove ${name}`,
+        up: () => this.moveLink(l.id, -1),
+        down: () => this.moveLink(l.id, 1),
+        toggle: () => { const cur = this.state.form.links.find((x) => x.id === l.id); if (cur) this.updateLink(l.id, { enabled: !cur.enabled }); },
+        remove: () => this.removeLink(l.id),
+        setPlatform: (e) => this.updateLink(l.id, { platform: e.target.value }),
+        setLabel: (e) => this.updateLink(l.id, { label: e.target.value }),
+        setUrl: (e) => this.updateLink(l.id, { url: e.target.value }),
+        setAudience: (e) => this.updateLink(l.id, { audience: e.target.value === 'approved' ? 'approved' : 'all' }),
+        // "@name" or a bare address becomes the full link when you move on.
+        tidyUrl: () => {
+          const cur = this.state.form && this.state.form.links.find((x) => x.id === l.id);
+          if (!cur) return;
+          const clean = this.cleanUrl(cur.platform, cur.url);
+          if (clean && clean !== cur.url) this.updateLink(l.id, { url: clean });
+        },
+      };
+    });
+
+    // Preview: what each kind of visitor gets, from the form as it is now.
+    const shown = form.enabled ? form.links.filter((l) => l.enabled && this.cleanUrl(l.platform, l.url)) : [];
+    const chip = (l) => ({ platform: l.platform, label: this.nameOf(l), named: l.platform === 'other', cls: l.platform === 'other' ? 'is-named' : '' });
+    const pvGuest = shown.filter((l) => this.audienceOf(form, l) === 'all').map(chip);
+    const pvApproved = shown.map(chip);
+    let previewSub = 'How your footer looks to each kind of visitor — including changes you haven’t saved yet.';
+    if (!form.enabled) previewSub = 'The section is switched off, so nobody sees these links.';
+    else if (!form.placements.footer && !form.placements.contact) previewSub = 'Not shown anywhere — tick the footer or the Contact page under “Where”.';
+    else if (!form.placements.footer) previewSub = 'The footer is unticked, so these show on the Contact page only. Each kind of visitor sees:';
+
+    return {
+      loaded: st.loaded,
+      readOnly,
+      statusClass, statusTitle, statusSub,
+      enabledBg: en.bg, enabledKnob: en.knob, enabledAria: en.aria,
+      toggleEnabled: () => this.setForm({ enabled: !this.state.form.enabled }),
+      dimClass: form.enabled ? '' : 'sl-dim',
+      audienceModes: AUDIENCE_MODES.map((m) => ({ ...m, checked: form.audience === m.key, select: () => this.setForm({ audience: m.key }) })),
+      placeFooter: form.placements.footer,
+      placeContact: form.placements.contact,
+      toggleFooter: () => this.setForm({ placements: { ...this.state.form.placements, footer: !this.state.form.placements.footer } }),
+      toggleContact: () => this.setForm({ placements: { ...this.state.form.placements, contact: !this.state.form.placements.contact } }),
+
+      countLabel: `${n} of ${st.maxLinks}`,
+      noLinks: st.loaded && n === 0,
+      rows,
+      perLink,
+      platformOptions: options,
+      undoShown: !!st.removed,
+      undoText: st.removed ? `Removed ${this.nameOf(st.removed.link)}.` : '',
+      undoRemove: () => this.undoRemove(),
+      pickerOpen: !!st.picker && !readOnly,
+      pickerClosed: !st.picker || readOnly,
+      openPicker: () => this.setState({ picker: true }),
+      closePicker: () => this.setState({ picker: false }),
+      addDisabled: readOnly || n >= st.maxLinks,
+      pickerOptions: options.map((p) => ({ ...p, pick: () => this.addLink(p.key) })),
+
+      previewSub,
+      pvGuest, pvApproved,
+      pvGuestEmpty: !pvGuest.length,
+      pvApprovedEmpty: !pvApproved.length,
+      pvEmptyText: form.enabled ? 'No links' : 'Hidden',
+
+      save: () => this.save(),
+      saveDisabled: st.saving || readOnly || !st.loaded || (!dirty && st.saved),
+      saveLabel: st.saving ? 'Saving…' : 'Save Social Links',
+      saveNote: readOnly ? 'Your role can view these links but not change them.'
+        : dirty ? 'You have unsaved changes.'
+        : 'Changes show on your website as soon as you save.',
+
+      errorMessage: st.errorMessage,
+      savedMessage: st.savedMessage,
+      adminName: st.admin ? st.admin.fullName : '',
+      handleLogout: () => this.logoutAdmin && this.logoutAdmin(),
+      newContactCount: st.newContactCount,
+      hasNewContact: st.newContactCount > 0,
+      newInquiryCount: st.newInquiryCount || 0,
+      hasNewInquiry: st.newInquiryCount > 0,
+    };
+  }
+}
+</script>
+</body>
+</html>

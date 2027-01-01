@@ -20,7 +20,7 @@
   const SECTIONS = {
     customers: ['contact', 'users', 'exclusive'],
     catalog: ['products', 'categories', 'producttypes'],
-    website: ['homepage', 'about', 'seo'],
+    website: ['homepage', 'about', 'settings', 'seo'], // Social Media is under Settings' permission
     system: ['settings', 'roles', 'audit'],
   };
 

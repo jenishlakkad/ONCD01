@@ -23,6 +23,73 @@ a:hover{color:var(--color-accent-700)}
 .side-item{display:flex;align-items:center;gap:12px;padding:11px 16px;border-radius:var(--radius-md);font-size:13.5px;color:var(--color-neutral-300);transition:background .2s,color .2s;}
 .side-item:hover{background:rgba(248,244,244,.06);color:#f8f4f4;}
 .side-item.active{background:var(--color-accent-900);color:var(--color-accent-300);}
+.st-msg{font-size:13px;margin:-16px 0 16px;}
+.st-msg.is-error{color:#b3261e;}
+.st-msg.is-ok{color:#2f7a45;}
+.st-msg button{background:none;border:none;padding:0;margin-left:6px;font:inherit;font-weight:700;color:inherit;text-decoration:underline;cursor:pointer;}
+.st-err{font-size:12.5px;color:#b3261e;margin-top:6px;line-height:1.5;}
+.st-err:empty{display:none;}
+.field .input[aria-invalid="true"]{border-color:#c9594f;}
+
+/* Inquiry Channels */
+.ic-intro{opacity:.7;font-size:13px;margin:6px 0 0;max-width:760px;line-height:1.55;}
+.ic-list{display:flex;flex-direction:column;gap:12px;margin:16px 0 0;max-width:920px;}
+.ic-card{border:1px solid var(--color-divider);border-radius:var(--radius-md);padding:16px 18px;background:var(--color-surface,#fff);transition:border-color .2s,box-shadow .2s,background .2s;}
+.ic-card.is-off{background:var(--color-neutral-50,#f7f5f2);}
+.ic-card.is-error{border-color:#e0a9a4;box-shadow:0 0 0 3px rgba(179,38,30,.08);}
+.ic-head{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.ic-ico{width:36px;height:36px;border-radius:50%;background:var(--color-accent-100);color:var(--color-accent-900);display:inline-flex;align-items:center;justify-content:center;flex:none;}
+.ic-card.is-off .ic-ico{opacity:.55;}
+.ic-name{font-size:15px;font-weight:600;}
+.ic-chip{margin-left:auto;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap;background:#efebe4;color:#5e584e;}
+.ic-chip.is-all{background:#e6f2e8;color:#2c6a3c;}
+.ic-chip.is-approved{background:var(--color-accent-100);color:var(--color-accent-900);}
+.ic-chip.is-error{background:#fbecea;color:#a3302f;}
+.ic-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px 28px;align-items:start;}
+.ic-field{margin:0 !important;}
+.ic-field label{font-size:12px;}
+.ic-field .input{width:100%;box-sizing:border-box;}
+.ic-hint{font-size:12.5px;opacity:.72;margin-top:6px;line-height:1.5;overflow-wrap:anywhere;}
+.ic-hint:empty{display:none;}
+.ic-hint.is-error{opacity:1;color:#b3261e;}
+.ic-hint.is-warn{opacity:1;color:#8a5a00;}
+.ic-test{display:inline-block;font-size:12.5px;margin-top:4px;}
+.ic-aud-label{font-size:12px;font-weight:600;margin-bottom:6px;}
+.ic-seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--color-divider);border-radius:999px;background:var(--color-bg);}
+.ic-seg-opt{position:relative;display:inline-flex;}
+.ic-seg-opt input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer;}
+.ic-seg-opt > span{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;transition:background .15s,color .15s;}
+.ic-seg-opt:hover input:not(:checked) + span{background:var(--color-accent-100);}
+.ic-seg-opt input:checked + span{background:var(--color-accent);color:#fff;}
+.ic-seg-opt input[value="off"]:checked + span{background:#6b6459;}
+.ic-seg-opt input:focus-visible + span{outline:2px solid var(--color-accent-700);outline-offset:2px;}
+.ic-aud-note{font-size:12.5px;opacity:.72;margin:8px 0 0;line-height:1.5;}
+.ic-social-warn{margin:10px 0 0;border:1px solid #f0d9a8;background:#fff8ea;border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.5;color:#6b4a00;}
+.ic-social-warn a{color:inherit;font-weight:600;text-decoration:underline;}
+.ic-err{font-size:13px;color:#b3261e;margin:12px 0 0;max-width:920px;}
+.ic-warn{margin:12px 0 0;max-width:920px;border:1px solid #f0d9a8;background:#fff8ea;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.5;}
+.ic-preview{margin:16px 0 32px;max-width:920px;border:1px dashed var(--color-divider);border-radius:var(--radius-md);padding:16px 18px;}
+.ic-pv-title{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.6;margin-bottom:4px;}
+.ic-pv-sub{font-size:12.5px;opacity:.65;margin:0 0 12px;}
+.ic-pv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 24px;}
+.ic-pv-who{font-size:12.5px;font-weight:600;margin-bottom:8px;}
+.ic-pv-btns{display:flex;flex-wrap:wrap;gap:8px;}
+.ic-pv-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid var(--color-divider);border-radius:var(--radius-md);background:#fff;font-size:12.5px;font-weight:600;}
+.ic-pv-btn.is-locked{opacity:.62;background:var(--color-surface);}
+.ic-pv-none{font-size:12.5px;opacity:.65;}
+.ic-pv-note{font-size:12px;opacity:.72;margin:8px 0 0;line-height:1.5;}
+
+.st-savebar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.st-savebar.is-dirty{position:sticky;bottom:0;z-index:5;background:var(--color-bg);padding:12px 0 14px;border-top:1px solid var(--color-divider);box-shadow:0 -10px 16px -14px rgba(0,0,0,.3);}
+.st-dirty{font-size:13px;color:#8a5a00;}
+@media (max-width:767px){
+  .ic-card{padding:14px;}
+  .ic-grid{grid-template-columns:minmax(0,1fr);}
+  .ic-seg{display:grid;grid-template-columns:auto minmax(0,1fr) auto;border-radius:14px;}
+  .ic-seg-opt{display:flex;min-width:0;}
+  .ic-seg-opt > span{width:100%;min-height:42px;padding:4px 12px;border-radius:11px;white-space:normal;text-align:center;line-height:1.2;}
+  .st-savebar .btn{width:100%;min-height:48px;}
+}
 </style>
 </helmet>
 
@@ -58,6 +125,7 @@ a:hover{color:var(--color-accent-700)}
       <div class="side-h">Website</div>
       <a href="AdminHomepage.dc.html" class="side-item" data-perm="homepage">Homepage</a>
       <a href="AdminAbout.dc.html" class="side-item" data-perm="about">About Page</a>
+      <a href="AdminSocial.dc.html" class="side-item" data-perm="settings">Social Media</a>
       <a href="AdminSeo.dc.html" class="side-item" data-perm="seo">SEO</a>
       <a href="AdminMetaPixel.dc.html" class="side-item" data-perm="seo">Meta Pixel</a>
       <a href="AdminGoogleTag.dc.html" class="side-item" data-perm="seo">Google Tag Manager</a>
@@ -84,23 +152,83 @@ a:hover{color:var(--color-accent-700)}
     </div>
 
     <sc-if value="{{ errorMessage }}" hint-placeholder-val="{{ false }}">
-      <p style="font-size:13px;color:var(--color-accent-700);margin-top:-16px;">{{ errorMessage }}</p>
+      <p class="st-msg is-error" role="alert">{{ errorMessage }}<sc-if value="{{ showReload }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ reloadPage }}">Reload now</button></sc-if></p>
     </sc-if>
     <sc-if value="{{ savedMessage }}" hint-placeholder-val="{{ false }}">
-      <p style="font-size:13px;color:var(--color-accent-700);margin-top:-16px;">{{ savedMessage }}</p>
+      <p class="st-msg is-ok" role="status">{{ savedMessage }}</p>
     </sc-if>
 
     <h4>Site Identity</h4>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:16px 0 32px;">
-      <div class="field"><label>Site Name</label><input class="input" value="{{ form.siteName }}" onChange="{{ fh.siteName }}" placeholder="ONCD"/></div>
-      <div class="field"><label>Support Email</label><input class="input" value="{{ form.supportEmail }}" onChange="{{ fh.supportEmail }}" placeholder="sales@oncd.com"/></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:16px 0 32px;max-width:920px;">
+      <div class="field"><label for="set-siteName">Site Name</label><input class="input" id="set-siteName" value="{{ form.siteName }}" onChange="{{ fh.siteName }}" onBlur="{{ fb.siteName }}" placeholder="ONCD" maxlength="80" aria-invalid="{{ inv.siteName }}"/><div class="st-err">{{ err.siteName }}</div></div>
+      <div class="field"><label for="set-supportEmail">Support Email</label><input class="input" id="set-supportEmail" type="email" value="{{ form.supportEmail }}" onChange="{{ fh.supportEmail }}" onBlur="{{ fb.supportEmail }}" placeholder="sales@oncd.com" aria-invalid="{{ inv.supportEmail }}"/><div class="st-err">{{ err.supportEmail }}</div></div>
     </div>
 
     <h4>Inquiry Channels</h4>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:16px 0 32px;">
-      <div class="field"><label>WhatsApp Number</label><input class="input" value="{{ form.whatsappNumber }}" onChange="{{ fh.whatsappNumber }}" placeholder="+1 555 123 4567"/></div>
-      <div class="field"><label>Email for Inquiries</label><input class="input" value="{{ form.inquiryEmail }}" onChange="{{ fh.inquiryEmail }}" placeholder="sales@oncd.com"/></div>
-      <div class="field"><label>LINE ID</label><input class="input" value="{{ form.lineId }}" onChange="{{ fh.lineId }}" placeholder="@oncd"/></div>
+    <p class="ic-intro">How customers send you an inquiry — from the Inquiry Cart, the Inquire button on each piece and the Contact page. For each one, choose who can use it, the same way as prices.</p>
+    <div class="ic-list" id="ic-list">
+      <sc-for list="{{ channelCards }}" as="c" hint-placeholder-count="3">
+        <section class="ic-card {{ c.cardClass }}" id="{{ c.cardId }}" aria-labelledby="{{ c.titleId }}">
+          <div class="ic-head">
+            <span class="ic-ico" aria-hidden="true">
+              <sc-if value="{{ c.isWhatsapp }}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3.5 20.5 5 16a8.5 8.5 0 1 1 3.2 3.1Z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.4-2-1-1 .8a4 4 0 0 1-2.1-2.1l.8-1-1-2Z"/></svg></sc-if>
+              <sc-if value="{{ c.isEmail }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></sc-if>
+              <sc-if value="{{ c.isLine }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 4C6.5 4 2.5 7.4 2.5 11.6c0 3.7 3.2 6.8 7.6 7.5l-.4 2.4 3.5-2.4c4.9-.4 8.3-3.6 8.3-7.5C21.5 7.4 17.5 4 12 4Z"/></svg></sc-if>
+            </span>
+            <span class="ic-name" id="{{ c.titleId }}">{{ c.label }}</span>
+            <span class="ic-chip {{ c.chipClass }}">{{ c.chip }}</span>
+          </div>
+          <div class="ic-grid">
+            <div class="field ic-field">
+              <label for="{{ c.inputId }}">{{ c.fieldLabel }}</label>
+              <input class="input" id="{{ c.inputId }}" name="{{ c.inputId }}" type="{{ c.inputType }}" inputmode="{{ c.inputMode }}" autocomplete="off" spellcheck="false" value="{{ c.value }}" onChange="{{ c.onInput }}" onBlur="{{ c.onBlur }}" placeholder="{{ c.placeholder }}" aria-invalid="{{ c.ariaInvalid }}" aria-describedby="{{ c.hintId }}"/>
+              <div class="ic-hint {{ c.hintClass }}" id="{{ c.hintId }}">{{ c.hint }}</div>
+              <sc-if value="{{ c.testHref }}" hint-placeholder-val="{{ false }}"><a class="ic-test" href="{{ c.testHref }}" target="_blank" rel="noopener">{{ c.testLabel }}</a></sc-if>
+            </div>
+            <div>
+              <div class="ic-aud-label" id="{{ c.audId }}">Who can use it</div>
+              <div class="ic-seg" role="radiogroup" aria-labelledby="{{ c.audId }}">
+                <sc-for list="{{ c.options }}" as="o" hint-placeholder-count="3">
+                  <label class="ic-seg-opt"><input type="radio" name="{{ o.name }}" value="{{ o.value }}" checked="{{ o.checked }}" onChange="{{ o.select }}"/><span>{{ o.label }}</span></label>
+                </sc-for>
+              </div>
+              <p class="ic-aud-note">{{ c.audNote }}</p>
+              <sc-if value="{{ c.socialWarn }}" hint-placeholder-val="{{ false }}"><p class="ic-social-warn" role="note">{{ c.socialWarn }} <a href="AdminSocial.dc.html">Change it in Social Media</a>.</p></sc-if>
+            </div>
+          </div>
+        </section>
+      </sc-for>
+    </div>
+    <sc-if value="{{ channelError }}" hint-placeholder-val="{{ false }}">
+      <p class="ic-err" role="alert">{{ channelError }}</p>
+    </sc-if>
+    <sc-if value="{{ guestWarn }}" hint-placeholder-val="{{ false }}">
+      <div class="ic-warn">{{ guestWarn }}</div>
+    </sc-if>
+    <div class="ic-preview" aria-label="Preview of the inquiry channels">
+      <div class="ic-pv-title">Preview</div>
+      <p class="ic-pv-sub">The “Send via” buttons in the Inquiry Cart, from what’s on this page now (before you save).</p>
+      <div class="ic-pv-grid">
+        <div>
+          <div class="ic-pv-who">Guests and accounts waiting for approval</div>
+          <div class="ic-pv-btns">
+            <sc-for list="{{ previewGuest }}" as="p" hint-placeholder-count="3">
+              <span class="ic-pv-btn {{ p.cls }}"><sc-if value="{{ p.locked }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></sc-if>{{ p.text }}</span>
+            </sc-for>
+            <sc-if value="{{ previewEmpty }}" hint-placeholder-val="{{ false }}"><span class="ic-pv-none">No channel — inquiries can’t be sent.</span></sc-if>
+          </div>
+          <sc-if value="{{ previewGuestNote }}" hint-placeholder-val="{{ false }}"><p class="ic-pv-note">{{ previewGuestNote }}</p></sc-if>
+        </div>
+        <div>
+          <div class="ic-pv-who">Approved users</div>
+          <div class="ic-pv-btns">
+            <sc-for list="{{ previewApproved }}" as="p" hint-placeholder-count="3">
+              <span class="ic-pv-btn">{{ p.text }}</span>
+            </sc-for>
+            <sc-if value="{{ previewEmpty }}" hint-placeholder-val="{{ false }}"><span class="ic-pv-none">No channel — inquiries can’t be sent.</span></sc-if>
+          </div>
+        </div>
+      </div>
     </div>
 
     <h4>Price Visibility</h4>
@@ -116,7 +244,10 @@ a:hover{color:var(--color-accent-700)}
         <label class="radio"><input type="radio" name="priceMode" checked="{{ m.checked }}" onChange="{{ m.select }}"/><span class="dot"></span>{{ m.label }}</label>
       </sc-for>
     </div>
-    <button onClick="{{ saveSettings }}" class="btn btn-primary" disabled="{{ saving }}">{{ saveLabel }}</button>
+    <div class="st-savebar {{ saveBarClass }}">
+      <button onClick="{{ saveSettings }}" class="btn btn-primary" disabled="{{ saveDisabled }}">{{ saveLabel }}</button>
+      <sc-if value="{{ dirty }}" hint-placeholder-val="{{ false }}"><span class="st-dirty">You have unsaved changes.</span></sc-if>
+    </div>
 
     <h4 style="margin-top:48px;">Change Your Password</h4>
     <p style="opacity:.65;font-size:13px;margin-top:0;">Applies to your own admin login ({{ adminEmail }}). Forgot it instead? <a href="AdminLogin.dc.html">Use the reset link on the sign-in page</a>.</p>
@@ -137,10 +268,56 @@ a:hover{color:var(--color-accent-700)}
 
 </x-dc>
 <script type="text/x-dc" data-dc-script>
+// ── Inquiry channels: checking what's typed (the server checks it again) ──
+const CH = [
+  { key: 'whatsapp', label: 'WhatsApp', field: 'whatsappNumber', what: 'WhatsApp number', fieldLabel: 'WhatsApp number', placeholder: '+852 5123 4567', inputType: 'tel', inputMode: 'tel' },
+  { key: 'email', label: 'Email', field: 'inquiryEmail', what: 'inquiry email', fieldLabel: 'Email for inquiries', placeholder: 'sales@oncd.com', inputType: 'email', inputMode: 'email' },
+  { key: 'line', label: 'LINE', field: 'lineId', what: 'LINE ID', fieldLabel: 'LINE ID', placeholder: '@oncd', inputType: 'text', inputMode: 'text' },
+];
+const AUD = [
+  { value: 'all', label: 'Everyone' },
+  { value: 'approved', label: 'Approved users only' },
+  { value: 'off', label: 'Off' },
+];
+const DEFAULT_CHANNELS = { whatsapp: 'approved', email: 'all', line: 'approved' };
+const EMAIL_RE = /^[^\s@<>()[\]",;:\\]+@[^\s@<>()[\]",;:\\]+\.[^\s@<>()[\]",;:\\]{2,}$/;
+const LINE_RE = /^[@~]?[A-Za-z0-9._-]{2,40}$/;
+const trim = (v) => String(v == null ? '' : v).trim();
+function tidyLineId(v) {
+  let s = trim(v);
+  const m = /(?:^|\/\/|\.)line\.me\/(?:R\/)?ti\/p\/([^/?#\s]+)/i.exec(s);
+  if (m) s = m[1];
+  try { s = decodeURIComponent(s); } catch (_) {}
+  return s.trim();
+}
+function whatsappProblem(v) {
+  if (!v) return '';
+  if (v.length > 32 || !/^\+?[\d\s().-]+$/.test(v)) return 'Use digits only, starting with + and your country code — e.g. +852 5123 4567.';
+  const digits = v.replace(/\D/g, '');
+  if (digits.startsWith('0')) return 'Start with + and your country code instead of 0 — e.g. +852 5123 4567.';
+  if (digits.length < 8 || digits.length > 15) return 'It should have 8 to 15 digits, counting the country code.';
+  return '';
+}
+const emailProblem = (v) => (!v ? '' : v.length > 254 || !EMAIL_RE.test(v) ? 'That isn’t an email address — it should look like sales@yourcompany.com.' : '');
+const lineProblem = (v) => (!v ? '' : !LINE_RE.test(v) ? 'Letters, numbers, dots, dashes and underscores only — e.g. @oncd (an official account) or oncd.hk.' : '');
+const lineUrl = (v) => (v.startsWith('@') ? 'https://line.me/R/ti/p/' + encodeURIComponent(v) : 'https://line.me/ti/p/~' + encodeURIComponent(v.replace(/^~/, '')));
+// The phone number a WhatsApp chat link opens (wa.me/<n>, …/send?phone=<n>), digits only; '' if it isn't one.
+const waNumberOf = (url) => {
+  try {
+    const u = new URL(url);
+    const host = u.hostname.replace(/^www\./, '');
+    const n = host === 'wa.me' ? u.pathname.split('/')[1] || '' : /(^|\.)whatsapp\.com$/.test(host) ? u.searchParams.get('phone') || '' : '';
+    const digits = n.replace(/\D/g, '');
+    return digits.length >= 8 ? digits : '';
+  } catch (_) { return ''; }
+};
+const FIELD_ID = { siteName: 'set-siteName', supportEmail: 'set-supportEmail', whatsappNumber: 'ic-input-whatsapp', inquiryEmail: 'ic-input-email', lineId: 'ic-input-line' };
+
 class Component extends DCLogic {
   emptyForm = { siteName: '', supportEmail: '', whatsappNumber: '', inquiryEmail: '', lineId: '', skypeId: '' };
   state = {
-    admin: null, errorMessage: '', savedMessage: '', form: this.emptyForm, priceMode: 'approved', saving: false,
+    admin: null, errorMessage: '', showReload: false, savedMessage: '', form: this.emptyForm, priceMode: 'approved', saving: false,
+    channels: { ...DEFAULT_CHANNELS }, version: null, snapshot: null, shown: {},
     pwError: '', pwSaved: false, pwSaving: false, newContactCount: 0,
   };
   currentPasswordRef = React.createRef();
@@ -154,35 +331,131 @@ class Component extends DCLogic {
     if (!me) { window.location.href = 'AdminLogin.dc.html'; return; }
     this.setState({ admin: me });
     import('./utils/contactBadge.js').then((m) => m.fetchInboxCounts().then((c) => this.setState({ newContactCount: c.contact, newInquiryCount: c.inquiries })));
+    // The storefront's own rules, so the preview matches what customers see.
+    import('./utils/inquiryChannels.js').then((m) => { this.rules = m; this.forceUpdate(); }).catch(() => {});
+    this._beforeUnload = (e) => { if (this.isDirty()) { e.preventDefault(); e.returnValue = ''; } };
+    window.addEventListener('beforeunload', this._beforeUnload);
     this.loadAll();
+    this.loadSocialWhatsapp();
+  }
+
+  // WhatsApp numbers that Admin › Social Media shows to everyone. A link there
+  // would hand guests the number even when WhatsApp inquiries are approved-only,
+  // so the WhatsApp card points it out. Silent if it can't be read.
+  async loadSocialWhatsapp() {
+    try {
+      const res = await fetch('/api/admin/social-links', { credentials: 'same-origin', cache: 'no-store' });
+      if (!res.ok) return;
+      const s = ((await res.json()).data || {}).settings;
+      const onSite = s && s.enabled && s.placements && (s.placements.footer || s.placements.contact);
+      const audienceOf = (l) => (s.audience === 'each' ? l.audience : s.audience);
+      const numbers = onSite ? (s.links || []).filter((l) => l.enabled && audienceOf(l) === 'all').map((l) => waNumberOf(l.url)).filter(Boolean) : [];
+      this.setState({ publicWaNumbers: numbers });
+    } catch (_) {}
+  }
+
+  componentWillUnmount() {
+    if (this._beforeUnload) window.removeEventListener('beforeunload', this._beforeUnload);
+  }
+
+  snapshotOf(form, channels, priceMode) {
+    return JSON.stringify({ form: Object.fromEntries(Object.keys(this.emptyForm).map((k) => [k, trim(form[k])])), channels, priceMode });
+  }
+  isDirty() {
+    const st = this.state;
+    return st.snapshot !== null && this.snapshotOf(st.form, st.channels, st.priceMode) !== st.snapshot;
+  }
+
+  applyData(d) {
+    const form = {};
+    Object.keys(this.emptyForm).forEach((k) => { form[k] = d[k] || ''; });
+    const channels = { ...DEFAULT_CHANNELS, ...(d.channels || {}) };
+    const priceMode = d.priceMode || 'approved';
+    return { form, channels, priceMode, version: d.version || null, snapshot: this.snapshotOf(form, channels, priceMode) };
   }
 
   async loadAll() {
     try {
-      const res = await fetch('/api/admin/settings', { credentials: 'same-origin' });
+      const res = await fetch('/api/admin/settings', { credentials: 'same-origin', cache: 'no-store' });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to load settings.');
-      const { priceMode, pricesMasterOff, ...form } = json.data;
-      this.setState({ form, priceMode, pricesMasterOff: !!pricesMasterOff, errorMessage: '' });
+      this.setState({ ...this.applyData(json.data), pricesMasterOff: !!json.data.pricesMasterOff, errorMessage: '', showReload: false, shown: {} });
     } catch (err) {
       this.setState({ errorMessage: err.message });
     }
   }
 
   setField(key, val) { this.setState({ form: { ...this.state.form, [key]: val }, savedMessage: '' }); }
+  showField(key) { if (!this.state.shown[key]) this.setState({ shown: { ...this.state.shown, [key]: true } }); }
+  blurField(key) {
+    const v = this.state.form[key];
+    const tidy = key === 'lineId' ? tidyLineId(v) : trim(v);
+    this.setState({ form: { ...this.state.form, [key]: tidy }, shown: { ...this.state.shown, [key]: true } });
+  }
+  setChannel(key, value) { this.setState({ channels: { ...this.state.channels, [key]: value }, savedMessage: '' }); }
+
+  // The problem with each field ('' = fine), as the server would see it.
+  problems() {
+    const f = this.state.form;
+    return {
+      siteName: trim(f.siteName).length > 80 ? 'Keep it to 80 characters or fewer.' : '',
+      supportEmail: emailProblem(trim(f.supportEmail)),
+      whatsappNumber: whatsappProblem(trim(f.whatsappNumber)),
+      inquiryEmail: emailProblem(trim(f.inquiryEmail)),
+      lineId: lineProblem(tidyLineId(f.lineId)),
+    };
+  }
+  // The contact each channel would use, if what's typed is valid.
+  contacts(problems) {
+    const f = this.state.form;
+    const supportOk = trim(f.supportEmail) && !problems.supportEmail;
+    return {
+      whatsapp: !problems.whatsappNumber ? trim(f.whatsappNumber) : '',
+      email: (trim(f.inquiryEmail) && !problems.inquiryEmail) ? trim(f.inquiryEmail) : (!trim(f.inquiryEmail) && supportOk ? trim(f.supportEmail) : ''),
+      line: !problems.lineId ? tidyLineId(f.lineId) : '',
+    };
+  }
+
+  focusField(field) {
+    const id = FIELD_ID[field] || (String(field).startsWith('channel-') ? 'ic-card-' + String(field).slice(8) : field === 'channels' ? 'ic-list' : '');
+    const el = id && document.getElementById(id);
+    if (!el) return;
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (el.focus) setTimeout(() => { try { el.focus({ preventScroll: true }); } catch (_) {} }, 250);
+  }
 
   async saveSettings() {
-    this.setState({ saving: true, errorMessage: '', savedMessage: '' });
+    const problems = this.problems();
+    const shown = Object.fromEntries(Object.keys(problems).map((k) => [k, true]));
+    const first = Object.keys(problems).find((k) => problems[k]);
+    if (first) {
+      const label = { siteName: 'Site Name', supportEmail: 'Support Email', whatsappNumber: 'WhatsApp number', inquiryEmail: 'Email for inquiries', lineId: 'LINE ID' }[first];
+      this.setState({ shown, errorMessage: `${label}: ${problems[first]}`, savedMessage: '', showReload: false });
+      this.focusField(first);
+      return;
+    }
+    const contacts = this.contacts(problems);
+    if (!CH.some((c) => this.state.channels[c.key] !== 'off' && contacts[c.key])) {
+      this.setState({ shown, errorMessage: 'Customers need at least one way to send you an inquiry. Set a channel to Everyone or Approved users only, with its contact filled in.', savedMessage: '', showReload: false });
+      this.focusField('channels');
+      return;
+    }
+    this.setState({ saving: true, errorMessage: '', savedMessage: '', showReload: false, shown });
     try {
+      const form = { ...this.state.form, lineId: tidyLineId(this.state.form.lineId) };
       const res = await fetch('/api/admin/settings', {
         method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
-        body: JSON.stringify({ ...this.state.form, priceMode: this.state.priceMode }),
+        body: JSON.stringify({ ...form, priceMode: this.state.priceMode, channels: this.state.channels, baseVersion: this.state.version || undefined }),
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Save failed.');
-      this.setState({ saving: false, savedMessage: 'Settings saved.' });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        this.setState({ saving: false, errorMessage: json.error || 'Save failed.', showReload: res.status === 409 });
+        if (json.field) this.focusField(json.field);
+        return;
+      }
+      this.setState({ ...this.applyData(json.data), saving: false, savedMessage: 'Settings saved — your website uses them now.' });
     } catch (err) {
-      this.setState({ saving: false, errorMessage: err.message });
+      this.setState({ saving: false, errorMessage: 'Couldn’t reach the server — check your connection and try again.' });
     }
   }
 
@@ -208,6 +481,104 @@ class Component extends DCLogic {
     }
   }
 
+  // One card per channel: its contact field, who can use it, and what that means.
+  channelCards(problems, contacts) {
+    const st = this.state;
+    const f = st.form;
+    const support = trim(f.supportEmail) && !problems.supportEmail ? trim(f.supportEmail) : '';
+    return CH.map((c) => {
+      const aud = st.channels[c.key] || DEFAULT_CHANNELS[c.key];
+      const raw = c.key === 'line' ? tidyLineId(f[c.field]) : trim(f[c.field]);
+      const problem = problems[c.field];
+      const showErr = !!problem && !!st.shown[c.field];
+      const contact = contacts[c.key];
+      let hint = '', hintClass = '', testHref = '', testLabel = '';
+      if (showErr) { hint = problem; hintClass = 'is-error'; }
+      else if (c.key === 'whatsapp') {
+        if (!raw) hint = aud === 'off' ? '' : 'Not offered until you add a number.';
+        else if (!problem) {
+          const digits = raw.replace(/\D/g, '');
+          hint = raw.startsWith('+') ? `Chats open with +${digits}.` : `Check this includes your country code — WhatsApp opens +${digits}.`;
+          hintClass = raw.startsWith('+') ? '' : 'is-warn';
+          testHref = 'https://wa.me/' + digits; testLabel = 'Open the chat ↗';
+        }
+      } else if (c.key === 'email') {
+        if (!raw) hint = support ? `Blank — inquiries go to your Support Email, ${support}.` : (aud === 'off' ? '' : 'Not offered until you add an email (or a Support Email above).');
+        else if (!problem) { hint = `Inquiries open the customer’s email app, addressed to ${raw}.`; testHref = 'mailto:' + raw; testLabel = 'Send a test email ↗'; }
+      } else if (c.key === 'line') {
+        if (!raw) hint = aud === 'off' ? '' : 'Not offered until you add a LINE ID.';
+        else if (!problem) {
+          hint = raw.startsWith('@') ? `An official account — chats open at line.me/R/ti/p/${raw}.` : `A personal LINE ID — chats open at line.me/ti/p/~${raw.replace(/^~/, '')}. Official accounts start with @.`;
+          testHref = lineUrl(raw); testLabel = 'Open in LINE ↗';
+        }
+      }
+      let chip = 'Not set up', chipClass = '';
+      if (showErr) { chip = `Check the ${c.what}`; chipClass = 'is-error'; }
+      else if (aud === 'off') chip = 'Off';
+      else if (contact) { chip = aud === 'all' ? 'Everyone' : 'Approved users only'; chipClass = aud === 'all' ? 'is-all' : 'is-approved'; }
+
+      const extra = {
+        whatsapp: {
+          all: ' Your number also shows as the phone number in the footer, on the Contact page and in emails.',
+          approved: ' That also keeps the number out of the footer, the Contact page and emails for everyone else.',
+          off: ' The number is also left out of the footer, the Contact page and emails.',
+        },
+        email: {
+          all: '',
+          approved: support ? ' Your Support Email above still shows in the footer as your general address.' : '',
+          off: support ? ' Your Support Email above still shows in the footer as your general address.' : '',
+        },
+        line: { all: '', approved: '', off: '' },
+      }[c.key][aud];
+      const audNote = {
+        all: 'Anyone on your website can use it.',
+        approved: `Only signed-in customers you’ve approved — the same rule as prices. Everyone else sees ${c.label} locked, with a prompt to sign in or register, and the ${c.what} is never sent to their browser.`,
+        off: `Not offered anywhere on your website. The ${c.what} stays saved here for later.`,
+      }[aud] + extra;
+      const waDigits = c.key === 'whatsapp' && contact ? contact.replace(/\D/g, '') : '';
+      const socialWarn = waDigits && aud !== 'all' && (st.publicWaNumbers || []).includes(waDigits)
+        ? 'Heads-up: a link on your Social Media page opens a WhatsApp chat with this number, and everyone can see it — so guests can still reach you there.'
+        : '';
+
+      return {
+        key: c.key, label: c.label, fieldLabel: c.fieldLabel, placeholder: c.placeholder, inputType: c.inputType, inputMode: c.inputMode,
+        isWhatsapp: c.key === 'whatsapp', isEmail: c.key === 'email', isLine: c.key === 'line',
+        cardId: 'ic-card-' + c.key, titleId: 'ic-title-' + c.key, inputId: 'ic-input-' + c.key, hintId: 'ic-hint-' + c.key, audId: 'ic-aud-' + c.key,
+        cardClass: showErr ? 'is-error' : aud === 'off' ? 'is-off' : '',
+        value: f[c.field] || '',
+        onInput: (e) => this.setField(c.field, e.target.value),
+        onBlur: () => this.blurField(c.field),
+        ariaInvalid: showErr ? 'true' : undefined,
+        hint, hintClass, testHref, testLabel, chip, chipClass, audNote, socialWarn,
+        options: AUD.map((o) => ({
+          name: 'aud-' + c.key, value: o.value, label: o.label, checked: aud === o.value,
+          select: () => this.setChannel(c.key, o.value),
+        })),
+      };
+    });
+  }
+
+  // What the Inquiry Cart would offer, from the unsaved form.
+  previewVals(contacts) {
+    const st = this.state;
+    const offered = CH.filter((c) => st.channels[c.key] !== 'off' && contacts[c.key]);
+    const asServer = (approved) => ({ channels: offered.map((c) => ({ key: c.key, label: c.label, audience: st.channels[c.key], open: st.channels[c.key] === 'all' || approved })) });
+    const r = this.rules;
+    if (!r) return { previewGuest: [], previewApproved: [], previewGuestNote: '', previewEmpty: false, guestWarn: '' };
+    const guest = r.openFirst(r.channelStates(asServer(false)));
+    const approved = r.openFirst(r.channelStates(asServer(true)));
+    const note = r.lockNote(guest, null);
+    return {
+      previewGuest: guest.map((c) => ({ text: c.label, locked: c.locked, cls: c.locked ? 'is-locked' : '' })),
+      previewApproved: approved.map((c) => ({ text: c.label })),
+      previewGuestNote: note ? `${note.text}${note.signIn ? ` Sign in or register ${note.tail}` : ''}` : '',
+      previewEmpty: !offered.length,
+      guestWarn: offered.length && !offered.some((c) => st.channels[c.key] === 'all')
+        ? 'Guests and accounts waiting for approval can’t send inquiries with these choices — every channel needs an approved account. They’ll see the channels locked, with a prompt to sign in or register.'
+        : '',
+    };
+  }
+
   renderVals() {
     const options = [
       { key: 'show', label: 'Show Prices to Everyone' },
@@ -216,8 +587,15 @@ class Component extends DCLogic {
       { key: 'approved', label: 'Show Prices Only to Approved Users' },
     ];
     const priceModes = options.map(m => ({ label: m.label, checked: this.state.priceMode === m.key, select: () => this.setState({ priceMode: m.key, savedMessage: '' }) }));
-    const fh = {};
-    Object.keys(this.emptyForm).forEach((k) => { fh[k] = (e) => this.setField(k, e.target.value); });
+    const fh = {}, fb = {};
+    Object.keys(this.emptyForm).forEach((k) => { fh[k] = (e) => this.setField(k, e.target.value); fb[k] = () => this.blurField(k); });
+    const problems = this.problems();
+    const contacts = this.contacts(problems);
+    const err = {}, inv = {};
+    ['siteName', 'supportEmail'].forEach((k) => { err[k] = this.state.shown[k] ? problems[k] : ''; inv[k] = err[k] ? 'true' : undefined; });
+    const loaded = this.state.snapshot !== null;
+    const dirty = this.isDirty();
+    const noChannel = loaded && !CH.some((c) => this.state.channels[c.key] !== 'off' && contacts[c.key]);
     return {
       priceModes,
       pricesMasterOff: !!this.state.pricesMasterOff,
@@ -229,10 +607,18 @@ class Component extends DCLogic {
           this.setState({ pricesMasterOff: false, savedMessage: 'Prices now follow the setting below.' });
         } catch (err) { this.setState({ errorMessage: err.message }); }
       },
-      form: this.state.form, fh,
+      form: this.state.form, fh, fb, err, inv,
+      channelCards: this.channelCards(problems, contacts),
+      channelError: noChannel ? 'Customers need at least one way to send you an inquiry. Set a channel to Everyone or Approved users only, with its contact filled in.' : '',
+      ...this.previewVals(contacts),
       errorMessage: this.state.errorMessage,
+      showReload: this.state.showReload,
+      reloadPage: () => { this.setState({ snapshot: null }, () => window.location.reload()); },
       savedMessage: this.state.savedMessage,
       saving: this.state.saving,
+      dirty,
+      saveBarClass: dirty ? 'is-dirty' : '',
+      saveDisabled: this.state.saving || !loaded,
       saveLabel: this.state.saving ? 'Saving…' : 'Save Settings',
       saveSettings: () => this.saveSettings(),
       adminName: this.state.admin ? this.state.admin.fullName : '',

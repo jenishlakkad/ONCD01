@@ -8,6 +8,7 @@
 // and keeps the site's look (dark header, cream page, gold accents,
 // Georgia headings). Anything a visitor typed is HTML-escaped.
 const db = require('../db/postgres');
+const inquiryChannels = require('./inquiryChannels');
 const { setSenderName } = require('./mailer');
 const { customerCode } = require('./customerCode');
 
@@ -19,16 +20,25 @@ const SERIF = "Georgia,'Times New Roman',serif";
 const SANS = "'Helvetica Neue',Helvetica,Arial,sans-serif";
 
 // ── brand details (Admin > Settings), cached briefly ───────────────────────
+// The WhatsApp number (and an inquiry email standing in for an empty support
+// email) follow Admin › Settings › Inquiry Channels, like on the website:
+// `phone` only when WhatsApp is open to everyone, `approvedPhone` for the
+// emails that only ever go to approved accounts (account approved, Exclusive
+// invitation). deskEmail is the desk's own address, for replies.
 let brandCache = { at: 0, value: null };
+function clearBrandCache() { brandCache = { at: 0, value: null }; }
 async function getBrand() {
   if (brandCache.value && Date.now() - brandCache.at < 60 * 1000) return brandCache.value;
   let s = {};
   try { s = (await db.get('SELECT * FROM site_settings WHERE id = 1')) || {}; } catch { /* defaults below */ }
+  const channels = await inquiryChannels.getAudiences();
+  const whatsapp = s.whatsapp_number || '';
   const value = {
     name: s.site_name || 'ONCD',
-    email: s.support_email || s.inquiry_email || '',
+    email: s.support_email || (channels.email === 'all' ? s.inquiry_email : '') || '',
     deskEmail: s.inquiry_email || s.support_email || '',
-    phone: s.whatsapp_number || '',
+    phone: channels.whatsapp === 'all' ? whatsapp : '',
+    approvedPhone: channels.whatsapp === 'off' ? '' : whatsapp,
     places: 'New York · Antwerp · Surat',
   };
   setSenderName(value.name);
@@ -235,8 +245,11 @@ async function registrationReceivedEmail({ name, origin, customerCode }) {
   };
 }
 
+// Goes only to an approved account: the WhatsApp number is theirs to use.
+const forApproved = (brand) => ({ ...brand, phone: brand.approvedPhone });
+
 async function accountApprovedEmail({ name, origin, customerCode }) {
-  const brand = await getBrand();
+  const brand = forApproved(await getBrand());
   const body = [
     kicker('Account approved'), h1('Welcome — your account is ready'), p(esc(greeting(name))),
     p(`Good news: your ${brand.name} trade account has been approved. Sign in to see trade pricing, save pieces to your shortlist and send inquiries straight to our sales desk.`),
@@ -254,7 +267,7 @@ async function accountApprovedEmail({ name, origin, customerCode }) {
 // To a customer just given Exclusive Collection access (lib/exclusive.js).
 // Names and intro are the collection's own (its homepage section text).
 async function exclusiveInviteEmail({ name, origin, labels }) {
-  const brand = await getBrand();
+  const brand = forApproved(await getBrand());
   const url = `${origin}/${labels.href}`;
   const body = [
     kicker(labels.kicker || 'Members only'), h1(`You're invited to ${esc(labels.title)}`), p(esc(greeting(name))),
@@ -398,6 +411,6 @@ async function customerReplyDeskEmail({ kind, who, company, email, code, label, 
 }
 
 module.exports = {
-  getBrand, otpEmail, passwordChangedEmail, registrationReceivedEmail, accountApprovedEmail, accountRejectedEmail, exclusiveInviteEmail,
+  getBrand, clearBrandCache, otpEmail, passwordChangedEmail, registrationReceivedEmail, accountApprovedEmail, accountRejectedEmail, exclusiveInviteEmail,
   newApplicationDeskEmail, contactDeskEmail, contactAckEmail, contactReplyEmail, inquiryReplyEmail, customerReplyDeskEmail,
 };

@@ -4,6 +4,7 @@ const { asyncRoute, ApiError } = require('../middleware/errorHandler');
 const requireCustomer = require('../middleware/requireCustomerPostgres');
 const { getMessagingSchema, cleanBody, REF_RE } = require('../lib/messaging');
 const { visibleSql } = require('../lib/exclusive');
+const inquiryChannels = require('../lib/inquiryChannels');
 
 // PostgreSQL counterpart to server/routes/inquiries.js (SQLite). Parallel/
 // isolated file only — NOT mounted in app.js.
@@ -18,6 +19,8 @@ const { visibleSql } = require('../lib/exclusive');
 // semantics (no session-nulling on failure, no password_hash handling,
 // since it never attaches a customer object to req at all) — preserved
 // here as the same inline pattern, not routed through requireCustomerPostgres.
+// Which channels need an approved account (or are off) is no longer fixed:
+// it follows Admin › Settings › Inquiry Channels (lib/inquiryChannels.js).
 
 
 const router = express.Router();
@@ -38,12 +41,12 @@ router.post('/', asyncRoute(async (req, res) => {
   if (!VALID_CHANNELS.includes(channel)) throw new ApiError(400, 'Invalid channel.');
 
   const customerId = req.session && req.session.customerId ? req.session.customerId : null;
-  if (channel !== 'email') {
-    const gateCustomer = customerId ? await db.get('SELECT status FROM customers WHERE id = $1', [customerId]) : null;
-    if (!gateCustomer || gateCustomer.status !== 'approved') {
-      throw new ApiError(403, 'WhatsApp, LINE, and Skype inquiries are reserved for approved trade accounts.');
-    }
-  }
+  // Who may use each channel: Admin › Settings › Inquiry Channels.
+  const audiences = await inquiryChannels.getAudiences();
+  const needsAccount = channel === 'skype' || audiences[channel] === 'approved';
+  const gateCustomer = needsAccount && customerId ? await db.get('SELECT status FROM customers WHERE id = $1', [customerId]) : null;
+  const refused = inquiryChannels.refusal(channel, audiences, gateCustomer);
+  if (refused) throw new ApiError(403, refused);
 
   // One lookup for every SKU; the first unknown SKU (in the order sent) is
   // still the one reported, as before.

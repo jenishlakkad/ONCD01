@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#201d18">
 <script src="./utils/diamondLoader.js"></script>
 <script src="./support.js"></script>
+<script type="module" src="./utils/socialLinks.js"></script>
 </head>
 <body>
 <x-dc>
@@ -188,6 +189,7 @@ a:hover{color:var(--color-accent-700)}
       <div>
         <div style="font-family:var(--font-heading);font-weight:600;font-size:19px;color:#f8f4f4;letter-spacing:.08em;"><a href="Home.dc.html" class="brand-link" aria-label="ONCD home">ONCD</a></div>
         <p style="font-size:13px;margin-top:14px;max-width:280px;opacity:.75;">{{ footerTagline }}</p>
+        <oncd-social variant="footer"></oncd-social>
       </div>
       <div>
         <h6 style="color:#f8f4f4;opacity:.6;">Shop</h6>
@@ -277,7 +279,7 @@ class Component extends DCLogic {
     cartItems: [], ...readTypeVisibility(),
     customer: (() => { try { return localStorage.getItem('aurum_session_hint') === '1' ? {} : null; } catch { return null; } })(),
     accountMenuOpen: false,
-    settings: (() => { try { return JSON.parse(localStorage.getItem('oncd_public_settings_v1') || 'null') || {}; } catch { return {}; } })(),
+    settings: (() => { try { return JSON.parse((localStorage.getItem('aurum_session_hint') === '1' && sessionStorage.getItem('oncd_public_settings_member_v1')) || localStorage.getItem('oncd_public_settings_v1') || 'null') || {}; } catch { return {}; } })(),
   };
 
   async componentDidMount() {

@@ -7,6 +7,9 @@
 //     …the page's own head…
 //     window.__oncdTags + contact-link taps
 //     Meta Pixel base code        ← before </head>, as Meta asks
+//     Organization structured data ← home page only: the public social
+//                                    profiles (Admin › Social Media), for
+//                                    search engines
 //   </head>
 //
 // So the page files carry no tracking code, a change in the admin panel is
@@ -23,6 +26,7 @@ const fs = require('fs');
 const path = require('path');
 const metaPixel = require('./metaPixel');
 const googleTagManager = require('./googleTagManager');
+const socialLinks = require('./socialLinks');
 const { scriptJson } = require('./tagSettingsStore');
 
 // Storefront pages only: every *.dc.html page except the Admin ones.
@@ -92,6 +96,23 @@ function insertBeforeHeadClose(html, code) {
   return html.slice(0, at) + code + html.slice(at);
 }
 
+// schema.org Organization with the business's public profiles ("sameAs"),
+// so search engines can tie them to this website. Only links everyone may
+// see; none → nothing added.
+function organizationCode(req, profiles) {
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'ONCD',
+    url: `${req.protocol}://${req.get('host')}/`,
+    sameAs: profiles,
+  };
+  return `
+<!-- Organization + social profiles (managed in Admin › Social Media) -->
+<script type="application/ld+json">${scriptJson(data)}</script>
+`;
+}
+
 async function settingsOrNull(promise) {
   try { return await promise; } catch (_) { return null; }
 }
@@ -101,14 +122,17 @@ function pageMiddleware(rootDir) {
   return async function siteTagPages(req, res, next) {
     if ((req.method !== 'GET' && req.method !== 'HEAD') || !STOREFRONT_PAGE.test(req.path)) return next();
 
-    const [meta, gtm] = await Promise.all([
+    const isHome = req.path === HOME_PAGE;
+    const [meta, gtm, social] = await Promise.all([
       settingsOrNull(metaPixel.getSettings()),
       settingsOrNull(googleTagManager.getSettings()),
+      isHome ? settingsOrNull(socialLinks.getSettings()) : null,
     ]);
     const metaOn = metaPixel.isLive(meta);
     const gtmOn = googleTagManager.isLive(gtm);
-    const verifyCode = req.path === HOME_PAGE ? metaPixel.domainVerificationFor(meta) : '';
-    if (!metaOn && !gtmOn && !verifyCode) return next();
+    const verifyCode = isHome ? metaPixel.domainVerificationFor(meta) : '';
+    const profiles = social ? socialLinks.publicProfileUrls(social) : [];
+    if (!metaOn && !gtmOn && !verifyCode && !profiles.length) return next();
 
     let html;
     try { html = await readPage(path.join(rootDir, req.path.slice(1))); } catch (_) { return next(); }
@@ -117,7 +141,8 @@ function pageMiddleware(rootDir) {
     const cfg = { meta: metaOn ? metaPixel.clientConfig(meta) : null, gtm: gtmOn ? gtm.containerId : null };
     const top = (gtmOn ? googleTagManager.headCode(gtm) : '')
       + (verifyCode ? metaPixel.domainVerificationTag(verifyCode) : '');
-    const bottom = metaOn || gtmOn ? siteEventsCode(cfg) + (metaOn ? metaPixel.headCode(meta, userData) : '') : '';
+    const bottom = (metaOn || gtmOn ? siteEventsCode(cfg) + (metaOn ? metaPixel.headCode(meta, userData) : '') : '')
+      + (profiles.length ? organizationCode(req, profiles) : '');
 
     let out = html;
     if (top) { out = insertAfterHeadOpen(out, top); if (out === null) return next(); }

@@ -9,9 +9,10 @@
 // Sending: the customer picks a channel and presses one button. The
 // inquiry is recorded for the sales desk (submitInquiry — same reference
 // as in the message) and WhatsApp / Email / LINE opens with the
-// message ready. WhatsApp and LINE are for approved trade accounts;
-// Email is always open. Channels without a contact set in Admin > Settings
-// are not offered.
+// message ready. Who may use each channel — everyone, approved accounts
+// only, or nobody (off) — is set in Admin › Settings › Inquiry Channels
+// (rules in utils/inquiryChannels.js); a channel the visitor can't use is
+// shown locked, and one without a contact isn't offered.
 import {
   getCart, removeFromCart, restoreItem, setQty, clearCart,
   buildMessage, channelLink, submitInquiry,
@@ -19,7 +20,8 @@ import {
 import { inquiryTitle, inquirySpecRows, inquiryPriceLabel } from './inquiryItem.js';
 import { pendingFor } from './inquiryRef.js';
 import { hasSessionHint, fetchCustomerSession } from './customerAuth.js';
-import { fetchPublicSettings } from './settings.js';
+import { fetchPublicSettings, readCachedPublicSettings } from './settings.js';
+import { channelStates, openFirst, lockNote } from './inquiryChannels.js';
 import { readCachedTypeVisibility } from './productTypes.js';
 
 const NOTE_KEY = 'oncd_cart_note';
@@ -35,11 +37,10 @@ const CATALOGS = [
   { type: 'jewelry', label: 'Jewelry', href: 'Jewelry.dc.html' },
   { type: 'gemstone', label: 'Gemstones', href: 'Gemstones.dc.html' },
 ];
-const CHANNELS = [
-  { key: 'whatsapp', label: 'WhatsApp', gated: true },
-  { key: 'email', label: 'Email', gated: false },
-  { key: 'line', label: 'LINE', gated: true },
-];
+const CHANNEL_LABEL = { whatsapp: 'WhatsApp', email: 'Email', line: 'LINE' };
+// Settings and the account level are re-read together (at most once a
+// minute), so the locks always match the contacts the server sent.
+const CONTEXT_TTL = 60000;
 
 const ICON = {
   close: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
@@ -145,7 +146,7 @@ a.icd-name:hover{color:var(--color-accent-800);}
 
 // ── state ────────────────────────────────────────────────────────────────
 let root = null, panel = null, lastFocus = null, undoTimer = null;
-let customer = null, customerLoadedAt = 0, settings = null;
+let customer = null, contextLoadedAt = 0, settings = null;
 let confirmClear = false, noteOpen = false, removed = null, sent = null;
 let channel = null, ready = false, userPicked = false;
 
@@ -159,29 +160,23 @@ function cachedStatus() {
 // Before the session check returns, the cached level decides the locks.
 const approved = () => (customer ? customer.status === 'approved' : !ready && cachedStatus() === 'approved');
 
-function contactOf(key) {
-  const s = settings || {};
-  if (key === 'whatsapp') return s.whatsapp;
-  if (key === 'email') return s.inquiryEmail || s.supportEmail;
-  if (key === 'line') return s.lineId;
-  if (key === 'skype') return s.skypeId;
-  return '';
-}
-// Until settings arrive every channel is shown; afterwards only the ones the
-// admin has filled in (Email always — it falls back to the support address).
+// The channels to offer, usable ones first. Until this visit's answers
+// arrive: the copy saved by the last page, with the last known account
+// level, so the locks are right on the first frame (sending waits for
+// `ready`).
 function availableChannels() {
-  if (!settings) return CHANNELS;
-  const list = CHANNELS.filter((c) => c.key === 'email' || String(contactOf(c.key) || '').trim());
-  return list.length ? list : CHANNELS.filter((c) => c.key === 'email');
+  if (!ready || !settings) return openFirst(channelStates(settings || readCachedPublicSettings(), { approved: approved(), optimistic: true }));
+  return openFirst(channelStates(settings, { approved: approved() }));
 }
+const channelInfo = (key) => availableChannels().find((c) => c.key === key) || null;
 function pickDefaultChannel() {
   const avail = availableChannels();
-  const usable = (k) => avail.some((c) => c.key === k && (!c.gated || approved()));
+  const usable = (k) => avail.some((c) => c.key === k && !c.locked);
   let saved = '';
   try { saved = localStorage.getItem(CHANNEL_KEY) || ''; } catch {}
   if (saved && usable(saved)) return saved;
-  if (usable('whatsapp')) return 'whatsapp';
-  return 'email';
+  const first = avail.find((c) => !c.locked) || avail[0];
+  return first ? first.key : null;
 }
 
 function ensureStyle() {
@@ -201,21 +196,20 @@ function ensureProductMedia() {
 }
 
 async function loadContext() {
-  const jobs = [];
-  ready = !!settings && Date.now() - customerLoadedAt <= 60000;
-  if (!settings) jobs.push(fetchPublicSettings().then((s) => { settings = s || {}; }));
-  if (Date.now() - customerLoadedAt > 60000) {
-    customerLoadedAt = Date.now();
-    jobs.push((hasSessionHint() ? fetchCustomerSession() : Promise.resolve(null)).then((c) => {
-      customer = c && c.id ? c : null;
-      try { sessionStorage.setItem(STATUS_KEY, customer ? (customer.status || 'pending') : 'guest'); } catch {}
-    }));
-  }
-  if (!jobs.length) { ready = true; return; }
-  await Promise.all(jobs).catch(() => {});
+  const fresh = !!settings && Date.now() - contextLoadedAt <= CONTEXT_TTL;
+  ready = fresh;
+  if (fresh) return;
+  contextLoadedAt = Date.now();
+  const [s, c] = await Promise.all([
+    fetchPublicSettings().catch(() => null),
+    hasSessionHint() ? fetchCustomerSession().catch(() => null) : Promise.resolve(null),
+  ]);
+  settings = s || settings || readCachedPublicSettings() || {};
+  customer = c && c.id ? c : null;
+  try { sessionStorage.setItem(STATUS_KEY, customer ? (customer.status || 'pending') : 'guest'); } catch {}
   ready = true;
-  if (!userPicked || !availableChannels().some((c) => c.key === channel)) channel = pickDefaultChannel();
-  else if (CHANNELS.find((c) => c.key === channel).gated && !approved()) channel = pickDefaultChannel();
+  const info = channelInfo(channel);
+  if (!userPicked || !info || info.locked) channel = pickDefaultChannel();
   if (root) render();
 }
 
@@ -319,8 +313,8 @@ function renderFoot() {
   if (foot.hidden) return;
   const avail = availableChannels();
   if (!channel || !avail.some((c) => c.key === channel)) channel = pickDefaultChannel();
-  const ch = CHANNELS.find((c) => c.key === channel);
-  const locked = ch.gated && !approved();
+  const ch = avail.find((c) => c.key === channel) || null;
+  const locked = !ch || ch.locked;
   const note = readNote();
   const showNote = noteOpen || !!note;
 
@@ -336,11 +330,25 @@ function renderFoot() {
     slot.innerHTML = '<button type="button" class="icd-note-toggle" data-act="note">+ Add a message for our sales desk</button>';
   }
 
+  // First visit, nothing saved yet: wait for the answer.
+  if (!avail.length && !ready) {
+    foot.querySelector('.icd-dyn').innerHTML = `
+      <p class="icd-label">Send to our sales desk via</p>
+      <button type="button" class="btn btn-primary icd-send is-disabled" aria-disabled="true"><span>Preparing…</span></button>`;
+    return;
+  }
+  // Nothing to send with (every channel off or without a contact): the
+  // Contact page form still reaches the desk.
+  if (!avail.length) {
+    foot.querySelector('.icd-dyn').innerHTML = `
+      <p class="icd-gate">Sending inquiries from the cart isn’t available right now. Please use our <a href="Contact.dc.html">Contact page</a> — the sales desk replies within one business day.</p>`;
+    return;
+  }
+
   let gate = '';
   if (locked) {
-    gate = customer
-      ? `<p class="icd-gate">${esc(ch.label)} opens once your trade account is approved — you’ll get an email. <strong>Email</strong> works right now.</p>`
-      : `<p class="icd-gate">WhatsApp and LINE are for approved trade accounts. <a href="Login.dc.html">Sign in</a> or <a href="Register.dc.html">register</a> — or send by <strong>Email</strong>, open to everyone.</p>`;
+    const n = lockNote(avail, customer);
+    if (n) gate = `<p class="icd-gate">${esc(n.text)}${n.signIn ? ` <a href="Login.dc.html">Sign in</a> or <a href="Register.dc.html">register</a> ${esc(n.tail)}` : ''}</p>`;
   }
   const waiting = !locked && !ready;
   const sendLabel = locked ? `${ch.label} needs an approved account` : waiting ? 'Preparing…' : `Send inquiry via ${ch.label}`;
@@ -352,7 +360,7 @@ function renderFoot() {
     <p class="icd-label" id="icd-ch-label">Send to our sales desk via</p>
     <div class="icd-channels n-${avail.length}" role="radiogroup" aria-labelledby="icd-ch-label">
       ${avail.map((c) => {
-        const lk = c.gated && !approved();
+        const lk = c.locked;
         return `<button type="button" role="radio" aria-checked="${c.key === channel}" tabindex="${c.key === channel ? 0 : -1}" class="icd-ch ${lk ? 'is-locked' : ''}" data-act="channel" data-ch="${c.key}" ${lk ? `title="${esc(c.label)} needs an approved trade account"` : ''}>
           ${lk ? `<span class="icd-ch-lock">${ICON.lock}</span>` : ''}${ICON[c.key]}<span>${esc(c.label)}</span></button>`;
       }).join('')}
@@ -364,7 +372,7 @@ function renderFoot() {
 
 function renderSent() {
   const box = panel.querySelector('.icd-sent');
-  const ch = CHANNELS.find((c) => c.key === sent.channel);
+  const ch = { label: CHANNEL_LABEL[sent.channel] || sent.channel };
   const lead = sent.channel === 'line'
     ? 'Your message is copied — paste it into the LINE chat that just opened and press send.'
     : sent.channel === 'email'
@@ -400,7 +408,7 @@ function currentMessage(items) {
   return buildMessage(items, { customer, note: readNote() });
 }
 function linkFor(key, message) {
-  return channelLink(key, message, { ...(settings || {}), inquiryEmail: contactOf('email') || undefined });
+  return channelLink(key, message, settings || {});
 }
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch {}
@@ -426,9 +434,12 @@ function openChannel(key, message) {
 function send() {
   const items = getCart();
   if (!items.length) return;
-  const ch = CHANNELS.find((c) => c.key === channel);
-  if (!ready || !ch || (ch.gated && !approved())) return;
+  const ch = channelInfo(channel);
+  if (!ready || !ch || ch.locked) return;
   const message = currentMessage(items);
+  // The answer changed under us (e.g. the channel was switched off): no
+  // half-sent inquiry — redraw with what's on offer now.
+  if (linkFor(channel, message) === '#') { channel = pickDefaultChannel(); renderFoot(); return; }
   const { ref } = pendingFor(items);
   submitInquiry(items, channel);
   try { localStorage.setItem(CHANNEL_KEY, channel); } catch {}
