@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#201d18">
 <script src="./utils/diamondLoader.js"></script>
+<script type="module" src="./utils/navMenu.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -34,7 +35,7 @@
   <nav class="nav" style="position:sticky;top:0;background:var(--color-bg);z-index:50;padding:18px clamp(20px,6vw,56px);">
     <div class="nav-brand" style="letter-spacing:.1em;"><a href="Home.dc.html" class="brand-link" aria-label="ONCD home">ONCD</a></div>
     <input type="checkbox" class="nav-check" id="navCheck" hidden>
-    <label for="navCheck" class="nav-burger" aria-label="Toggle menu"><span></span><span></span><span></span></label>
+    <label for="navCheck" class="nav-burger" aria-label="Toggle menu" role="button" tabindex="0" aria-expanded="false"><span></span><span></span><span></span></label>
     <a href="Home.dc.html">Home</a>
     <a href="Diamonds.dc.html">Diamonds</a>
     <a href="Jewelry.dc.html">Jewelry</a>

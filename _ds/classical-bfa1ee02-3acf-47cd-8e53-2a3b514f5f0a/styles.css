@@ -548,7 +548,6 @@ img,svg,video,canvas{max-width:100%;height:auto;}
 .pdp-mb::before{content:"";width:7px;height:7px;background:var(--color-mb-gold);transform:rotate(45deg);}
 .nav > a.nav-mb,.nav-link.nav-mb{color:var(--color-accent-700);font-weight:600;display:inline-flex;align-items:center;gap:6px;}
 .nav > a.nav-mb::before,.nav-link.nav-mb::before{content:"";width:6px;height:6px;background:currentColor;transform:rotate(45deg);flex:none;}
-.account-menu-link.menu-mb{font-weight:600;color:var(--color-accent-800);background:color-mix(in srgb, var(--color-mb-gold) 16%, transparent);}
 
 /* Product page offer block */
 .pdp-offer-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
@@ -660,11 +659,106 @@ img,svg,video,canvas{max-width:100%;height:auto;}
   }
   /* Login / Register: two equal buttons spanning the menu width. */
   .nav-check:checked ~ div:not(.nav-brand) > .btn{flex:1 1 0;justify-content:center;min-height:46px;}
-  /* Signed in, the avatar sits at the LEFT of the opened menu, so its
-     dropdown (anchored right:0 for the desktop header) must open rightwards
-     or it runs off the left edge of the screen. */
-  .nav > div:not(.nav-brand) div[style*="position:absolute"],
-  .nav > div:not(.nav-brand) div[style*="position: absolute"]{left:0 !important;right:auto !important;max-width:calc(100vw - 32px);}
+}
+
+/* ── Account menu (signed-in header) ───────────────────────────────────
+   Desktop: the round avatar opens a small dropdown under it.
+   Phones/tablets (inside the opened hamburger menu): the avatar becomes a
+   full-width row (avatar · name · email · chevron) and the account links
+   open in place beneath it as part of the menu — never a floating box that
+   can run off the bottom of the screen. Behaviour (Esc, keyboard, keeping
+   the opened links in view) lives in utils/navMenu.js. */
+.um{position:relative;}
+.um-btn{
+  display:flex;align-items:center;gap:12px;padding:0;margin:0;border:none;background:none;
+  color:var(--color-text);font:inherit;text-align:left;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.um-avatar{
+  flex:none;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:999px;
+  background:var(--color-accent-100);color:var(--color-accent-800);
+  font-family:var(--font-heading);font-weight:600;font-size:13px;line-height:1;
+  transition:box-shadow .18s ease;
+}
+.um-btn:hover .um-avatar,
+.um-btn[aria-expanded="true"] .um-avatar{box-shadow:0 0 0 3px color-mix(in srgb, var(--color-accent) 24%, transparent);}
+.um-btn:focus{outline:none;}
+.um-btn:focus-visible .um-avatar{outline:2px solid var(--color-accent);outline-offset:2px;}
+.um-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+.um-who,.um-chev{display:none;}
+.um-backdrop{position:fixed;inset:0;z-index:60;}
+.um-panel{
+  position:absolute;top:calc(100% + 10px);right:0;z-index:61;width:240px;max-width:calc(100vw - 32px);
+  background:var(--color-bg);border:1px solid var(--color-divider);border-radius:var(--radius-md);
+  box-shadow:var(--shadow-lg);overflow:hidden;transform-origin:top right;animation:um-pop .16s ease-out;
+}
+.um-head{padding:14px 16px;border-bottom:1px solid var(--color-divider);}
+.um-head-name{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.um-head-email{font-size:11px;opacity:.6;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.um-panel .account-menu-link{transition:background-color .12s ease;}
+.um-panel .account-menu-link:focus{outline:none;}
+.um-panel .account-menu-link:focus-visible{background:var(--color-accent-100);box-shadow:inset 3px 0 0 var(--color-accent);}
+.um-panel .um-logout{border-top:1px solid var(--color-divider);color:var(--color-accent-700);}
+@keyframes um-pop{from{opacity:0;transform:translateY(-4px) scale(.98);}to{opacity:1;transform:none;}}
+@keyframes um-drop{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:none;}}
+
+@media (max-width:1023px){
+  /* The opened menu is its own scroll area, never taller than the screen
+     (--nav-top: the nav's distance from the top, set by utils/navMenu.js),
+     and the page behind it stays put. */
+  html:has(.nav-check:checked),
+  html:has(.nav-check:checked) body{overflow:hidden;}
+  .nav:has(.nav-check:checked){
+    max-height:calc(100vh - var(--nav-top, 0px));
+    max-height:calc(100dvh - var(--nav-top, 0px));
+    overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  }
+  /* The top bar (logo · cart · close) stays pinned while the menu scrolls.
+     The logo's box paints one solid full-width band behind the whole bar
+     (spread shadow, clipped to the bar plus the nav's top padding) with a
+     hairline under it, so nothing scrolling underneath ever shows through. */
+  .nav:has(.nav-check:checked) > .nav-brand,
+  .nav:has(.nav-check:checked) > .nav-cart-mobile,
+  .nav:has(.nav-check:checked) > .nav-burger{position:sticky;top:0;z-index:3;align-self:stretch;background:var(--color-bg);}
+  .nav:has(.nav-check:checked) > .nav-brand{
+    flex:1 1 auto;display:flex;align-items:center;
+    box-shadow:0 0 0 100vmax var(--color-bg);
+    /* hairline: a border image pushed out sideways (outset is paint-only,
+       so unlike a wide pseudo-element it never makes the menu scroll
+       sideways) and 1px below the bar, onto the first link's own divider */
+    border-bottom:1px solid transparent;
+    border-image:linear-gradient(var(--color-divider),var(--color-divider)) 0 0 100% 0 / 0 0 1px 0 / 0 100vmax 1px 100vmax;
+    clip-path:inset(-24px -100vmax -1px -100vmax);
+  }
+
+  /* Account row: full width, 56px tall, name and email beside the avatar. */
+  .nav .um{flex:1 1 100%;}
+  .um-btn{width:calc(100% + 12px);min-height:56px;padding:7px 6px;margin:0 -6px;border-radius:12px;transition:background-color .15s ease;}
+  .um-btn:active{background:var(--color-surface);}
+  .um-btn:focus-visible{box-shadow:inset 0 0 0 2px var(--color-accent);}
+  .um-btn:focus-visible .um-avatar{outline:none;}
+  .um-avatar{width:42px;height:42px;font-size:14px;}
+  .um-who{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;line-height:1.3;}
+  .um-name{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .um-email{font-size:13px;color:color-mix(in srgb, var(--color-text) 62%, transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .um-chev{display:block;flex:none;color:color-mix(in srgb, var(--color-text) 60%, transparent);transition:transform .22s ease;}
+  .um-btn[aria-expanded="true"] .um-chev{transform:rotate(180deg);}
+
+  /* Links open in place, indented under the name, as menu rows. */
+  .um-backdrop{display:none;}
+  .um-panel{
+    position:static;width:auto;max-width:none;margin:2px 0 4px;padding:0 0 0 42px;
+    border:none;border-radius:0;box-shadow:none;background:transparent;overflow:visible;animation:um-drop .2s ease-out;
+  }
+  .um-head{display:none;}
+  .um-panel .account-menu-link{display:flex;align-items:center;min-height:46px;padding:10px 12px;font-size:15px;border-radius:10px;}
+  .um-panel .account-menu-link:hover{background:var(--color-accent-100);}
+  .um-panel .um-logout{border-top:none;margin-top:6px;position:relative;}
+  .um-panel .um-logout::before{content:"";position:absolute;left:12px;right:12px;top:-4px;border-top:1px solid var(--color-divider);}
+}
+@media (prefers-reduced-motion:reduce){
+  .um-panel{animation:none;}
+  .um-chev,.um-avatar,.um-btn{transition:none;}
 }
 @media (min-width:1024px) and (max-width:1439px){
   /* The full desktop nav (brand + 6 links + cart + Login + Register)
