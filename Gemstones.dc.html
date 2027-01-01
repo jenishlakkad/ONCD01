@@ -78,6 +78,9 @@ a:hover{color:var(--color-accent-700)}
 .filter-chip:has(input:checked){background:var(--color-accent);border-color:var(--color-accent);color:#fff;font-weight:600;}
 .fc-n{margin-left:6px;font-size:10.5px;opacity:.55;font-weight:500;}
 .filter-chip:has(input:checked) .fc-n{opacity:.85;}
+.filter-chip.is-off{opacity:.4;cursor:default;}
+.filter-chip.is-off:hover{border-color:var(--color-divider);}
+.filter-chip:has(input:focus-visible){outline:2px solid var(--color-accent);outline-offset:2px;}
 .filters-aside-body > div:not(.hr) + div:not(.hr){border-top:1px solid var(--color-divider);padding-top:26px;}
 
 /* ── Active filter chips (above the results grid) ─────────────────────── */
@@ -214,7 +217,7 @@ a:hover{color:var(--color-accent-700)}
         <h6 class="filter-group-head"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3h12l4 5-10 13L2 8Z"/><path d="M2 8h20M9 3 7 8l5 13 5-13-2-5"/></svg>Stone</h6>
         <div class="filter-chip-group">
           <sc-for list="{{ stoneTypes }}" as="st" hint-placeholder-count="5">
-            <label class="filter-chip"><input type="radio" name="stoneType" checked="{{ st.checked }}" onChange="{{ st.select }}"/>{{ st.name }}<sc-if value="{{ st.n }}" hint-placeholder-val="{{ false }}"><span class="fc-n">{{ st.n }}</span></sc-if></label>
+            <label class="filter-chip {{ st.disabledClass }}"><input type="radio" name="stoneType" checked="{{ st.checked }}" disabled="{{ st.disabled }}" onChange="{{ st.select }}"/>{{ st.name }}<sc-if value="{{ st.n }}" hint-placeholder-val="{{ false }}"><span class="fc-n">{{ st.n }}</span></sc-if></label>
           </sc-for>
         </div>
       </div>
@@ -224,7 +227,7 @@ a:hover{color:var(--color-accent-700)}
         <h6 class="filter-group-head"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13Z"/></svg>Color</h6>
         <div class="filter-chip-group">
           <sc-for list="{{ gemColors }}" as="c" hint-placeholder-count="5">
-            <label class="filter-chip"><input type="radio" name="gemColor" checked="{{ c.checked }}" onChange="{{ c.select }}"/>{{ c.name }}<sc-if value="{{ c.n }}" hint-placeholder-val="{{ false }}"><span class="fc-n">{{ c.n }}</span></sc-if></label>
+            <label class="filter-chip {{ c.disabledClass }}"><input type="radio" name="gemColor" checked="{{ c.checked }}" disabled="{{ c.disabled }}" onChange="{{ c.select }}"/>{{ c.name }}<sc-if value="{{ c.n }}" hint-placeholder-val="{{ false }}"><span class="fc-n">{{ c.n }}</span></sc-if></label>
           </sc-for>
         </div>
       </div>
@@ -234,7 +237,7 @@ a:hover{color:var(--color-accent-700)}
         <h6 class="filter-group-head"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12h18M7 7h10M9 17h6"/></svg>Shape / Cut</h6>
         <div class="filter-chip-group">
           <sc-for list="{{ gemShapes }}" as="s" hint-placeholder-count="4">
-            <label class="filter-chip"><input type="radio" name="gemShape" checked="{{ s.checked }}" onChange="{{ s.select }}"/>{{ s.name }}<sc-if value="{{ s.n }}" hint-placeholder-val="{{ false }}"><span class="fc-n">{{ s.n }}</span></sc-if></label>
+            <label class="filter-chip {{ s.disabledClass }}"><input type="radio" name="gemShape" checked="{{ s.checked }}" disabled="{{ s.disabled }}" onChange="{{ s.select }}"/>{{ s.name }}<sc-if value="{{ s.n }}" hint-placeholder-val="{{ false }}"><span class="fc-n">{{ s.n }}</span></sc-if></label>
           </sc-for>
         </div>
       </div>
@@ -244,7 +247,7 @@ a:hover{color:var(--color-accent-700)}
         <h6 class="filter-group-head"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>Certification</h6>
         <div class="filter-chip-group">
           <sc-for list="{{ gemCerts }}" as="ct" hint-placeholder-count="3">
-            <label class="filter-chip"><input type="radio" name="gemCert" checked="{{ ct.checked }}" onChange="{{ ct.select }}"/>{{ ct.name }}<sc-if value="{{ ct.n }}" hint-placeholder-val="{{ false }}"><span class="fc-n">{{ ct.n }}</span></sc-if></label>
+            <label class="filter-chip {{ ct.disabledClass }}"><input type="radio" name="gemCert" checked="{{ ct.checked }}" disabled="{{ ct.disabled }}" onChange="{{ ct.select }}"/>{{ ct.name }}<sc-if value="{{ ct.n }}" hint-placeholder-val="{{ false }}"><span class="fc-n">{{ ct.n }}</span></sc-if></label>
           </sc-for>
         </div>
       </div>
@@ -683,7 +686,7 @@ const groups = [
       { key: 'gemShape', value: st.gemShape, all: 'Any', options: st.shapeAttrs.map((a) => a.name), match: (p, o) => attrIs(st.shapeAttrs, o, p.shape, p.id) },
       { key: 'gemCert', value: st.gemCert, all: 'Any', options: st.certAttrs.map((a) => a.name), match: (p, o) => attrIs(st.certAttrs, o, p.certificateAuthority, p.id) },
     ];
-    const fac = F && F.facetFilter ? F.facetFilter(inOrigin, groups)
+    const fac = F && F.facetFilter ? F.facetFilter(inOrigin, groups, st.products)
       : { items: inOrigin.filter((p) => groups.every((g) => g.value === g.all || g.match(p, g.value))), counts: {} };
     const filtered = fac.items;
     const chipsOf = (g) => (F && F.facetChips

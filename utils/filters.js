@@ -32,7 +32,12 @@ export function searchMatch(item, query, getters) {
 // pass every group, plus for each group how many results each option would
 // give if picked — counted against the OTHER groups' current choices, so a
 // shopper never picks an option that leads to "no results".
-export function facetFilter(items, groups) {
+//
+// `catalog` (the page's whole product list) decides WHICH groups and
+// options the sidebar has, so typing a search or picking a pill never makes
+// filters vanish — options with nothing in the current results stay in
+// place, greyed out (see facetChips).
+export function facetFilter(items, groups, catalog) {
   const pass = groups.map((g) => items.map((p) => g.value === g.all || !!g.match(p, g.value)));
   const result = items.filter((_, i) => pass.every((a) => a[i]));
   const counts = {};
@@ -41,23 +46,45 @@ export function facetFilter(items, groups) {
     const m = new Map([[g.all, others.length]]);
     for (const o of g.options) m.set(o, others.filter((p) => g.match(p, o)).length);
     counts[g.key] = { map: m, total: others.length };
+    if (catalog) {
+      const inCatalog = new Map();
+      for (const o of g.options) {
+        const n = catalog.filter((p) => g.match(p, o)).length;
+        if (n) inCatalog.set(o, n);
+      }
+      counts[g.key].catalog = { map: inCatalog, total: catalog.length };
+    }
   });
   return { items: result, counts };
 }
 
-// The chips of one group: the "all" chip first, then every option that
-// would return something (the picked one always stays, even at 0). The
-// group is worth showing only if some option would actually narrow the
-// results — otherwise `show` is false and the page hides the whole group.
+// The chips of one group: the "all" chip first, then its options, each
+// with how many results it would give.
+// • With catalog counts (facetFilter's 3rd argument): every option the
+//   catalog has, in a fixed order; one that would give 0 right now is
+//   `disabled`. The group shows whenever it can narrow the catalog, so the
+//   sidebar looks the same while searching.
+// • Without: only options that would return something, and the group hides
+//   when none of them would narrow the results.
+// The picked option always stays, even at 0.
 export function facetChips(group, counted, onSelect) {
   const c = counted || { map: new Map(), total: 0 };
-  const opts = group.options.filter((o) => (c.map.get(o) || 0) > 0 || o === group.value);
-  const narrows = opts.some((o) => { const n = c.map.get(o) || 0; return n > 0 && n < c.total; });
-  const chips = [group.all, ...opts].map((name) => ({
-    name, n: name === group.all ? '' : String(c.map.get(name) || 0),
-    checked: group.value === name,
-    select: () => onSelect(name),
-  }));
+  const cat = c.catalog;
+  const has = (map, o) => (map.get(o) || 0) > 0;
+  const opts = group.options.filter((o) => has(cat ? cat.map : c.map, o) || o === group.value);
+  const ref = cat || c;
+  const narrows = opts.some((o) => { const n = ref.map.get(o) || 0; return n > 0 && n < ref.total; });
+  const chips = [group.all, ...opts].map((name) => {
+    const n = c.map.get(name) || 0;
+    const disabled = !!cat && name !== group.all && name !== group.value && n === 0;
+    return {
+      name, n: name === group.all ? '' : String(n),
+      checked: group.value === name,
+      disabled,
+      disabledClass: disabled ? 'is-off' : '',
+      select: () => { if (!disabled) onSelect(name); },
+    };
+  });
   return { chips, show: group.value !== group.all || narrows || opts.length > 1 };
 }
 
