@@ -51,9 +51,11 @@ export async function fetchCustomerSession() {
 }
 
 export async function logoutCustomer() {
+  // Only this device's copy: the cart stays in the account for next time.
+  // (clearCart() would also empty it in the account, on every device.)
   try {
-    const { clearCart } = await import('./cart.js');
-    clearCart();
+    const { forgetLocalCart } = await import('./cart.js');
+    forgetLocalCart();
   } catch {
     /* ignore */
   }

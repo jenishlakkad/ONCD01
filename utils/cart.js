@@ -1,7 +1,21 @@
-// Shared inquiry-cart store for the storefront pages. Persists to
-// localStorage so the cart survives reloads and stays in sync across tabs
-// (the 'storage' event) and within a tab (the 'aurum-cart-change' event
-// every page triggers after a mutation).
+// Shared Inquiry Cart store for the storefront pages.
+//
+// Guests: the cart lives in this browser (localStorage) only.
+// Signed-in customers: the cart belongs to the ACCOUNT (server, see
+// server/routes/cartPostgres.js) — the same on every device and browser
+// they sign in on. localStorage then holds a copy of it, so pages can read
+// the cart instantly (getCart() stays synchronous) and it paints before the
+// server answers. Each change is applied to that copy at once and sent to
+// the server as a single step (add / set quantity / remove / clear), and
+// the server's answer — the full current cart — replaces the copy.
+//
+// - Signing in merges the guest cart of this browser into the account.
+// - The copy is refreshed from the account on every page load and whenever
+//   the tab comes back into view, so a change on the phone shows up here.
+// - Signing out (or a session that has ended) forgets the copy, so the next
+//   person on this device doesn't see it; it's still in the account.
+// Tabs stay in sync through the 'storage' event, and pages re-read the cart
+// on 'aurum-cart-change'.
 
 import { inquiryTitle, inquirySpecRows, inquiryPriceLabel } from './inquiryItem.js';
 import { refFor, rememberNote, pendingFor } from './inquiryRef.js';
@@ -10,10 +24,19 @@ import { trackAddToCart, trackLead } from './tracking.js';
 import { lineChatUrl } from './inquiryChannels.js';
 
 const KEY = 'aurum_cart_v1';
+const OWNER_KEY = 'aurum_cart_owner'; // account id the copy belongs to (none = guest cart)
+const DIRTY_KEY = 'aurum_cart_dirty'; // a change couldn't reach the server yet
+const HINT_KEY = 'aurum_session_hint'; // set while signed in (utils/customerAuth.js)
+
+const ls = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
+};
 
 function readCart() {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = ls.get(KEY);
     const parsed = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -21,27 +44,119 @@ function readCart() {
   }
 }
 
-function writeCart(items) {
-  try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {}
+function saveLocal(items) {
+  ls.set(KEY, JSON.stringify(items));
   try { window.dispatchEvent(new CustomEvent('aurum-cart-change')); } catch {}
-  syncCartToServer(items);
 }
 
-// Fire-and-forget mirror of the cart to the server, purely so admins can see
-// it (AdminUsers.dc.html "Details" view) — localStorage above remains the
-// actual source of truth for what the customer sees. No-ops harmlessly (401)
-// for guests, same "don't wait, don't surface errors" approach as submitInquiry.
-function syncCartToServer(items) {
-  try {
-    fetch('/api/cart', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'same-origin',
-      body: JSON.stringify({
-        items: items.map((i) => ({ sku: i.sku, name: i.name, priceLabel: i.priceLabel || '', qty: i.qty || 1 })),
-      }),
-    }).catch(() => {});
-  } catch {}
+// ── Account sync ─────────────────────────────────────────────────────────
+// Every server call goes through one queue, in order, so answers can't
+// overtake each other. An answer is applied only when nothing else is
+// waiting behind it — otherwise it would briefly undo changes still on
+// their way (the last answer covers them all).
+let queue = Promise.resolve();
+let pending = 0;
+const signedIn = () => ls.get(HINT_KEY) === '1';
+const accountId = () => ls.get(OWNER_KEY);
+
+async function call(method, path, body) {
+  const res = await fetch('/api/cart' + path, {
+    method,
+    credentials: 'same-origin',
+    cache: 'no-store',
+    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  let json = null;
+  try { json = await res.json(); } catch {}
+  return { status: res.status, data: json && json.data };
+}
+
+function enqueue(task) {
+  pending++;
+  const run = queue.then(task).catch(() => {}).finally(() => { pending--; });
+  queue = run;
+  return run;
+}
+
+// The server's cart → the local copy. Product details come from the live
+// catalog; if a piece is no longer listed, the details this browser saved
+// when it was added are kept so the line still reads properly.
+function applyServerCart(data) {
+  if (!data || !Array.isArray(data.items) || pending > 1) return;
+  const local = new Map(readCart().map((i) => [i.sku, i]));
+  const items = data.items.map((it) => ({
+    sku: it.sku,
+    name: it.name || (local.get(it.sku) || {}).name || it.sku,
+    priceLabel: it.priceLabel || '',
+    qty: Number(it.qty) || 1,
+    product: it.product || (local.get(it.sku) || {}).product || null,
+  }));
+  if (JSON.stringify(items) !== JSON.stringify(readCart())) saveLocal(items);
+}
+
+const slim = (items) => items.map((i) => ({ sku: i.sku, name: i.name, priceLabel: i.priceLabel || '', qty: i.qty || 1 }));
+
+// Signed out, or the session has ended: the copy of an account's cart is
+// forgotten (a guest's own cart is left alone).
+function dropAccountCopy() {
+  if (accountId()) { ls.del(OWNER_KEY); ls.del(DIRTY_KEY); saveLocal([]); }
+}
+
+let syncQueued = false;
+let lastSync = 0;
+export function syncCart() {
+  if (!signedIn()) { dropAccountCopy(); return Promise.resolve(); }
+  if (syncQueued) return queue;
+  syncQueued = true;
+  lastSync = Date.now();
+  return enqueue(async () => {
+    syncQueued = false;
+    const got = await call('GET', '');
+    if (got.status === 401 || got.status === 403) { dropAccountCopy(); return; }
+    if (!got.data) return;
+    const id = String(got.data.customerId);
+    let data = got.data;
+    const owner = accountId();
+    if (owner !== id) {
+      // Just signed in: bring this browser's guest cart into the account.
+      // A copy left behind by a DIFFERENT account is never merged into it.
+      const guest = owner ? [] : readCart();
+      if (guest.length) {
+        const merged = await call('POST', '/merge', { items: slim(guest) });
+        if (merged.data) data = merged.data;
+      }
+      ls.set(OWNER_KEY, id);
+      ls.del(DIRTY_KEY);
+    } else if (ls.get(DIRTY_KEY)) {
+      // A change made here didn't reach the server (offline) — send it now.
+      const merged = await call('POST', '/merge', { items: slim(readCart()) });
+      if (merged.data) { data = merged.data; ls.del(DIRTY_KEY); }
+    }
+    applyServerCart(data);
+  });
+}
+
+// One change → the account. Before the account is known on this page (the
+// first moments after signing in) there's nothing to send it to yet: the
+// change is in the local copy, which the sign-in merge carries over.
+function sendChange(method, path, body) {
+  if (!signedIn()) return;
+  if (!accountId()) { syncCart(); return; }
+  enqueue(async () => {
+    let got;
+    try { got = await call(method, path, body); } catch { ls.set(DIRTY_KEY, '1'); return; }
+    if (got.status === 401 || got.status === 403) { dropAccountCopy(); return; }
+    if (got.status >= 500) { ls.set(DIRTY_KEY, '1'); return; }
+    applyServerCart(got.data);
+  });
+}
+
+// Signing out: forget this device's copy (the account keeps the cart).
+export function forgetLocalCart() {
+  ls.del(OWNER_KEY);
+  ls.del(DIRTY_KEY);
+  saveLocal([]);
 }
 
 // What the customer sees and can send: items from a catalog switched off in
@@ -81,19 +196,22 @@ export function addToCart(item) {
       product: item.product || null,
     });
   }
-  writeCart(items);
+  saveLocal(items);
+  sendChange('POST', '/items', { sku: item.sku, name: item.name, priceLabel: item.priceLabel || '', qty: item.qty || 1, mode: 'add' });
   trackAddToCart({ sku: item.sku, name: item.name, qty: item.qty || 1, product: item.product || null });
   return items;
 }
 
 export function removeFromCart(sku) {
   const items = readCart().filter(i => i.sku !== sku);
-  writeCart(items);
+  saveLocal(items);
+  sendChange('DELETE', '/items/' + encodeURIComponent(sku));
   return items;
 }
 
 export function clearCart() {
-  writeCart([]);
+  saveLocal([]);
+  sendChange('DELETE', '');
 }
 
 // Quantity from the drawer's stepper (jewelry pieces; a loose stone is one
@@ -103,7 +221,8 @@ export function setQty(sku, qty) {
   const it = items.find((i) => i.sku === sku);
   if (!it) return items;
   it.qty = Math.max(1, Math.min(99, Math.round(Number(qty) || 1)));
-  writeCart(items);
+  saveLocal(items);
+  sendChange('PATCH', '/items/' + encodeURIComponent(sku), { qty: it.qty });
   return items;
 }
 
@@ -112,7 +231,8 @@ export function restoreItem(item, index) {
   if (!item || !item.sku) return readCart();
   const items = readCart().filter((i) => i.sku !== item.sku);
   items.splice(Math.max(0, Math.min(items.length, Number(index) || 0)), 0, item);
-  writeCart(items);
+  saveLocal(items);
+  sendChange('POST', '/items', { sku: item.sku, name: item.name, priceLabel: item.priceLabel || '', qty: item.qty || 1, mode: 'set' });
   return items;
 }
 
@@ -290,4 +410,15 @@ try {
       openCartDrawer();
     });
   }
+} catch {}
+
+// Keep this page's copy in step with the account: now, whenever the tab
+// comes back into view (at most every 10 s), and when the page is restored
+// from the back/forward cache.
+try {
+  syncCart();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && Date.now() - lastSync > 10000) syncCart();
+  });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) syncCart(); });
 } catch {}
