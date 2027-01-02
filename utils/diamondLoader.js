@@ -27,6 +27,11 @@
  *    static (no animation), tone="light" (white cut lines, for use on
  *    a gold/dark button).
  *
+ * 3. <oncd-logo>, the ONCD wordmark (see LOGO_* below):
+ *      <oncd-logo></oncd-logo>              (gold O, letters in the text colour)
+ *      <oncd-logo tone="light"></oncd-logo> (light gold O, for dark backgrounds)
+ *    It is 1.25em tall, so it follows the font-size of where it sits.
+ *
  * Respects prefers-reduced-motion: the diamond then only glows softly.
  */
 (function () {
@@ -61,6 +66,27 @@
   ];
   var TONES = ['#f8f0dd', '#efdcb0', '#e6cd93', '#d6b672'];
   var SPARKLE = 'M0-5C.4-1.4 1.4-.4 5 0 1.4.4.4 1.4 0 5-.4 1.4-1.4.4-5 0-1.4-.4-.4-1.4 0-5Z';
+
+  // ── The logo ──────────────────────────────────────────────────────────
+  // "ONCD" in Cinzel capitals (outlined, so no font download), the O cut
+  // as an oval brilliant: the facets sit inside the letter's own opening.
+  // 100 units tall. The source files (every colour, print sizes, social
+  // pictures) are in the brand/ folder, made from the same drawing.
+  var LOGO_W = 501.1;
+  var LOGO_O = 'M50.7 2.1Q65.5 2.1 76.5 8Q87.5 14 93.6 24.8Q99.7 35.6 99.7 50.1Q99.7 64.6 93.6 75.4Q87.5 86.2 76.5 92.1Q65.5 98 50.7 98Q36.2 98 25.2 92.1Q14.2 86.2 8.1 75.4Q2 64.6 2 50.1Q2 35.6 8.1 24.8Q14.2 14 25.2 8Q36.2 2.1 50.7 2.1M50.7 93.5Q61.4 93.5 69.2 88.1Q76.9 82.7 81.3 73Q85.6 63.2 85.6 50.1Q85.6 36.9 81.3 27.1Q76.9 17.4 69.2 12Q61.4 6.6 50.7 6.6Q40.3 6.6 32.5 12Q24.6 17.4 20.3 27.1Q15.9 36.9 15.9 50.1Q15.9 63.2 20.3 73Q24.6 82.7 32.5 88.1Q40.3 93.5 50.7 93.5';
+  var LOGO_FACETS = 'M57.9 28.7L67.9 41.2L67.9 58.9L57.9 71.4L43.7 71.4L33.7 58.9L33.7 41.2L43.7 28.7ZM43.7 28.7L50.8 17M50.8 17L57.9 28.7M50.8 17L38.1 11.9M50.8 17L63.5 11.9M50.8 17L50.8 8.8M57.9 28.7L69.5 26.7M69.5 26.7L67.9 41.2M69.5 26.7L63.5 11.9M69.5 26.7L81.4 34.3M69.5 26.7L74.2 20.9M67.9 41.2L77.3 50.1M77.3 50.1L67.9 58.9M77.3 50.1L81.4 34.3M77.3 50.1L81.4 65.9M77.3 50.1L83.9 50.1M67.9 58.9L69.5 73.4M69.5 73.4L57.9 71.4M69.5 73.4L81.4 65.9M69.5 73.4L63.5 88.2M69.5 73.4L74.2 79.3M57.9 71.4L50.8 83.1M50.8 83.1L43.7 71.4M50.8 83.1L63.5 88.2M50.8 83.1L38.1 88.2M50.8 83.1L50.8 91.4M43.7 71.4L32.1 73.4M32.1 73.4L33.7 58.9M32.1 73.4L38.1 88.2M32.1 73.4L20.2 65.9M32.1 73.4L27.4 79.3M33.7 58.9L24.3 50.1M24.3 50.1L33.7 41.2M24.3 50.1L20.2 65.9M24.3 50.1L20.2 34.3M24.3 50.1L17.7 50.1M33.7 41.2L32.1 26.7M32.1 26.7L43.7 28.7M32.1 26.7L20.2 34.3M32.1 26.7L38.1 11.9M32.1 26.7L27.4 20.9';
+  var LOGO_REST = 'M149.4 17L148.1 2L227.1 83.1L228.5 98L149.4 17M148.1 86.8L148.5 86.8L148.5 96.2L137.5 96.2L137.5 94.9Q137.5 94.9 138.7 94.9Q139.9 94.9 140.1 94.9Q143.3 94.9 145.7 92.5Q148.1 90.1 148.1 86.8M158 86.8L158.4 86.8Q158.4 90.1 160.7 92.5Q163.1 94.9 166.4 94.9Q166.5 94.9 167.7 94.9Q168.9 94.9 168.9 94.9L168.9 96.2L158 96.2L158 86.8M146.8 2L148.1 2L158.2 13.6L158.4 96.2L148.1 96.2L148.1 18.4Q148.1 11.5 147.4 6.7Q146.8 2 146.8 2M218.2 4L228.3 4L228.3 81.2Q228.3 85.6 228.7 89.5Q229 93.4 229.3 95.7Q229.6 98 229.6 98L228.5 98L218.2 86.3L218.2 4M227.9 4L238.9 4L238.9 5.3Q238.9 5.3 237.7 5.3Q236.5 5.3 236.5 5.3Q233.2 5.3 230.8 7.6Q228.5 9.9 228.3 13.3L227.9 13.3L227.9 4M207.5 5.3L207.5 4L218.4 4L218.4 13.3L218.2 13.3Q218.1 9.9 215.7 7.6Q213.4 5.3 210 5.3Q210 5.3 208.8 5.3Q207.6 5.3 207.5 5.3M363.5 57.7L364.6 57.7L363.9 79.1Q360.6 84.5 355.5 88.7Q350.5 93 343.3 95.5Q336.2 98 326.9 98Q312.4 97.9 301.3 92Q290.1 86.2 283.9 75.4Q277.7 64.7 277.7 49.9Q277.7 35.4 283.9 24.7Q290 14 301.1 8Q312.3 2.1 327.5 2.1Q337.5 2.1 345.6 4.5Q353.6 7 359.3 10.5L361.1 30.4L359.9 30.4Q356.8 18.3 348.2 12.5Q339.5 6.6 328.1 6.6Q316.7 6.6 308.6 11.9Q300.4 17.3 295.9 26.9Q291.4 36.6 291.4 49.8Q291.4 62.8 295.8 72.6Q300.3 82.3 308.2 87.8Q316.2 93.3 326.9 93.5Q336.5 93.5 344.1 90.1Q351.8 86.7 356.8 78.9Q361.8 71 363.5 57.7M420 4L450.7 4Q465.3 4 476.2 9.6Q487 15.3 493 25.7Q499.1 36.1 499.1 50.1Q499.1 64 493 74.4Q487 84.7 476.2 90.4Q465.3 96.2 450.7 96.2L421.5 96.2L421.3 91.7Q422.7 91.7 425.9 91.7Q429.1 91.7 433.3 91.7Q437.5 91.7 441.4 91.7Q445.2 91.7 447.7 91.7Q450.2 91.7 450.2 91.7Q460.9 91.7 468.8 86.6Q476.7 81.4 481 72.1Q485.4 62.7 485.4 50.1Q485.4 37.4 481 28.1Q476.7 18.7 468.8 13.6Q460.9 8.4 450.2 8.4Q450.2 8.4 447.6 8.4Q444.9 8.4 440.9 8.4Q436.9 8.4 432.6 8.4Q428.3 8.4 424.8 8.4Q421.3 8.4 420 8.4L420 4M415.2 4L427.4 4L427.4 96.2L415.2 96.2L415.2 4M415.2 86.6L415.5 86.6L415.5 96.2L405 96.2L405 94.9Q405 94.9 405.9 94.9Q406.7 94.9 406.7 94.9Q410.1 94.9 412.6 92.4Q415 90 415.2 86.6M415.5 4L415.5 13.6L415.2 13.6Q415.2 10.1 412.6 7.7Q410.1 5.3 406.7 5.3Q406.7 5.3 405.9 5.3Q405.1 5.3 405.1 5.3L405 4';
+  // label: the accessible name ("ONCD"); none = decorative (aria-hidden).
+  function logoSvg(cls, label) {
+    var a11y = label ? 'role="img" aria-label="' + label + '"' : 'aria-hidden="true"';
+    return '<svg class="' + cls + '" viewBox="0 0 ' + LOGO_W + ' 100" ' + a11y + ' focusable="false">' +
+      '<path class="lo" d="' + LOGO_O + '"/><path class="lf" d="' + LOGO_FACETS + '"/><path class="lr" d="' + LOGO_REST + '"/></svg>';
+  }
+  // Colours read the site's tokens, with the brand values as fallback.
+  var LOGO_CSS =
+    '.lo{fill:var(--color-accent,' + GOLD + ')}' +
+    '.lf{fill:none;stroke:var(--color-accent,' + GOLD + ');stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}' +
+    '.lr{fill:currentColor}';
 
   var uid = 0;
   function diamondSvg(size) {
@@ -139,7 +165,8 @@
       '#oncd-boot.is-done{opacity:0;visibility:hidden;pointer-events:none}' +
       '#oncd-boot .ob-inner{display:flex;flex-direction:column;align-items:center;gap:18px;opacity:0;' +
         'animation:ob-in .5s ease .25s forwards}' +
-      '#oncd-boot .ob-word{font-size:13px;letter-spacing:.42em;margin-right:-.42em;color:' + INK + ';opacity:.78}' +
+      '#oncd-boot .ob-logo{display:block;height:20px;width:auto;overflow:visible;color:' + INK + '}' +
+      LOGO_CSS.replace(/(^|})\./g, '$1#oncd-boot .ob-logo .') +
       '#oncd-boot .ob-slow{display:none;flex-direction:column;align-items:center;gap:12px;margin-top:6px;' +
         'font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:' + INK + ';text-align:center;padding:0 24px}' +
       '#oncd-boot.is-slow .ob-slow{display:flex}' +
@@ -160,7 +187,7 @@
     el.setAttribute('aria-label', 'Loading');
     el.innerHTML =
       '<div class="ob-inner">' + diamondSvg(64) +
-        '<div class="ob-word">ONCD</div>' +
+        logoSvg('ob-logo') +
         '<div class="ob-slow"><span>This is taking longer than usual.</span>' +
         '<button type="button">Reload page</button></div>' +
       '</div>';
@@ -294,6 +321,29 @@
     customElements.define('oncd-loader', OncdLoader);
   }
 
+  // ── 3. <oncd-logo> element ────────────────────────────────────────────
+  function defineLogo() {
+    if (!window.customElements || customElements.get('oncd-logo')) return;
+    var LOGO_ELEMENT_CSS =
+      ':host{display:inline-block;vertical-align:middle;height:1.25em;aspect-ratio:' + LOGO_W + '/100;line-height:0;color:inherit}' +
+      ':host([hidden]){display:none}' +
+      'svg{display:block;width:100%;height:100%;overflow:visible}' +
+      LOGO_CSS +
+      ':host([tone="light"]) .lo{fill:var(--color-accent-300,' + GOLD_LIGHT + ')}' +
+      ':host([tone="light"]) .lf{stroke:var(--color-accent-300,' + GOLD_LIGHT + ')}';
+    class OncdLogo extends HTMLElement {
+      connectedCallback() {
+        if (this.shadowRoot) return;
+        // The name lives on the inner <svg>: the page runtime resets the
+        // element's own attributes to the template's. A link around it
+        // (aria-label="ONCD home") names itself.
+        this.attachShadow({ mode: 'open' }).innerHTML = '<style>' + LOGO_ELEMENT_CSS + '</style>' + logoSvg('logo', 'ONCD');
+      }
+    }
+    customElements.define('oncd-logo', OncdLogo);
+  }
+
   startOverlay();
   defineElement();
+  defineLogo();
 })();
