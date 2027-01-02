@@ -4,7 +4,7 @@ const { asyncRoute, ApiError } = require('../middleware/errorHandler');
 const { applyPriceVisibility } = require('../lib/priceVisibility');
 const { serializeProduct } = require('../lib/serializeProduct');
 const { getVariants, batchVariants } = require('../lib/productVariants');
-const { loadPriceContext, buildEnrichmentLookup, publicOfferFor, publicWhere, memberBadgeFor } = require('../lib/publicProducts');
+const { loadPriceContext, buildEnrichmentLookup, publicOfferFor, publicBadgeFor, publicWhere, memberBadgeFor } = require('../lib/publicProducts');
 const { onlyExclusiveSql } = require('../lib/exclusive');
 const { resolveOffer, variantSalePrice, bannersFor } = require('../lib/offers');
 const { orderCatalog } = require('../lib/catalogOrder');
@@ -50,7 +50,7 @@ router.get('/', asyncRoute(async (req, res) => {
     const { category: cat, subcategory: sub, media } = lookupFor(row);
     const variants = variantsMap.get(Number(row.id)) || [];
     const offer = publicOfferFor(row, masked, ctx);
-    return serializeProduct({ ...masked, id: Number(row.id) }, { category: cat, subcategory: sub, media, variants, offer, memberBadge });
+    return serializeProduct({ ...masked, id: Number(row.id) }, { category: cat, subcategory: sub, media, variants, offer, memberBadge, badge: publicBadgeFor(row, ctx) });
   });
   // Live sales flagged to show a banner, when they discount something here.
   const countsBySale = new Map();
@@ -108,13 +108,13 @@ router.get('/:sku', asyncRoute(async (req, res) => {
     salePrice: masked.priceVisible ? variantSalePrice(v.price, rawOffer) : null,
     coverMediaId: v.cover_media_id ? Number(v.cover_media_id) : null,
   }));
-  const product = serializeProduct({ ...masked, id: Number(row.id) }, { category, subcategory, media, variants, offer, memberBadge });
+  const product = serializeProduct({ ...masked, id: Number(row.id) }, { category, subcategory, media, variants, offer, memberBadge, badge: publicBadgeFor(row, ctx) });
 
   // No subcategory in the related shape (only { category, media }).
   const related = relatedRows.map((r) => {
     const m = applyPriceVisibility(r, mode, viewer, pricesEnabled);
     const { category: rCategory, media: rMedia } = lookupFor(r);
-    return serializeProduct({ ...m, id: Number(r.id) }, { category: rCategory, media: rMedia, offer: publicOfferFor(r, m, ctx), memberBadge });
+    return serializeProduct({ ...m, id: Number(r.id) }, { category: rCategory, media: rMedia, offer: publicOfferFor(r, m, ctx), memberBadge, badge: publicBadgeFor(r, ctx) });
   });
 
   res.json({ data: { ...product, related } });

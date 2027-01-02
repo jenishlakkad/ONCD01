@@ -10,7 +10,11 @@
 // Exclusive Collection (lib/exclusive.js): only members ever receive an
 // exclusive row, and only then does the product carry `memberBadge` (the
 // card/page badge text). Regular visitors' JSON has no such key at all.
-function serializeProduct(row, { category, subcategory, media, variants, offer, admin, memberBadge } = {}) {
+//
+// `badge` is the product badge shown right now (lib/productBadges.js
+// resolveBadge: { key, label, icon } or null). Admin responses also carry
+// `badgeChoice` — what was picked for the product ('' = automatic).
+function serializeProduct(row, { category, subcategory, media, variants, offer, admin, memberBadge, badge } = {}) {
   const out = {
     id: row.id,
     sku: row.sku,
@@ -47,12 +51,14 @@ function serializeProduct(row, { category, subcategory, media, variants, offer, 
     priceVisibilityOverride: row.price_visibility || '',
     media: media || [],
     offer: offer || null,
+    badge: badge || null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
   if (row.exclusive === true && memberBadge) out.memberBadge = memberBadge;
   if (admin) {
     out.exclusive = row.exclusive === true;
+    out.badgeChoice = row.badge == null ? '' : String(row.badge);
     out.discountType = row.discount_type || '';
     out.discountValue = row.discount_value === null || row.discount_value === undefined ? null : Number(row.discount_value);
     out.discountLabel = row.discount_label || '';

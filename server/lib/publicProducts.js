@@ -5,6 +5,7 @@ const { serializeProduct } = require('./serializeProduct');
 const { toPublicMediaUrl, toPublicPreviewUrl } = require('./mediaUrl');
 const { loadLivePromotions, resolveOffer, buildPublicOffer } = require('./offers');
 const { visibleSql, collectionLabels } = require('./exclusive');
+const { badgeSettings, resolveBadge } = require('./productBadges');
 
 // Shared building blocks for every PUBLIC (storefront-facing) product
 // response — the catalog routes (routes/productsPostgres.js) and the
@@ -113,12 +114,12 @@ async function buildEnrichmentLookup(rows) {
 // is signed in.
 async function loadPriceContext(req) {
   const customerId = (req.session && req.session.customerId) || null;
-  const [row, customer, promotions] = await Promise.all([publicCache.get(
+  const [row, customer, promotions, badges] = await Promise.all([publicCache.get(
     `SELECT EXISTS (SELECT 1 FROM site_settings WHERE id = 1) AS has_settings,
             (SELECT price_mode FROM site_settings WHERE id = 1) AS price_mode,
             EXISTS (SELECT 1 FROM feature_flags WHERE key = 'prices') AS has_prices_flag,
             (SELECT enabled FROM feature_flags WHERE key = 'prices') AS prices_enabled`
-  ), customerId ? db.get('SELECT status FROM customers WHERE id = $1', [customerId]) : null, loadLivePromotions()]);
+  ), customerId ? db.get('SELECT status FROM customers WHERE id = $1', [customerId]) : null, loadLivePromotions(), badgeSettings()]);
   return {
     mode: row.has_settings ? row.price_mode : 'approved',
     viewer: customerId && customer ? { type: 'customer', status: customer.status } : null,
@@ -126,6 +127,8 @@ async function loadPriceContext(req) {
     // Live sales + one "now" per request, so every product in a response
     // is judged against the same instant (lib/offers.js).
     promotions,
+    // Product badge settings (lib/productBadges.js), judged against `now`.
+    badges,
     now: new Date(),
   };
 }
@@ -135,6 +138,12 @@ async function loadPriceContext(req) {
 function publicOfferFor(row, masked, ctx) {
   if (!ctx || !ctx.pricesEnabled) return null;
   return buildPublicOffer(resolveOffer(row, ctx.promotions || [], ctx.now || new Date()), row, !!masked.priceVisible);
+}
+
+// The product badge for a RAW products row (the badge column and the
+// automatic rules read the unmasked row; nothing price-related is involved).
+function publicBadgeFor(row, ctx) {
+  return resolveBadge(row, ctx && ctx.badges, ctx && ctx.now);
 }
 
 // Price-masks, enriches and serializes raw product rows for a public
@@ -148,7 +157,7 @@ async function serializePublicRows(req, rows, priceContext) {
   return rows.map((row) => {
     const masked = applyPriceVisibility(row, ctx.mode, ctx.viewer, ctx.pricesEnabled);
     const { category, subcategory, media } = lookupFor(row);
-    return serializeProduct({ ...masked, id: Number(row.id) }, { category, subcategory, media, offer: publicOfferFor(row, masked, ctx), memberBadge });
+    return serializeProduct({ ...masked, id: Number(row.id) }, { category, subcategory, media, offer: publicOfferFor(row, masked, ctx), memberBadge, badge: publicBadgeFor(row, ctx) });
   });
 }
 
@@ -165,5 +174,6 @@ module.exports = {
   buildEnrichmentLookup,
   loadPriceContext,
   publicOfferFor,
+  publicBadgeFor,
   serializePublicRows,
 };

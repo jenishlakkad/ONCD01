@@ -3,7 +3,8 @@ const { applyPriceVisibility } = require('./priceVisibility');
 const { loadLivePromotions } = require('./offers');
 const { serializeProduct } = require('./serializeProduct');
 const { toPublicMediaUrl, toPublicPreviewUrl } = require('./mediaUrl');
-const { PUBLIC_FROM, PUBLIC_WHERE, publicOfferFor, memberBadgeFor } = require('./publicProducts');
+const { PUBLIC_FROM, PUBLIC_WHERE, publicOfferFor, publicBadgeFor, memberBadgeFor } = require('./publicProducts');
+const { badgeSettings } = require('./productBadges');
 const { getMessagingSchema, NEWSLETTER_SUBJECT } = require('./messaging');
 const { customerCode } = require('./customerCode');
 const { customerView, visibleSqlFor, getExclusiveSchema } = require('./exclusive');
@@ -129,6 +130,7 @@ function serializeProducts(rows, priceContext, memberBadge) {
       media: trimMedia(row.media),
       offer: publicOfferFor(row, masked, priceContext),
       memberBadge,
+      badge: publicBadgeFor(row, priceContext),
     });
   }
   return out;
@@ -151,6 +153,7 @@ async function loadAccountSnapshot(customerId) {
     viewer: { type: 'customer', status: me.status },
     pricesEnabled: !row.has_prices_flag || !!row.prices_enabled,
     promotions: await loadLivePromotions(),
+    badges: await badgeSettings(),
     now: new Date(),
   };
   return {

@@ -31,6 +31,7 @@ const {
 // it has no database dependency, so nothing about it needs a Postgres variant.
 
 const { getExclusiveSchema } = require('../lib/exclusive');
+const { badgeSettings, resolveBadge, cleanChoice, choiceLabel, getBadgeSchema } = require('../lib/productBadges');
 const router = express.Router();
 const upload = makeUploader('products');
 const importUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
@@ -46,6 +47,7 @@ const FIELDS = [
   'price_per_carat', 'total_price', 'price_visibility',
   ...PRODUCT_OFFER_COLUMNS,
   'exclusive',
+  'badge',
 ];
 
 function pickBody(body) {
@@ -102,6 +104,22 @@ async function applyExclusive(b) {
   b.exclusive = on;
 }
 
+// Product badge (lib/productBadges.js): '' = automatic, a badge key, or
+// 'none'. Before its SQL has been run "automatic" is simply dropped and a
+// real choice is refused with the way forward, like the switches above.
+async function applyBadge(b) {
+  if (b.badge === undefined) return;
+  const value = cleanChoice(b.badge);
+  if (value === undefined) throw new ApiError(400, 'Pick a badge from the list.');
+  const schema = await getBadgeSchema();
+  if (!schema.ready) {
+    delete b.badge;
+    if (value) throw new ApiError(409, 'Choosing a badge needs a one-time database update first. Open Products › Badges for the SQL to run.');
+    return;
+  }
+  b.badge = value;
+}
+
 // NOTE: both `AS sortOrder` and `AS originalName` must be double-quoted —
 // unquoted, Postgres would fold them to `sortorder`/`originalname`, silently
 // breaking every r.sortOrder / r.originalName read below.
@@ -122,7 +140,7 @@ async function fullProducts(rows) {
   const idSet = (key) => [...new Set(rows.map((r) => r[key]).filter((v) => v !== null && v !== undefined).map(String))];
   const variantRows = db.all('SELECT * FROM product_variants WHERE product_id = ANY($1::bigint[])', [ids])
     .catch((err) => { if (err && err.code === '42P01') return []; throw err; });
-  const [cats, subs, mediaRows, rawVariants, promos] = await Promise.all([
+  const [cats, subs, mediaRows, rawVariants, promos, badges] = await Promise.all([
     idSet('category_id').length ? db.all('SELECT id, name FROM categories WHERE id = ANY($1::bigint[])', [idSet('category_id')]) : [],
     idSet('subcategory_id').length ? db.all('SELECT id, name FROM subcategories WHERE id = ANY($1::bigint[])', [idSet('subcategory_id')]) : [],
     db.all(
@@ -132,6 +150,7 @@ async function fullProducts(rows) {
     ),
     variantRows,
     loadLivePromotions(),
+    badgeSettings(),
   ]);
   const catById = new Map(cats.map((c) => [Number(c.id), { id: Number(c.id), name: c.name }]));
   const subById = new Map(subs.map((c) => [Number(c.id), { id: Number(c.id), name: c.name }]));
@@ -159,6 +178,8 @@ async function fullProducts(rows) {
       category: row.category_id != null ? catById.get(Number(row.category_id)) || null : null,
       subcategory: row.subcategory_id != null ? subById.get(Number(row.subcategory_id)) || null : null,
       media: mediaBy.get(id) || [], variants: variantsBy.get(id) || [], offer, admin: true,
+      // The badge customers see right now (the list shows it).
+      badge: resolveBadge(row, badges, now),
     });
   });
 }
@@ -264,6 +285,7 @@ router.post('/', asyncRoute(async (req, res) => {
   if (dup) throw new ApiError(409, `A product with SKU ${b.sku} already exists.`);
   await applyOwnDiscount(b, null);
   await applyExclusive(b);
+  await applyBadge(b);
   await applyCatalogRules(b, null);
 
   const cols = Object.keys(b);
@@ -287,6 +309,7 @@ router.put('/:id', asyncRoute(async (req, res) => {
   }
   await applyOwnDiscount(b, existing);
   await applyExclusive(b);
+  await applyBadge(b);
   await applyCatalogRules(b, existing);
   const cols = Object.keys(b);
   if (cols.length) {
@@ -304,6 +327,8 @@ router.put('/:id', asyncRoute(async (req, res) => {
   else if (featuredChanged && cols.length === 1) action = b.featured ? 'Featured product on homepage' : 'Removed product from homepage Featured';
   else if (b.exclusive !== undefined && b.exclusive !== (existing.exclusive === true) && cols.length === 1) {
     action = b.exclusive ? 'Added product to Exclusive Collection' : 'Removed product from Exclusive Collection';
+  } else if (b.badge !== undefined && (b.badge || null) !== (existing.badge || null) && cols.length === 1) {
+    action = `Set product badge: ${choiceLabel(b.badge)}`;
   }
   await writeAudit({ actor: req.adminUser.full_name, action, target: row.sku, module: 'Products' });
   res.json({ data: await fullProduct(row) });

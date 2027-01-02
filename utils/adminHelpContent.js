@@ -157,9 +157,16 @@ export const HELP = {
         '**Import Excel** shows a preview first — new, updated, unchanged and any problems — before anything is saved.',
       ] },
       { h: 'Working with many products', icon: '☰', items: [
-        'Tick products (or a whole page) to **Make Active / Hide**, **★ Feature** on the homepage, make Exclusive, set price visibility, add a **Discount…** or **Delete**.',
-        'Filter by status, featured, on sale, exclusive, category, missing photos or metal; search by SKU, category or specs.',
+        'Tick products (or a whole page) to **Make Active / Hide**, **★ Feature** on the homepage, make Exclusive, set price visibility, add a **Discount…**, **Set badge…** or **Delete**.',
+        'Filter by status, featured, on sale, exclusive, badge, category, missing photos or metal; search by SKU, category or specs.',
         '**Active** products are on the site; **Hidden** ones stay here only.',
+      ] },
+      { h: 'Badges (Best Seller, New Arrival…)', icon: '✦', items: [
+        'A small label on the product photo — on catalog cards, the homepage and the product page. Each product shows at most one.',
+        '**Pick one** in the product’s Edit form (Badge), or tick products and use **Set badge…**. Choose “No badge” to keep a product free of any badge.',
+        '**Automatic badges**: “New Arrival” on pieces added in the last few days, and “Certified” on pieces with a lab certificate. A badge you pick replaces them.',
+        'The **Badges** button at the top switches all badges on or off for the whole website and sets the automatic ones. The **sale ribbon is separate** — it always shows on offers.',
+        'In the list, a dashed badge is automatic; a greyed one is hidden because badges are switched off.',
       ] },
       { h: 'Dropdowns come from your lists', icon: '⇄', items: [
         'Collection, Piece type and Stone come from [Categories](AdminCategories.dc.html).',

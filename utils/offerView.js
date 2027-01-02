@@ -93,7 +93,22 @@
     };
   }
 
+  // The product badge ("Best Seller", "New Arrival"…) for a card or page.
+  // The server decides which one applies (server/lib/productBadges.js) —
+  // this only turns it into template values. The icon name picks a
+  // stylesheet class (.fb-star…), so only plain lowercase names are used.
+  function badge(p) {
+    var b = (p && p.badge) || null;
+    var label = b && typeof b.label === 'string' ? b.label : '';
+    return {
+      hasFb: !!label,
+      fbLabel: label,
+      fbClass: label && /^[a-z]+$/.test(b.icon || '') ? 'fb-' + b.icon : '',
+    };
+  }
+
   window.oncdOffer = view;
+  window.oncdBadge = badge;
   window.oncdOfferEndsText = endsText;
   window.oncdOfferCountdown = countdown;
 })();

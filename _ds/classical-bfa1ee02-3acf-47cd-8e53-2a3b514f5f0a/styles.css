@@ -549,6 +549,67 @@ img,svg,video,canvas{max-width:100%;height:auto;}
 .nav > a.nav-mb,.nav-link.nav-mb{color:var(--color-accent-700);font-weight:600;display:inline-flex;align-items:center;gap:6px;}
 .nav > a.nav-mb::before,.nav-link.nav-mb::before{content:"";width:6px;height:6px;background:currentColor;transform:rotate(45deg);flex:none;}
 
+/* ── Product badges (server/lib/productBadges.js) ──────────────────────
+   "Best Seller", "New Arrival"… — at most one per product, chosen in
+   Admin › Products. Champagne with a gold line icon: reads as a mark of
+   distinction next to the wine-red sale ribbon (which always stays on
+   top) and the onyx members' badge, without shouting. The flags column
+   holds both, top-left of the photo, clear of the save heart. */
+.card-flags{
+  position:absolute;top:10px;left:0;right:8px;z-index:2;pointer-events:none;
+  display:flex;flex-direction:column;align-items:flex-start;gap:10px;
+}
+.card-flags > .offer-ribbon{position:static;}
+/* Only the top row shares its height with the save heart; a badge under
+   the sale ribbon sits below the heart and may use the card's width. */
+.card-flags > :first-child{max-width:calc(100% - 38px);}
+@media (min-width:480px){ .card-flags{top:12px;gap:8px;} .card-flags > :first-child{max-width:calc(100% - 44px);} }
+.feat-badge{
+  display:inline-flex;align-items:center;gap:5px;max-width:100%;box-sizing:border-box;
+  background:linear-gradient(100deg,#fdf8ea 0%,#f4e6c2 100%);color:#59421a;
+  border:1px solid rgba(156,122,46,.42);border-left:0;border-radius:0 999px 999px 0;
+  font-family:var(--font-body);font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;line-height:1;
+  padding:5px 10px 5px 8px;white-space:nowrap;
+  box-shadow:0 2px 7px rgba(74,54,14,.16);
+}
+.feat-badge::before,.pdp-feat::before{
+  content:"";flex:none;width:11px;height:11px;background:#9c7a2e;
+  -webkit-mask:var(--fb-icon) center/contain no-repeat;mask:var(--fb-icon) center/contain no-repeat;
+}
+.fb-t{min-width:0;overflow:hidden;text-overflow:ellipsis;}
+/* Very small phones (2 cards ≈ 140px wide): a touch tighter so even
+   "Limited Edition" fits beside the save heart. */
+@media (max-width:359px){
+  .feat-badge{font-size:8.5px;letter-spacing:.05em;padding:4px 8px 4px 6px;gap:4px;}
+  .feat-badge::before{width:9px;height:9px;}
+}
+@media (min-width:480px){
+  .feat-badge{font-size:10.5px;padding:6px 12px 6px 10px;gap:6px;}
+  .feat-badge::before{width:12px;height:12px;}
+}
+/* Product page: the same badge as a pill beside the members' one. */
+.pdp-tags{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0;}
+.pdp-tags .pdp-mb{margin-bottom:0;}
+.pdp-feat{
+  display:inline-flex;align-items:center;gap:7px;
+  background:linear-gradient(100deg,#fdf8ea 0%,#f4e6c2 100%);color:#59421a;
+  border:1px solid rgba(156,122,46,.42);border-radius:999px;
+  font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;line-height:1;
+  padding:6px 13px 6px 11px;
+}
+.pdp-feat::before{width:13px;height:13px;}
+.fb-star{--fb-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3 1.1-6.4-4.7-4.6 6.5-.9z'/%3E%3C/svg%3E");}
+.fb-trend{--fb-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17l6-6 4 4 8-8'/%3E%3Cpath d='M15 7h6v6'/%3E%3C/g%3E%3C/svg%3E");}
+.fb-gem{--fb-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 3.5h11L21 9l-9 11.5L3 9z'/%3E%3Cpath d='M3 9h18M9.5 3.5L12 9l2.5-5.5M12 9v11.5'/%3E%3C/g%3E%3C/svg%3E");}
+.fb-spark{--fb-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 1.5c.7 5.2 2.8 7.6 9 10.5-6.2 2.9-8.3 5.3-9 10.5-.7-5.2-2.8-7.6-9-10.5 6.2-2.9 8.3-5.3 9-10.5z'/%3E%3C/svg%3E");}
+.fb-hourglass{--fb-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12M6 21h12'/%3E%3Cpath d='M8 3v3.5L12 12l4-5.5V3M8 21v-3.5L12 12l4 5.5V21'/%3E%3C/g%3E%3C/svg%3E");}
+.fb-truck{--fb-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.5h11v9.5h-11zM13.5 10h4l3.5 3.5V16h-7.5'/%3E%3Ccircle cx='6.5' cy='18' r='1.8'/%3E%3Ccircle cx='17' cy='18' r='1.8'/%3E%3C/g%3E%3C/svg%3E");}
+.fb-craft{--fb-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.5 3.5l7 7-2.5 2.5-7-7zM11.5 8l-8 8a2.1 2.1 0 0 0 3 3l8-8'/%3E%3C/g%3E%3C/svg%3E");}
+.fb-gift{--fb-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5h17v4h-17zM5 12.5h14V21H5zM12 8.5V21'/%3E%3Cpath d='M12 8.5C10.5 4.5 6.5 4 6.5 6.5S10 8.5 12 8.5zM12 8.5c1.5-4 5.5-4.5 5.5-2S14 8.5 12 8.5z'/%3E%3C/g%3E%3C/svg%3E");}
+.fb-new{--fb-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M9.5 2.5c.6 4.4 2.4 6.5 7.5 9-5.1 2.5-6.9 4.6-7.5 9-.6-4.4-2.4-6.5-7.5-9 5.1-2.5 6.9-4.6 7.5-9zM18.5 13c.3 2.1 1.1 3.1 3.5 4.3-2.4 1.2-3.2 2.2-3.5 4.2-.3-2-1.1-3-3.5-4.2 2.4-1.2 3.2-2.2 3.5-4.3z'/%3E%3C/svg%3E");}
+.fb-shield{--fb-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.8l8 3v6.1c0 4.6-3.4 8.4-8 9.3-4.6-.9-8-4.7-8-9.3V5.8z'/%3E%3Cpath d='M8.5 12.2l2.5 2.5 4.6-5'/%3E%3C/g%3E%3C/svg%3E");}
+@media (forced-colors:active){ .feat-badge,.pdp-feat{border:1px solid CanvasText;} .feat-badge::before,.pdp-feat::before{background:CanvasText;} }
+
 /* Product page offer block */
 .pdp-offer-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
 .offer-pill{

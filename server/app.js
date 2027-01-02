@@ -55,6 +55,7 @@ app.use('/api/admin/products', require('./routes/adminProductsPostgres'));
 app.use('/api/admin/offers', require('./routes/adminOffersPostgres'));
 app.use('/api/admin/catalog-order', require('./routes/adminCatalogOrderPostgres'));
 app.use('/api/admin/exclusive', require('./routes/adminExclusivePostgres'));
+app.use('/api/admin/product-badges', require('./routes/adminProductBadgesPostgres'));
 app.use('/api/admin/categories', require('./routes/adminCategoriesPostgres'));
 app.use('/api/admin/attributes', require('./routes/adminAttributesPostgres'));
 app.use('/api/admin', require('./routes/adminProductTypesPostgres'));

@@ -70,6 +70,50 @@ a:hover{color:var(--color-accent-700)}
 .imp-more{font-size:12px;opacity:.6;padding:2px 2px 0;}
 .imp-note{font-size:12.5px;padding:10px 12px;border-radius:8px;background:var(--color-surface);margin-top:12px;line-height:1.5;}
 .imp-err{font-size:13px;padding:12px 14px;border-radius:8px;background:#fbe9e5;color:#8d2c1a;line-height:1.5;}
+/* ── Product badges (Products › Badges; server/lib/productBadges.js) ─── */
+.pdp-feat.fb-mini{font-size:9.5px;padding:3px 8px 3px 7px;gap:5px;letter-spacing:.08em;vertical-align:1px;margin-left:7px;}
+.pdp-feat.fb-mini::before{width:10px;height:10px;}
+.pdp-feat.fb-mini.is-auto{background:transparent;border-style:dashed;}
+.pdp-feat.fb-mini.is-off{opacity:.45;filter:grayscale(.7);}
+.fb-box{margin-top:14px;border:1px solid var(--color-divider);border-radius:10px;padding:12px 16px;background:var(--color-surface);}
+.fb-box-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.fb-preview{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;}
+.fb-preview .pdp-feat{margin:0;}
+.fb-preview-none{opacity:.6;}
+.link-btn{background:none;border:none;padding:0;font:inherit;font-size:12px;color:var(--color-accent);cursor:pointer;}
+.link-btn:hover{color:var(--color-accent-700);text-decoration:underline;}
+.bd-intro{font-size:13px;line-height:1.55;opacity:.8;margin:2px 0 14px;}
+.bd-top{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:start;}
+.bd-demo{position:relative;width:170px;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid var(--color-divider);
+  background:radial-gradient(circle at 50% 58%,#fff 0 30%,#f3eee4 31% 100%);}
+.bd-demo .card-flags{max-width:none;}
+.bd-demo-stone{position:absolute;left:50%;top:58%;width:54px;height:54px;transform:translate(-50%,-50%);opacity:.9;}
+.bd-demo-cap{display:block;text-align:center;font-size:11px;opacity:.55;margin-top:6px;}
+.bd-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid var(--color-divider);}
+.bd-row strong{display:block;font-size:13.5px;}
+.bd-help{display:block;font-size:12px;opacity:.7;margin-top:3px;line-height:1.5;}
+.bd-master{border:1px solid var(--color-divider);border-radius:10px;padding:12px 14px;background:var(--color-surface);margin-bottom:6px;}
+.bd-master.on{background:#fbf5e6;border-color:#e6d3a4;}
+.bd-sec{transition:opacity .2s;}
+.bd-sec.is-off{opacity:.45;}
+.bd-h{margin:16px 0 2px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.65;}
+.bd-days{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:12.5px;}
+.bd-days .input{width:74px;padding:5px 8px;font-size:13px;}
+.bd-switch{flex:none;width:42px;height:24px;border-radius:999px;border:none;cursor:pointer;position:relative;padding:0;background:#cfc6b8;transition:background .2s;margin-top:2px;}
+.bd-switch span{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s;}
+.bd-switch.on{background:var(--color-accent-700);}
+.bd-switch.on span{left:21px;}
+.bd-switch:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px;}
+.bd-switch:disabled{cursor:not-allowed;opacity:.5;}
+.bd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:10px;}
+.bd-item{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--color-divider);border-radius:8px;padding:8px 10px;background:var(--color-bg);min-width:0;}
+.bd-item .pdp-feat{margin:0;flex:none;white-space:nowrap;}
+.bd-count{font-size:11.5px;opacity:.6;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;}
+.bd-setup{border:1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);background:var(--color-accent-100);border-radius:10px;padding:14px 16px;margin-bottom:14px;}
+.bd-setup h4{margin:0 0 4px;font-size:14.5px;}
+.bd-setup p{margin:0 0 10px;font-size:12.5px;line-height:1.5;}
+.bd-setup pre{overflow:auto;background:var(--color-bg);border:1px solid var(--color-divider);border-radius:6px;padding:10px;font-size:11.5px;margin:0 0 10px;white-space:pre;}
+@media (max-width:560px){ .bd-top{grid-template-columns:1fr;} .bd-top > div{justify-self:center;} .bd-demo{width:150px;} }
 </style>
 </helmet>
 
@@ -146,6 +190,7 @@ a:hover{color:var(--color-accent-700)}
         <label class="seg-opt"><input type="radio" name="type" checked="{{ isGemstoneTab }}" onChange="{{ selectGemstoneTab }}"/><span>{{ gemstoneTabLabel }}</span></label>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button type="button" onClick="{{ openBadges }}" class="btn btn-ghost" style="font-size:12px;padding:6px 10px;" title="Best Seller, New Arrival… labels on product photos">{{ badgesButtonLabel }}</button>
         <button type="button" onClick="{{ downloadTemplate }}" class="btn btn-ghost" style="font-size:12px;padding:6px 10px;" disabled="{{ downloadBusy }}">{{ templateLabel }}</button>
         <sc-if value="{{ hasProductsInTab }}" hint-placeholder-val="{{ true }}">
           <button type="button" onClick="{{ downloadAll }}" class="btn btn-ghost" style="font-size:12px;padding:6px 10px;" disabled="{{ downloadBusy }}">{{ exportAllLabel }}</button>
@@ -184,6 +229,16 @@ a:hover{color:var(--color-accent-700)}
         <option value="all">All media</option>
         <option value="has">Has photo/video</option>
         <option value="none">Missing photo/video</option>
+      </select>
+      <select class="input" value="{{ badgeFilter }}" onChange="{{ handleBadgeFilter }}" style="width:auto;" aria-label="Filter by badge">
+        <option value="all">All badges</option>
+        <option value="showing">Showing a badge</option>
+        <option value="notshowing">Not showing a badge</option>
+        <option value="auto">Automatic badge (New Arrival / Certified)</option>
+        <sc-for list="{{ badgeOptions }}" as="b" hint-placeholder-count="3">
+          <option value="{{ b.key }}">{{ b.filterLabel }}</option>
+        </sc-for>
+        <option value="none">Set to “No badge”</option>
       </select>
       <sc-if value="{{ isJewelryTab }}" hint-placeholder-val="{{ false }}">
         <select class="input" value="{{ metalFilter }}" onChange="{{ handleMetalFilter }}" style="width:auto;" aria-label="Filter by metal">
@@ -234,6 +289,15 @@ a:hover{color:var(--color-accent-700)}
         </select>
         <button onClick="{{ bulkApplyPriceVisibility }}" class="btn btn-ghost" style="font-size:12px;padding:5px 10px;" disabled="{{ bulkBusy }}">Apply</button>
         <button type="button" onClick="{{ openBulkDiscount }}" class="btn btn-ghost" style="font-size:12px;padding:5px 10px;" disabled="{{ bulkBusy }}">Discount…</button>
+        <select class="input" value="{{ bulkBadge }}" onChange="{{ handleBulkBadge }}" style="width:auto;font-size:12px;padding:5px 8px;" aria-label="Badge for the selected products" disabled="{{ bulkBadgeDisabled }}">
+          <option value="__unset">Set badge…</option>
+          <sc-for list="{{ badgeOptions }}" as="b" hint-placeholder-count="3">
+            <option value="{{ b.key }}">{{ b.label }}</option>
+          </sc-for>
+          <option value="">Automatic (New Arrival / Certified)</option>
+          <option value="none">No badge</option>
+        </select>
+        <button type="button" onClick="{{ bulkApplyBadge }}" class="btn btn-ghost" style="font-size:12px;padding:5px 10px;" disabled="{{ bulkBadgeDisabled }}">Apply</button>
         <button type="button" onClick="{{ downloadSelected }}" class="btn btn-ghost" style="font-size:12px;padding:5px 10px;" disabled="{{ downloadBusy }}">{{ exportSelectedLabel }}</button>
         <button onClick="{{ clearSelection }}" class="btn btn-ghost" style="font-size:12px;padding:5px 10px;margin-left:auto;">Clear</button>
       </div>
@@ -267,7 +331,7 @@ a:hover{color:var(--color-accent-700)}
                 <div title="No photo or video yet" style="width:34px;height:34px;border-radius:6px;border:1px dashed var(--color-divider);display:flex;align-items:center;justify-content:center;opacity:.4;font-size:14px;">—</div>
               </sc-if>
             </td>
-            <td class="adm-td" style="white-space:nowrap;"><button onClick="{{ p.toggleFeatured }}" class="star-btn {{ p.starClass }}" aria-pressed="{{ p.starPressed }}" aria-label="{{ p.starAria }}" title="{{ p.starAria }}">★</button>{{ p.sku }}<sc-if value="{{ p.exclusive }}" hint-placeholder-val="{{ false }}"><span class="mb-tag" title="Exclusive Collection — members only">◆ Exclusive</span></sc-if><sc-if value="{{ p.hasMetalDots }}" hint-placeholder-val="{{ false }}"><div class="metal-dots" role="img" aria-label="{{ p.metalTitle }}" title="{{ p.metalTitle }}"><sc-for list="{{ p.metalDots }}" as="md" hint-placeholder-count="2"><span class="metal-dot" style="background:{{ md.bg }};"></span></sc-for><span class="metal-dots-note">{{ p.metalNote }}</span></div></sc-if></td>
+            <td class="adm-td" style="white-space:nowrap;"><button onClick="{{ p.toggleFeatured }}" class="star-btn {{ p.starClass }}" aria-pressed="{{ p.starPressed }}" aria-label="{{ p.starAria }}" title="{{ p.starAria }}">★</button>{{ p.sku }}<sc-if value="{{ p.exclusive }}" hint-placeholder-val="{{ false }}"><span class="mb-tag" title="Exclusive Collection — members only">◆ Exclusive</span></sc-if><sc-if value="{{ p.hasBadgeChip }}" hint-placeholder-val="{{ false }}"><span class="pdp-feat fb-mini {{ p.badgeChipClass }}" title="{{ p.badgeChipTitle }}">{{ p.badgeChipLabel }}</span></sc-if><sc-if value="{{ p.hasMetalDots }}" hint-placeholder-val="{{ false }}"><div class="metal-dots" role="img" aria-label="{{ p.metalTitle }}" title="{{ p.metalTitle }}"><sc-for list="{{ p.metalDots }}" as="md" hint-placeholder-count="2"><span class="metal-dot" style="background:{{ md.bg }};"></span></sc-for><span class="metal-dots-note">{{ p.metalNote }}</span></div></sc-if></td>
             <td class="adm-td" data-pri="2">{{ p.category }}</td>
             <td class="adm-td" style="opacity:.75;" data-pri="2">{{ p.specs }}</td>
             <td class="adm-td">
@@ -584,6 +648,30 @@ a:hover{color:var(--color-accent-700)}
             <div class="offer-preview {{ offerPreviewClass }}">{{ offerPreviewText }}</div>
           </div>
 
+          <div class="fb-box">
+            <div class="fb-box-head">
+              <h5 style="margin:0;color:var(--color-accent-700);">Badge</h5>
+              <button type="button" class="link-btn" onClick="{{ openBadges }}">Badge settings →</button>
+            </div>
+            <sc-if value="{{ badgeNotReady }}" hint-placeholder-val="{{ false }}">
+              <p class="offer-box-warn">Picking a badge needs a one-time database update first — open Badge settings for the SQL to run. Automatic badges already work.</p>
+            </sc-if>
+            <div class="field" style="margin-top:10px;margin-bottom:0;">
+              <select class="input" value="{{ form.badge }}" onChange="{{ fh.badge }}" disabled="{{ badgeNotReady }}" aria-label="Badge on this product">
+                <option value="">Automatic — New Arrival / Certified when they apply</option>
+                <sc-for list="{{ badgeOptions }}" as="b" hint-placeholder-count="3">
+                  <option value="{{ b.key }}">{{ b.optionLabel }}</option>
+                </sc-for>
+                <option value="none">No badge on this product</option>
+              </select>
+            </div>
+            <div class="fb-preview">
+              <span>{{ formBadgeLead }}</span>
+              <sc-if value="{{ formBadgeShows }}" hint-placeholder-val="{{ false }}"><span class="pdp-feat {{ formBadgeClass }}">{{ formBadgeLabel }}</span></sc-if>
+              <sc-if value="{{ formBadgeNote }}" hint-placeholder-val="{{ false }}"><span class="fb-preview-none">{{ formBadgeNote }}</span></sc-if>
+            </div>
+          </div>
+
           <div class="mb-box {{ mbBoxClass }}">
             <label class="mb-toggle">
               <input type="checkbox" checked="{{ form.exclusive }}" onChange="{{ toggleFormExclusive }}" disabled="{{ exclusiveNotReady }}"/>
@@ -603,6 +691,77 @@ a:hover{color:var(--color-accent-700)}
           <div class="dialog-actions">
             <button onClick="{{ closeDialog }}" class="btn btn-secondary">Cancel</button>
             <button onClick="{{ saveForm }}" class="btn btn-primary" disabled="{{ saveDisabled }}"><sc-if value="{{ saving }}" hint-placeholder-val="{{ false }}"><oncd-loader size="15" layout="inline" tone="light" style="margin-right:7px;"></oncd-loader></sc-if>{{ saveLabel }}</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ badgesOpen }}" hint-placeholder-val="{{ false }}">
+      <div class="dialog-backdrop" style="z-index:110;" onClick="{{ closeBadges }}">
+        <div class="dialog" role="dialog" aria-modal="true" aria-label="Product badges" style="max-width:620px;max-height:88vh;overflow:auto;" onClick="{{ stop }}">
+          <div class="dialog-title">Product badges</div>
+          <div class="bd-top">
+            <p class="bd-intro">Small labels on product photos, like “Best Seller” or “New Arrival” — on catalog cards, the homepage and the product page. Each product shows at most one. The <strong>sale ribbon is separate</strong>: it always shows when a product is on offer, whatever you set here.</p>
+            <div>
+              <div class="bd-demo" aria-hidden="true">
+                <svg class="bd-demo-stone" viewBox="0 0 24 24" fill="none" stroke="#b39a63" stroke-width="1.1" stroke-linejoin="round"><path d="M6.5 3.5h11L21 9l-9 11.5L3 9z"/><path d="M3 9h18M9.5 3.5L12 9l2.5-5.5M12 9v11.5"/></svg>
+                <div class="card-flags"><span class="offer-ribbon">20% OFF</span><sc-if value="{{ demoShowsBadge }}" hint-placeholder-val="{{ true }}"><span class="feat-badge fb-star"><span class="fb-t">Best Seller</span></span></sc-if></div>
+              </div>
+              <span class="bd-demo-cap">{{ demoCaption }}</span>
+            </div>
+          </div>
+
+          <sc-if value="{{ showBadgeSetup }}" hint-placeholder-val="{{ false }}">
+            <div class="bd-setup">
+              <h4>One-time setup: let each product have its own badge</h4>
+              <p>Run this once in the Supabase SQL Editor. It only adds one new column — nothing existing changes. Until then the automatic badges (New Arrival, Certified) already work; picking a badge per product needs this.</p>
+              <pre>{{ badgeMigrationSql }}</pre>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" style="font-size:12.5px;padding:7px 14px;" onClick="{{ copyBadgeSql }}">{{ copyBadgeSqlLabel }}</button>
+                <button type="button" class="btn btn-secondary" style="font-size:12.5px;padding:7px 14px;" onClick="{{ recheckBadges }}" disabled="{{ badgeBusy }}">I've run it — check again</button>
+              </div>
+            </div>
+          </sc-if>
+
+          <div class="bd-row bd-master {{ masterClass }}">
+            <div>
+              <strong>Show badges on the website</strong>
+              <span class="bd-help">{{ masterHelp }}</span>
+            </div>
+            <button type="button" role="switch" class="bd-switch {{ draftEnabledClass }}" aria-checked="{{ draftEnabledAria }}" aria-label="Show badges on the website" onClick="{{ toggleDraftEnabled }}" disabled="{{ badgeBusy }}"><span></span></button>
+          </div>
+
+          <div class="bd-sec {{ bdSecClass }}">
+            <h6 class="bd-h">Automatic badges</h6>
+            <div class="bd-row">
+              <div>
+                <strong>New Arrival</strong>
+                <span class="bd-help">{{ newArrivalHelp }}</span>
+                <label class="bd-days"><span>Added in the last</span><input class="input" type="number" inputmode="numeric" min="{{ daysMin }}" max="{{ daysMax }}" value="{{ draftDays }}" onChange="{{ handleDraftDays }}" aria-label="New Arrival: number of days"/><span>days</span></label>
+              </div>
+              <button type="button" role="switch" class="bd-switch {{ draftNewClass }}" aria-checked="{{ draftNewAria }}" aria-label="New Arrival badge" onClick="{{ toggleDraftNew }}" disabled="{{ badgeBusy }}"><span></span></button>
+            </div>
+            <div class="bd-row">
+              <div>
+                <strong>Certified</strong>
+                <span class="bd-help">{{ certifiedHelp }}</span>
+              </div>
+              <button type="button" role="switch" class="bd-switch {{ draftCertClass }}" aria-checked="{{ draftCertAria }}" aria-label="Certified badge" onClick="{{ toggleDraftCert }}" disabled="{{ badgeBusy }}"><span></span></button>
+            </div>
+
+            <h6 class="bd-h">Badges you pick</h6>
+            <p class="bd-help" style="margin-top:4px;">Pick one in a product's Edit form, or tick products in the list and use “Set badge…”. A badge you pick replaces the automatic one on that product.</p>
+            <div class="bd-grid">
+              <sc-for list="{{ badgeCards }}" as="b" hint-placeholder-count="8">
+                <div class="bd-item" title="{{ b.hint }}"><span class="pdp-feat fb-mini {{ b.cls }}" style="margin:0;">{{ b.label }}</span><span class="bd-count">{{ b.countLabel }}</span></div>
+              </sc-for>
+            </div>
+          </div>
+
+          <sc-if value="{{ badgeError }}" hint-placeholder-val="{{ false }}"><div class="imp-err" style="margin-top:14px;" role="alert">{{ badgeError }}</div></sc-if>
+          <div class="dialog-actions">
+            <button type="button" onClick="{{ closeBadges }}" class="btn btn-secondary">Cancel</button>
+            <button type="button" onClick="{{ saveBadges }}" class="btn btn-primary" disabled="{{ badgeSaveDisabled }}">{{ badgeSaveLabel }}</button>
           </div>
         </div>
       </div>
@@ -721,6 +880,33 @@ a:hover{color:var(--color-accent-700)}
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 // datetime-local <-> ISO (the admin's own clock).
+// ── Product badges (server/lib/productBadges.js) ─────────────────────────
+// The same rule the server uses, for previews on this page only (what the
+// storefront shows always comes from the server): a picked badge wins,
+// else New Arrival, else Certified; 'none' = never a badge.
+const BADGE_DAY_MS = 86400000;
+function badgeCertLabel(authority) {
+  const lab = String(authority || '').trim();
+  return /^[A-Za-z0-9&.\- ]{2,10}$/.test(lab) ? `${lab.toUpperCase()} Certified` : 'Certified';
+}
+// -> { key, label, icon, auto } or null. settings/catalog from /api/admin/product-badges.
+function previewBadge(choice, createdAt, certificate, settings, catalog, now) {
+  if (!settings || !settings.enabled || !catalog) return null;
+  if (choice === catalog.none) return null;
+  const pick = choice ? catalog.chosen.find((b) => b.key === choice) : null;
+  if (pick) return { key: pick.key, label: pick.label, icon: pick.icon, auto: false };
+  const at = now || Date.now();
+  const created = createdAt ? new Date(createdAt).getTime() : at;
+  if (settings.newArrival && Number.isFinite(created) && at - created < settings.newArrivalDays * BADGE_DAY_MS) {
+    return { key: 'new_arrival', label: 'New Arrival', icon: 'new', auto: true };
+  }
+  if (settings.certified && certificate && String(certificate).trim()) {
+    return { key: 'certified', label: badgeCertLabel(certificate), icon: 'shield', auto: true };
+  }
+  return null;
+}
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
 function toLocalInput(iso) {
   if (!iso) return '';
   const d = new Date(iso);
@@ -794,6 +980,7 @@ class Component extends DCLogic {
       price_per_carat: '', total_price: '', price_visibility: '',
       discount_type: '', discount_value: '', discount_label: '', discount_starts_at: '', discount_ends_at: '',
       exclusive: false,
+      badge: '',
     };
   }
   get fieldKeys() { return Object.keys(this.emptyForm); }
@@ -807,11 +994,14 @@ class Component extends DCLogic {
     // ?featured=1 (linked from the Homepage Builder) opens straight onto
     // the starred products.
     search: '', statusFilter: (() => { try { const q = new URLSearchParams(window.location.search); return q.get('featured') === '1' ? 'featured' : q.get('exclusive') === '1' ? 'exclusive' : 'all'; } catch { return 'all'; } })(),
-    categoryFilter: 'All', mediaFilter: 'all', metalFilter: 'all',
+    categoryFilter: 'All', mediaFilter: 'all', metalFilter: 'all', badgeFilter: 'all',
     pageSize: 50, currentPage: 1,
     selectedIds: new Set(), bulkBusy: false, bulkPriceVisibility: '__unset',
     offersNotReady: false, exclusiveNotReady: false, bulkDiscountOpen: false, bulkDiscountError: '',
     bulkDiscount: { type: 'percent', value: '', label: '', startsAt: '', endsAt: '' },
+    // Product badges: the settings + list (GET /api/admin/product-badges),
+    // the settings window's unsaved copy, and the bulk "Set badge…" choice.
+    badgeInfo: null, badgesOpen: false, badgeDraft: null, badgeBusy: false, badgeError: '', badgeCopied: false, bulkBadge: '__unset',
     dialogOpen: false, editingId: null,
     form: this.emptyForm, dialogError: '', saving: false, saveStatus: '',
     formDirty: false, mediaDirty: false,
@@ -836,6 +1026,7 @@ class Component extends DCLogic {
     fetch('/api/admin/exclusive/status', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null))
       .then((j) => { if (j && j.data) this.setState({ exclusiveNotReady: !j.data.ready }); }).catch(() => {});
     this.filters = await import('./utils/filters.js');
+    this.loadBadges();
     this.loadProducts();
     this.loadSubcategories();
     this.loadAttributes();
@@ -1016,6 +1207,7 @@ class Component extends DCLogic {
       discount_starts_at: toLocalInput(p.discountStartsAt),
       discount_ends_at: toLocalInput(p.discountEndsAt),
       exclusive: !!p.exclusive,
+      badge: p.badgeChoice || '',
     };
     const mediaItems = this.mediaFromServer(p.media);
     const variantByMetal = new Map((p.variants || []).map((v) => [v.metal, v]));
@@ -1114,6 +1306,7 @@ class Component extends DCLogic {
     // not sent, so saving every other field keeps working.
     // Same for the members-only switch before its SQL has run.
     if (this.state.exclusiveNotReady && !body.exclusive) delete body.exclusive;
+    if (this.badgeNotReady() && !body.badge) delete body.badge;
     if (this.state.offersNotReady && !body.discount_type) {
       for (const k of ['discount_type', 'discount_value', 'discount_label', 'discount_starts_at', 'discount_ends_at']) delete body[k];
     }
@@ -1332,6 +1525,207 @@ class Component extends DCLogic {
 
   // Shows a message at the top of the page (and brings it into view —
   // a failure used to appear off-screen while the row just stayed put).
+  // ── Product badges ─────────────────────────────────────────────────
+  badgeNotReady() { return !!(this.state.badgeInfo && !this.state.badgeInfo.ready); }
+  async badgeApi(method, url, body) {
+    const res = await fetch(url, {
+      method, credentials: 'same-origin',
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(json.error || 'Something went wrong — please try again.');
+    return json.data;
+  }
+  async loadBadges() {
+    try { this.setState({ badgeInfo: await this.badgeApi('GET', '/api/admin/product-badges') }); } catch { /* the page works without; the button retries */ }
+  }
+  async openBadges() {
+    if (!this.state.badgeInfo) await this.loadBadges();
+    const info = this.state.badgeInfo;
+    if (!info) { this.showNotice('error', "Couldn't load the badge settings — please try again."); return; }
+    this.setState({ badgesOpen: true, badgeError: '', badgeDraft: { ...info.settings, newArrivalDays: String(info.settings.newArrivalDays) } });
+  }
+  closeBadges() { if (!this.state.badgeBusy) this.setState({ badgesOpen: false, badgeError: '' }); }
+  setBadgeDraft(patch) { this.setState({ badgeDraft: { ...this.state.badgeDraft, ...patch }, badgeError: '' }); }
+  badgeDraftDirty() {
+    const d = this.state.badgeDraft, s = this.state.badgeInfo && this.state.badgeInfo.settings;
+    if (!d || !s) return false;
+    return d.enabled !== s.enabled || d.newArrival !== s.newArrival || d.certified !== s.certified || String(d.newArrivalDays).trim() !== String(s.newArrivalDays);
+  }
+  async saveBadges() {
+    const d = this.state.badgeDraft, c = this.state.badgeInfo.catalog;
+    const days = Number(String(d.newArrivalDays).trim());
+    if (!Number.isInteger(days) || days < c.daysMin || days > c.daysMax) {
+      this.setState({ badgeError: `“New Arrival” days must be a whole number from ${c.daysMin} to ${c.daysMax}.` });
+      return;
+    }
+    this.setState({ badgeBusy: true, badgeError: '' });
+    try {
+      const info = await this.badgeApi('PUT', '/api/admin/product-badges/settings', { enabled: d.enabled, newArrival: d.newArrival, newArrivalDays: days, certified: d.certified });
+      this.setState({ badgeInfo: info, badgeBusy: false, badgesOpen: false });
+      this.showNotice('ok', info.settings.enabled
+        ? 'Badge settings saved — the website shows them now.'
+        : 'Badges are now hidden on the website. The sale ribbon still shows on offers.');
+      this.loadProducts();
+    } catch (err) {
+      this.setState({ badgeBusy: false, badgeError: err.message });
+    }
+  }
+  async recheckBadges() {
+    this.setState({ badgeBusy: true, badgeError: '' });
+    try {
+      const info = await this.badgeApi('POST', '/api/admin/product-badges/recheck');
+      this.setState({ badgeInfo: info, badgeBusy: false, badgeError: info.ready ? '' : "The new column isn't there yet — run the SQL above in Supabase, then check again." });
+      if (info.ready) this.showNotice('ok', 'All set — you can now pick a badge for each product.');
+    } catch (err) {
+      this.setState({ badgeBusy: false, badgeError: err.message });
+    }
+  }
+  async copyBadgeSql() {
+    try {
+      await navigator.clipboard.writeText(this.state.badgeInfo.migrationSql);
+      this.setState({ badgeCopied: true });
+      clearTimeout(this._badgeCopyTimer);
+      this._badgeCopyTimer = setTimeout(() => this.setState({ badgeCopied: false }), 2500);
+    } catch { /* clipboard blocked: the SQL is on screen to copy by hand */ }
+  }
+  // One badge choice for every selected product, in one request.
+  async bulkApplyBadge() {
+    const ids = [...this.state.selectedIds];
+    const value = this.state.bulkBadge;
+    if (!ids.length) return;
+    if (value === '__unset') { this.showNotice('error', 'Choose a badge in “Set badge…” first.'); return; }
+    if (this.badgeNotReady()) { this.showNotice('error', 'Picking a badge needs a one-time database update first — open Badges for the SQL to run.'); return; }
+    this.setState({ bulkBusy: true });
+    try {
+      const d = await this.badgeApi('PUT', '/api/admin/product-badges/pieces', { ids, badge: value });
+      this.setState({ bulkBusy: false, selectedIds: new Set(), bulkBadge: '__unset' });
+      const info = this.state.badgeInfo;
+      const pick = info && info.catalog.chosen.find((b) => b.key === value);
+      const what = pick ? `now ${d.updated === 1 ? 'has' : 'have'} the “${pick.label}” badge` : value === 'none' ? `will show no badge` : `now ${d.updated === 1 ? 'uses' : 'use'} automatic badges`;
+      let text = `${plural(d.updated, 'product', 'products')} ${what}.`;
+      if (d.unchanged) text += ` ${d.unchanged} already ${d.unchanged === 1 ? 'did' : 'did'}.`;
+      if (pick && info && !info.settings.enabled) text += ' Badges are switched off, so customers won’t see it until you turn them on in Badges.';
+      this.showNotice('ok', text);
+      await this.loadProducts();
+      this.loadBadges();
+    } catch (err) {
+      this.setState({ bulkBusy: false });
+      this.showNotice('error', err.message);
+    }
+  }
+  // The list's badge chip: what customers see now (dashed = automatic), or
+  // the picked badge greyed out while badges are switched off site-wide.
+  badgeCell(p) {
+    const shown = p.badge || null;
+    const choice = p.badgeChoice || '';
+    const info = this.state.badgeInfo;
+    const out = { badgeChoice: choice, badgeShownKey: shown ? shown.key : '', badgeIsAuto: !!shown && (shown.key === 'new_arrival' || shown.key === 'certified') };
+    if (shown) {
+      return { ...out, hasBadgeChip: true, badgeChipLabel: shown.label, badgeChipClass: `fb-${shown.icon}${out.badgeIsAuto ? ' is-auto' : ''}`,
+        badgeChipTitle: out.badgeIsAuto ? `Automatic badge — customers see “${shown.label}”` : `Badge you picked — customers see “${shown.label}”` };
+    }
+    const pick = choice && info ? info.catalog.chosen.find((b) => b.key === choice) : null;
+    if (pick) {
+      return { ...out, hasBadgeChip: true, badgeChipLabel: pick.label, badgeChipClass: `fb-${pick.icon} is-off`,
+        badgeChipTitle: 'Hidden — badges are switched off in Badges' };
+    }
+    return { ...out, hasBadgeChip: false, badgeChipLabel: '', badgeChipClass: '', badgeChipTitle: '' };
+  }
+
+  // Everything the Badges window and the form's Badge box show.
+  badgeVals() {
+    const info = this.state.badgeInfo;
+    const catalog = info ? info.catalog : null;
+    const settings = info ? info.settings : null;
+    const d = this.state.badgeDraft || settings || { enabled: true, newArrival: true, newArrivalDays: 14, certified: false };
+    const products = this.state.products;
+    const chosen = catalog ? catalog.chosen : [];
+    const badgeOptions = chosen.map((b) => ({ key: b.key, label: b.label, optionLabel: `${b.label} — ${b.hint}`, filterLabel: `Badge: ${b.label}` }));
+
+    // What the draft settings would show, counted over the whole catalog.
+    const draftDays = Number(String(d.newArrivalDays).trim());
+    const draftSettings = { ...d, enabled: true, newArrivalDays: Number.isFinite(draftDays) && draftDays > 0 ? draftDays : 0 };
+    let newCount = 0, certCount = 0, certAny = 0;
+    if (catalog) {
+      const now = Date.now();
+      for (const p of products) {
+        if (p.certificateAuthority && String(p.certificateAuthority).trim()) certAny++;
+        const b = previewBadge(p.badgeChoice || '', p.createdAt, p.certificateAuthority, draftSettings, catalog, now);
+        if (b && b.key === 'new_arrival') newCount++;
+        if (b && b.key === 'certified') certCount++;
+      }
+    }
+    const certShare = products.length ? Math.round((certAny / products.length) * 100) : 0;
+    const usage = new Map();
+    for (const p of products) if (p.badgeChoice) usage.set(p.badgeChoice, (usage.get(p.badgeChoice) || 0) + 1);
+
+    // The product form's preview ("Customers see: …").
+    const f = this.state.form || {};
+    const editing = this.state.editingId ? products.find((p) => p.id === this.state.editingId) : null;
+    let formBadgeLead = 'Customers see:', formBadgeShows = false, formBadgeLabel = '', formBadgeClass = '', formBadgeNote = '';
+    if (!info) { formBadgeLead = ''; }
+    else if (!settings.enabled) { formBadgeLead = ''; formBadgeNote = 'Badges are switched off for the whole website, so customers see no badge (the sale ribbon still shows).'; }
+    else {
+      const b = previewBadge(f.badge || '', editing ? editing.createdAt : null, f.certificate_authority, settings, catalog);
+      if (b) {
+        formBadgeShows = true; formBadgeLabel = b.label; formBadgeClass = `fb-${b.icon}`;
+        if (b.auto) formBadgeNote = b.key === 'new_arrival' ? `automatic — until ${settings.newArrivalDays} days after it was added` : 'automatic — it has a certificate';
+      } else {
+        formBadgeNote = f.badge === 'none' ? 'no badge (turned off for this product)' : 'no badge right now';
+      }
+    }
+
+    const on = !!d.enabled;
+    return {
+      badgeOptions,
+      badgeNotReady: this.badgeNotReady(),
+      badgesButtonLabel: settings ? (settings.enabled ? 'Badges · On' : 'Badges · Off') : 'Badges',
+      openBadges: () => this.openBadges(),
+      closeBadges: () => this.closeBadges(),
+      badgesOpen: this.state.badgesOpen,
+      showBadgeSetup: !!info && !info.ready,
+      badgeMigrationSql: info ? info.migrationSql : '',
+      copyBadgeSql: () => this.copyBadgeSql(),
+      copyBadgeSqlLabel: this.state.badgeCopied ? '✓ Copied' : 'Copy SQL',
+      recheckBadges: () => this.recheckBadges(),
+      badgeBusy: this.state.badgeBusy,
+      masterClass: on ? 'on' : '',
+      masterHelp: on
+        ? 'On — customers see the badges below on product photos.'
+        : 'Off — no badges anywhere on the website. What you picked for each product is kept for when you turn them back on. The sale ribbon still shows.',
+      draftEnabledClass: on ? 'on' : '', draftEnabledAria: on ? 'true' : 'false',
+      toggleDraftEnabled: () => this.setBadgeDraft({ enabled: !d.enabled }),
+      bdSecClass: on ? '' : 'is-off',
+      demoShowsBadge: on,
+      demoCaption: on ? 'Sale ribbon + badge' : 'Sale ribbon only',
+      newArrivalHelp: `On pieces you added recently. ${d.newArrival ? `Shows on ${plural(newCount, 'product', 'products')} right now.` : 'Off.'}`,
+      draftDays: String(d.newArrivalDays), daysMin: catalog ? catalog.daysMin : 1, daysMax: catalog ? catalog.daysMax : 180,
+      handleDraftDays: (e) => this.setBadgeDraft({ newArrivalDays: e.target.value }),
+      draftNewClass: d.newArrival ? 'on' : '', draftNewAria: d.newArrival ? 'true' : 'false',
+      toggleDraftNew: () => this.setBadgeDraft({ newArrival: !d.newArrival }),
+      certifiedHelp: `On pieces with a lab certificate, e.g. “GIA Certified”. ${plural(certAny, 'product has', 'products have')} one${d.certified && certCount < certAny ? ` — it shows on ${certCount} right now; a badge you picked or New Arrival comes first on the others` : ''}.${certShare >= 50 ? ` That's ${certShare}% of your stock — when most pieces carry the same badge, it stops standing out.` : ''}`,
+      draftCertClass: d.certified ? 'on' : '', draftCertAria: d.certified ? 'true' : 'false',
+      toggleDraftCert: () => this.setBadgeDraft({ certified: !d.certified }),
+      badgeCards: chosen.map((b) => {
+        const n = usage.get(b.key) || 0;
+        return { key: b.key, label: b.label, cls: `fb-${b.icon}`, hint: b.hint, countLabel: n ? plural(n, 'product', 'products') : 'Not used yet' };
+      }),
+      badgeError: this.state.badgeError,
+      saveBadges: () => this.saveBadges(),
+      badgeSaveDisabled: this.state.badgeBusy || !this.badgeDraftDirty(),
+      badgeSaveLabel: this.state.badgeBusy ? 'Saving…' : 'Save',
+      bulkBadge: this.state.bulkBadge,
+      handleBulkBadge: (e) => this.setState({ bulkBadge: e.target.value }),
+      bulkApplyBadge: () => this.bulkApplyBadge(),
+      bulkBadgeDisabled: this.state.bulkBusy || this.badgeNotReady(),
+      formBadgeLead, formBadgeShows, formBadgeLabel, formBadgeClass, formBadgeNote,
+      badgeFilter: this.state.badgeFilter,
+      handleBadgeFilter: (e) => this.setState({ badgeFilter: e.target.value, currentPage: 1 }),
+    };
+  }
+
   showNotice(kind, text) {
     clearTimeout(this._noticeTimer);
     this.setState(kind === 'error' ? { errorMessage: text, notice: '' } : { notice: text, errorMessage: '' });
@@ -1837,6 +2231,7 @@ class Component extends DCLogic {
         toggleStatus: () => this.toggleStatus(p),
         featured: !!p.featured,
         exclusive: !!p.exclusive,
+        ...this.badgeCell(p),
         starClass: p.featured ? 'on' : '',
         starPressed: p.featured ? 'true' : 'false',
         starAria: p.featured ? `Remove ${p.sku} from homepage Featured` : `Feature ${p.sku} on the homepage`,
@@ -1867,6 +2262,11 @@ class Component extends DCLogic {
       else if (this.state.statusFilter === 'exclusive') { if (!p.exclusive) return false; }
       else if (this.state.statusFilter === 'public') { if (p.exclusive) return false; }
       else if (this.state.statusFilter !== 'all' && p.status !== this.state.statusFilter) return false;
+      const bf = this.state.badgeFilter;
+      if (bf === 'showing') { if (!p.badgeShownKey) return false; }
+      else if (bf === 'notshowing') { if (p.badgeShownKey) return false; }
+      else if (bf === 'auto') { if (!p.badgeIsAuto) return false; }
+      else if (bf !== 'all' && p.badgeChoice !== bf) return false;
       if (this.state.categoryFilter !== 'All' && p.category !== this.state.categoryFilter) return false;
       if (this.state.mediaFilter === 'has' && !p.hasMedia) return false;
       if (this.state.mediaFilter === 'none' && p.hasMedia) return false;
@@ -1972,8 +2372,8 @@ class Component extends DCLogic {
       isJewelryTab: activeType === 'jewelry',
       metalFilter: this.state.metalFilter,
       handleMetalFilter: (e) => this.setState({ metalFilter: e.target.value, currentPage: 1 }),
-      hasActiveFilters: !!this.state.search || this.state.statusFilter !== 'all' || this.state.categoryFilter !== 'All' || this.state.mediaFilter !== 'all' || (activeType === 'jewelry' && this.state.metalFilter !== 'all'),
-      clearFilters: () => this.setState({ search: '', statusFilter: 'all', categoryFilter: 'All', mediaFilter: 'all', metalFilter: 'all' }),
+      hasActiveFilters: !!this.state.search || this.state.statusFilter !== 'all' || this.state.categoryFilter !== 'All' || this.state.mediaFilter !== 'all' || this.state.badgeFilter !== 'all' || (activeType === 'jewelry' && this.state.metalFilter !== 'all'),
+      clearFilters: () => this.setState({ search: '', statusFilter: 'all', categoryFilter: 'All', mediaFilter: 'all', metalFilter: 'all', badgeFilter: 'all' }),
       allVisibleSelected: allPageSelected,
       toggleSelectAll: () => this.toggleSelectAll(pagedProducts),
       showSelectAllBanner,
@@ -2018,6 +2418,7 @@ class Component extends DCLogic {
       isDiamondForm: activeType === 'diamond', isJewelryForm: activeType === 'jewelry', isGemstoneForm: activeType === 'gemstone',
       saveForm: () => this.saveForm(),
       ...offerForm,
+      ...this.badgeVals(),
       offersNotReady: this.state.offersNotReady,
       exclusiveNotReady: this.state.exclusiveNotReady,
       mbBoxClass: this.state.form.exclusive ? 'on' : '',

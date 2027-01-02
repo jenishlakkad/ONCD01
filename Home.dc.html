@@ -351,7 +351,6 @@ a:hover{color:var(--color-accent-700)}
 @media (min-width:1024px){.home-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;}}
 @media (min-width:1440px){.home-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;}}
 .hp-card{cursor:pointer;}
-.new-badge{position:absolute;top:8px;left:8px;z-index:2;background:var(--color-neutral-900);color:var(--color-accent-300);font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:999px;}
 .skel-card{border-radius:var(--radius-md);overflow:hidden;background:#fff;box-shadow:var(--shadow-sm);}
 .skel-card .skel-media{aspect-ratio:1;}
 .skel-line{height:10px;border-radius:5px;margin:12px 14px 0;}
@@ -879,7 +878,7 @@ a:hover{color:var(--color-accent-700)}
                 <a href="{{ p.href }}" aria-label="{{ p.title }}" style="display:block;width:100%;height:100%;">
                   <product-media media="{{ p.media }}" shape="rect" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media>
                 </a>
-                <sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if>
+                <div class="card-flags"><sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if><sc-if value="{{ p.hasFb }}" hint-placeholder-val="{{ false }}"><span class="feat-badge {{ p.fbClass }}"><span class="fb-t">{{ p.fbLabel }}</span></span></sc-if></div>
                 <button onClick="{{ p.toggleSave }}" class="product-card-save {{ p.savedClass }}" aria-label="Save item" title="Save for later">{{ p.heartGlyph }}</button>
               </div>
               <div class="product-card-body">
@@ -1149,7 +1148,7 @@ a:hover{color:var(--color-accent-700)}
                 <a href="{{ p.href }}" aria-label="{{ p.title }}" style="display:block;width:100%;height:100%;">
                   <product-media media="{{ p.media }}" shape="rect" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media>
                 </a>
-                <sc-if value="{{ p.showNew }}" hint-placeholder-val="{{ false }}"><span class="new-badge">New</span></sc-if><sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if><sc-if value="{{ p.hasMb }}" hint-placeholder-val="{{ false }}"><span class="mb-badge">{{ p.mbBadge }}</span></sc-if>
+                <div class="card-flags"><sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if><sc-if value="{{ p.hasFb }}" hint-placeholder-val="{{ false }}"><span class="feat-badge {{ p.fbClass }}"><span class="fb-t">{{ p.fbLabel }}</span></span></sc-if></div><sc-if value="{{ p.hasMb }}" hint-placeholder-val="{{ false }}"><span class="mb-badge">{{ p.mbBadge }}</span></sc-if>
                 <button onClick="{{ p.toggleSave }}" class="product-card-save {{ p.savedClass }}" aria-label="Save item" title="Save for later">{{ p.heartGlyph }}</button>
               </div>
               <div class="product-card-body">
@@ -1233,7 +1232,7 @@ a:hover{color:var(--color-accent-700)}
               <div class="rank-img">
                 <product-media media="{{ p.media }}" shape="rect" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media>
                 <button onClick="{{ p.toggleSave }}" class="product-card-save {{ p.savedClass }}" aria-label="Save item" title="Save for later">{{ p.heartGlyph }}</button>
-                <sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if><sc-if value="{{ p.hasMb }}" hint-placeholder-val="{{ false }}"><span class="mb-badge">{{ p.mbBadge }}</span></sc-if>
+                <div class="card-flags"><sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if><sc-if value="{{ p.hasFb }}" hint-placeholder-val="{{ false }}"><span class="feat-badge {{ p.fbClass }}"><span class="fb-t">{{ p.fbLabel }}</span></span></sc-if></div><sc-if value="{{ p.hasMb }}" hint-placeholder-val="{{ false }}"><span class="mb-badge">{{ p.mbBadge }}</span></sc-if>
               </div>
               <div class="rank-body">
                 <span class="rank-num {{ p.rankClass }}" aria-label="{{ p.rankAria }}">{{ p.rankLabel }}</span>
@@ -1270,7 +1269,7 @@ a:hover{color:var(--color-accent-700)}
                   <a href="{{ p.href }}" aria-label="{{ p.title }}" style="display:block;width:100%;height:100%;">
                     <product-media media="{{ p.media }}" shape="rect" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media>
                   </a>
-                  <sc-if value="{{ p.showNew }}" hint-placeholder-val="{{ false }}"><span class="new-badge">New</span></sc-if><sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if><sc-if value="{{ p.hasMb }}" hint-placeholder-val="{{ false }}"><span class="mb-badge">{{ p.mbBadge }}</span></sc-if>
+                  <div class="card-flags"><sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if><sc-if value="{{ p.hasFb }}" hint-placeholder-val="{{ false }}"><span class="feat-badge {{ p.fbClass }}"><span class="fb-t">{{ p.fbLabel }}</span></span></sc-if></div><sc-if value="{{ p.hasMb }}" hint-placeholder-val="{{ false }}"><span class="mb-badge">{{ p.mbBadge }}</span></sc-if>
                   <button onClick="{{ p.toggleSave }}" class="product-card-save {{ p.savedClass }}" aria-label="Save item" title="Save for later">{{ p.heartGlyph }}</button>
                 </div>
                 <div class="product-card-body">
@@ -1308,7 +1307,7 @@ a:hover{color:var(--color-accent-700)}
                 <a href="{{ p.href }}" aria-label="{{ p.title }}" style="display:block;width:100%;height:100%;">
                   <product-media media="{{ p.media }}" shape="rect" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media>
                 </a>
-                <sc-if value="{{ p.showNew }}" hint-placeholder-val="{{ false }}"><span class="new-badge">New</span></sc-if><sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if><sc-if value="{{ p.hasMb }}" hint-placeholder-val="{{ false }}"><span class="mb-badge">{{ p.mbBadge }}</span></sc-if>
+                <div class="card-flags"><sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if><sc-if value="{{ p.hasFb }}" hint-placeholder-val="{{ false }}"><span class="feat-badge {{ p.fbClass }}"><span class="fb-t">{{ p.fbLabel }}</span></span></sc-if></div><sc-if value="{{ p.hasMb }}" hint-placeholder-val="{{ false }}"><span class="mb-badge">{{ p.mbBadge }}</span></sc-if>
                 <button onClick="{{ p.toggleSave }}" class="product-card-save {{ p.savedClass }}" aria-label="Save item" title="Save for later">{{ p.heartGlyph }}</button>
               </div>
               <div class="product-card-body">
@@ -1976,26 +1975,24 @@ class Component extends DCLogic {
     if (p.type === 'jewelry') return [p.category && p.category.name, p.goldPurity, p.metal].filter(Boolean).join(' · ');
     return [p.origin, p.shape, p.certificateAuthority].filter(Boolean).join(' · ');
   }
-  decorate(p, newBadgeDays) {
+  decorate(p) {
     const title = this.cardTitle(p);
     const o = window.oncdOffer(p);
     const priceLabel = o.cartLabel; // what the cart / saved list stores
     const href = `${DETAIL_PAGE[p.type] || '/'}?sku=${encodeURIComponent(p.sku)}`;
     const inCart = this.state.cartItems.some((i) => i.sku === p.sku);
     const isSaved = this.state.savedSkus.has(p.sku);
-    const created = p.createdAt ? new Date(p.createdAt).getTime() : 0;
     return {
       sku: p.sku, title, href,
       priceLabel: this.priceLabelFor(p),
       hasOffer: o.hasOffer, offerBadge: o.badge, onSale: o.onSale, wasLabel: o.wasLabel, priceClass: o.priceClass,
       hasMb: !!p.memberBadge, mbBadge: p.memberBadge || '',
+      ...window.oncdBadge(p),
       hasOfferNote: !!o.note, offerNote: o.note, offerNoteClass: o.endingSoon ? 'soon' : '',
       typeLabel: TYPE_LABEL[p.type] || '',
       spec: this.specFor(p),
       media: JSON.stringify(p.media || []),
       placeholder: `${p.shape || p.stoneName || ''} ${TYPE_LABEL[p.type] || ''}`.trim(),
-      isNew: !!created && Date.now() - created < (newBadgeDays || 14) * 86400000,
-      showNew: !o.hasOffer && !!created && Date.now() - created < (newBadgeDays || 14) * 86400000,
       savedClass: isSaved ? 'saved' : '',
       heartGlyph: isSaved ? '♥' : '♡',
       toggleSave: (e) => { e.preventDefault(); e.stopPropagation(); this.toggleSaveSku(p.sku, title, priceLabel, p.type); },
@@ -2018,8 +2015,7 @@ class Component extends DCLogic {
     const personal = this.state.personal;
     const product = (sku) => (feed && feed.products[sku]) || (personal && personal.products[sku]) || null;
     const cols = this.state.gridCols;
-    const newBadgeDays = cfg.newArrivals ? cfg.newArrivals.settings.newBadgeDays : 14;
-    const deco = (p) => this.decorate(p, newBadgeDays);
+    const deco = (p) => this.decorate(p);
     const typeOn = { diamond: this.state.showDiamonds, jewelry: this.state.showJewelry, gemstone: this.state.showGemstones };
 
     // Hero

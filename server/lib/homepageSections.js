@@ -229,7 +229,7 @@ const SECTIONS = [
   },
   {
     key: 'newArrivals', label: 'New Arrivals', defaultEnabled: true,
-    description: 'Latest additions with NEW badges. Visitors can switch between product types with tabs.',
+    description: 'Latest additions. Visitors can switch between product types with tabs. The "New Arrival" badge on them is set in Products › Badges.',
     text: {
       kicker: { label: 'Small heading', default: 'Fresh to the House', maxLength: 60 },
       title: { label: 'Heading', default: 'New Arrivals', maxLength: 90 },
@@ -239,7 +239,6 @@ const SECTIONS = [
       { name: 'tabs', type: 'toggle', label: 'Show product-type tabs', default: true },
       { name: 'type', type: 'select', label: 'Tab selected by default', default: 'all', options: TYPE_OPTIONS },
       { name: 'rows', type: 'select', label: 'Rows of products', default: 2, options: [1, 2, 3].map(rowsOption) },
-      { name: 'newBadgeDays', type: 'number', label: 'Show a NEW badge on products added within (days)', default: 14, min: 1, max: 90 },
       { name: 'photosOnly', type: 'toggle', label: 'Show products with a photo first', default: true },
     ],
   },

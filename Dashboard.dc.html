@@ -609,7 +609,7 @@ a.inq-item-title:hover{color:var(--color-accent-700);}
           <div class="rail" onScroll="{{ railSync }}">
             <sc-for list="{{ savedPreview }}" as="p" hint-placeholder-count="4">
               <a href="{{ p.href }}" class="pcard {{ p.goneClass }}">
-                <div class="pcard-media"><product-media media="{{ p.media }}" shape="rect" fit="cover" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media><sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if><sc-if value="{{ p.hasMb }}" hint-placeholder-val="{{ false }}"><span class="mb-badge">{{ p.mbBadge }}</span></sc-if></div>
+                <div class="pcard-media"><product-media media="{{ p.media }}" shape="rect" fit="cover" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media><div class="card-flags"><sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if><sc-if value="{{ p.hasFb }}" hint-placeholder-val="{{ false }}"><span class="feat-badge {{ p.fbClass }}"><span class="fb-t">{{ p.fbLabel }}</span></span></sc-if></div><sc-if value="{{ p.hasMb }}" hint-placeholder-val="{{ false }}"><span class="mb-badge">{{ p.mbBadge }}</span></sc-if></div>
                 <div class="pcard-body"><div class="pcard-kicker">{{ p.typeLabel }}</div><div class="pcard-title">{{ p.title }}</div><div class="pcard-price {{ p.priceClass }}">{{ p.priceLabel }}<sc-if value="{{ p.onSale }}" hint-placeholder-val="{{ false }}"><s class="price-was" style="margin-left:6px;">{{ p.wasLabel }}</s></sc-if></div></div>
               </a>
             </sc-for>
@@ -623,7 +623,7 @@ a.inq-item-title:hover{color:var(--color-accent-700);}
           <div class="rail" onScroll="{{ railSync }}">
             <sc-for list="{{ recentlyViewed }}" as="p" hint-placeholder-count="4">
               <a href="{{ p.href }}" class="pcard">
-                <div class="pcard-media"><product-media media="{{ p.media }}" shape="rect" fit="cover" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media><sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if><sc-if value="{{ p.hasMb }}" hint-placeholder-val="{{ false }}"><span class="mb-badge">{{ p.mbBadge }}</span></sc-if></div>
+                <div class="pcard-media"><product-media media="{{ p.media }}" shape="rect" fit="cover" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media><div class="card-flags"><sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if><sc-if value="{{ p.hasFb }}" hint-placeholder-val="{{ false }}"><span class="feat-badge {{ p.fbClass }}"><span class="fb-t">{{ p.fbLabel }}</span></span></sc-if></div><sc-if value="{{ p.hasMb }}" hint-placeholder-val="{{ false }}"><span class="mb-badge">{{ p.mbBadge }}</span></sc-if></div>
                 <div class="pcard-body"><div class="pcard-kicker">{{ p.typeLabel }}</div><div class="pcard-title">{{ p.title }}</div><div class="pcard-price {{ p.priceClass }}">{{ p.priceLabel }}<sc-if value="{{ p.onSale }}" hint-placeholder-val="{{ false }}"><s class="price-was" style="margin-left:6px;">{{ p.wasLabel }}</s></sc-if></div></div>
               </a>
             </sc-for>
@@ -637,7 +637,7 @@ a.inq-item-title:hover{color:var(--color-accent-700);}
           <div class="rail" onScroll="{{ railSync }}">
             <sc-for list="{{ recommended }}" as="p" hint-placeholder-count="4">
               <a href="{{ p.href }}" class="pcard">
-                <div class="pcard-media"><product-media media="{{ p.media }}" shape="rect" fit="cover" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media><sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if><sc-if value="{{ p.hasMb }}" hint-placeholder-val="{{ false }}"><span class="mb-badge">{{ p.mbBadge }}</span></sc-if></div>
+                <div class="pcard-media"><product-media media="{{ p.media }}" shape="rect" fit="cover" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media><div class="card-flags"><sc-if value="{{ p.hasOffer }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if><sc-if value="{{ p.hasFb }}" hint-placeholder-val="{{ false }}"><span class="feat-badge {{ p.fbClass }}"><span class="fb-t">{{ p.fbLabel }}</span></span></sc-if></div><sc-if value="{{ p.hasMb }}" hint-placeholder-val="{{ false }}"><span class="mb-badge">{{ p.mbBadge }}</span></sc-if></div>
                 <div class="pcard-body"><div class="pcard-kicker">{{ p.typeLabel }}</div><div class="pcard-title">{{ p.title }}</div><div class="pcard-price {{ p.priceClass }}">{{ p.priceLabel }}<sc-if value="{{ p.onSale }}" hint-placeholder-val="{{ false }}"><s class="price-was" style="margin-left:6px;">{{ p.wasLabel }}</s></sc-if></div><div class="pcard-reason muted">{{ p.reason }}</div></div>
               </a>
             </sc-for>
@@ -863,7 +863,7 @@ a.inq-item-title:hover{color:var(--color-accent-700);}
               <div class="pcard {{ p.goneClass }}">
                 <button class="pcard-x" onClick="{{ p.remove }}" aria-label="Remove from saved items" title="Remove"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
                 <sc-if value="{{ p.priceChanged }}" hint-placeholder-val="{{ false }}"><span class="pill pill-new pcard-flag">{{ p.priceFlag }}</span></sc-if>
-                <a href="{{ p.href }}" class="pcard-media" style="display:block;"><product-media media="{{ p.media }}" shape="rect" fit="cover" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media><sc-if value="{{ p.showRibbon }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if><sc-if value="{{ p.hasMb }}" hint-placeholder-val="{{ false }}"><span class="mb-badge">{{ p.mbBadge }}</span></sc-if></a>
+                <a href="{{ p.href }}" class="pcard-media" style="display:block;"><product-media media="{{ p.media }}" shape="rect" fit="cover" hover-video placeholder="{{ p.placeholder }}" style="width:100%;height:100%;"></product-media><div class="card-flags"><sc-if value="{{ p.showRibbon }}" hint-placeholder-val="{{ false }}"><span class="offer-ribbon">{{ p.offerBadge }}</span></sc-if><sc-if value="{{ p.showFb }}" hint-placeholder-val="{{ false }}"><span class="feat-badge {{ p.fbClass }}"><span class="fb-t">{{ p.fbLabel }}</span></span></sc-if></div><sc-if value="{{ p.hasMb }}" hint-placeholder-val="{{ false }}"><span class="mb-badge">{{ p.mbBadge }}</span></sc-if></a>
                 <div class="pcard-body">
                   <div class="pcard-kicker">{{ p.typeLabel }}</div>
                   <a href="{{ p.href }}" class="pcard-title" style="color:var(--color-text);">{{ p.title }}</a>
@@ -1808,6 +1808,7 @@ class Component extends DCLogic {
       title: this.cardTitle(p), priceLabel: this.priceLabelFor(p), spec: this.specFor(p),
       cartLabel: o.cartLabel, hasOffer: o.hasOffer, offerBadge: o.badge, onSale: o.onSale, wasLabel: o.wasLabel, priceClass: o.priceClass,
       hasMb: !!p.memberBadge, mbBadge: p.memberBadge || '',
+      ...window.oncdBadge(p),
       typeLabel: TYPE_LABEL[p.type] || '',
       href: `${DETAIL_PAGE[p.type] || '/'}?sku=${encodeURIComponent(p.sku)}`,
       media: JSON.stringify(p.media || []),
@@ -2037,6 +2038,8 @@ class Component extends DCLogic {
           priceValue: p.priceVisible && p.totalPrice != null ? Number(p.totalPrice) : null,
           priceChanged: !!(snap && liveValue != null && Math.abs(Number(liveValue) - snap.value) >= 1),
           showRibbon: card.hasOffer && !(snap && liveValue != null && Math.abs(Number(liveValue) - snap.value) >= 1),
+          // The "Price updated" flag takes the photo's top-left corner.
+          showFb: card.hasFb && !(snap && liveValue != null && Math.abs(Number(liveValue) - snap.value) >= 1),
           priceFlag: snap && liveValue != null && Number(liveValue) < snap.value && card.onSale ? `Now ${card.offerBadge.toLowerCase()}` : 'Price updated',
           cartBtnClass: inCart ? 'btn-added' : 'btn-primary', cartBtnLabel: inCart ? '✓ In inquiry cart' : 'Add to inquiry cart', cartBtnShort: inCart ? '✓ In cart' : 'Add to cart',
           toggleCart: () => this.toggleCartFor(card),
