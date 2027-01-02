@@ -67,7 +67,7 @@
           for (const e of entries) {
             if (!e.isIntersecting) continue;
             observer.unobserve(e.target);
-            e.target._preloadHoverVideo();
+            queueClip(e.target);
           }
         }, { root, rootMargin: '1200px 0px' });
       }
@@ -75,6 +75,49 @@
     },
     unobserve(el) { if (observer) observer.unobserve(el); },
   } : null;
+  // Hover clips load only once the page's photos are in (coversPending is
+  // the number of cards still waiting for theirs), and at most 2 at a time
+  // — the media host allows only a few parallel downloads, and clips
+  // queued alongside the photos made a new page's photos arrive late.
+  let coversPending = 0;
+  const clipQueue = [];
+  let clipsLoading = 0;
+  let gateTimer = 0;
+  const missingPreviews = new Set(); // preview URLs that 404'd (don't retry)
+  function queueClip(el) {
+    if (!clipQueue.includes(el)) clipQueue.push(el);
+    flushClips();
+  }
+  function flushClips(force) {
+    if (coversPending > 0 && !force) {
+      // Never hold clips back for good if a photo stalls.
+      if (!gateTimer) gateTimer = setTimeout(() => { gateTimer = 0; flushClips(true); }, 5000);
+      return;
+    }
+    while (clipsLoading < 2 && clipQueue.length) {
+      const el = clipQueue.shift();
+      if (!el.isConnected || !el._preloadHoverVideo()) continue;
+      clipsLoading++;
+      const v = el._hoverVid;
+      const mySrc = v.getAttribute('src');
+      let released = false;
+      const release = () => {
+        if (released) return;
+        released = true;
+        clearTimeout(t);
+        for (const ev of ['canplaythrough', 'suspend', 'error']) v.removeEventListener(ev, release);
+        for (const ev of ['abort', 'emptied']) v.removeEventListener(ev, onAbort);
+        clipsLoading--;
+        flushClips(force);
+      };
+      // abort/emptied also fire for the load this very src change started,
+      // so they only count once the clip was really swapped out or removed.
+      const onAbort = () => { if (v.getAttribute('src') !== mySrc) release(); };
+      for (const ev of ['canplaythrough', 'suspend', 'error']) v.addEventListener(ev, release);
+      for (const ev of ['abort', 'emptied']) v.addEventListener(ev, onAbort);
+      const t = setTimeout(release, 8000);
+    }
+  }
   // The URL a card should play on hover: the small preview when there is one.
   function hoverSrc(v) { return (v && (v.previewUrl || v.url)) || ''; }
 
@@ -96,6 +139,14 @@
     '.cover,.hover-vid,.poster-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;' +
     '  display:block;border:0}' +
     '.cover{transition:opacity .18s ease}' +
+    // While a new product's photo loads (see _setCover): old photo hidden,
+    // a soft shimmer in its place.
+    ':host([data-img-wait]) .cover{opacity:0;transition:none}' +
+    ':host([data-img-wait])::after{content:"";position:absolute;inset:0;pointer-events:none;' +
+    '  background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%) 0 0/250% 100%;' +
+    '  animation:pm-shimmer 1.2s ease-in-out infinite}' +
+    '@keyframes pm-shimmer{from{background-position:100% 0}to{background-position:-150% 0}}' +
+    '@media (prefers-reduced-motion:reduce){:host([data-img-wait])::after{animation:none}}' +
     '.hover-vid{opacity:0;pointer-events:none;transition:opacity .18s ease;background:#000}' +
     '.poster-vid{background:#000}' +
     // The photo stays up until the video is actually playing (data-vid-ready),
@@ -257,10 +308,16 @@
         const v = firstVideo(this._media);
         if (!v || !v.previewUrl || this._hoverVid.getAttribute('src') !== v.previewUrl) return;
         this._previewFailed = true;
-        this._hoverVid.setAttribute('src', v.url);
+        missingPreviews.add(v.previewUrl);
         if (this.hasAttribute('data-hovering')) {
+          this._hoverVid.setAttribute('src', v.url);
           const p = this._hoverVid.play();
           if (p && p.catch) p.catch(() => {});
+        } else {
+          // Background preload: don't pull the full file (see _preloadHoverVideo).
+          this._hoverVid.removeAttribute('src');
+          this._hoverVid.preload = 'none';
+          try { this._hoverVid.load(); } catch {}
         }
       };
       this._hoverVid.addEventListener('error', this._onVidError);
@@ -313,6 +370,8 @@
     }
     disconnectedCallback() {
       if (preloadObserver) preloadObserver.unobserve(this);
+      this._setWait(false);
+      this._coverSrc = '';
       this.removeEventListener('pointerenter', this._onEnter);
       this.removeEventListener('pointerleave', this._onLeave);
       this.removeEventListener('click', this._onClick);
@@ -331,6 +390,15 @@
       if (name === 'media' && oldVal !== newVal) {
         this._media = safeParseJson(newVal || '[]');
         this._previewFailed = false;
+        // A different product now (listing pages reuse their cards): stop
+        // and cancel the previous product's clip so its download doesn't
+        // hold up the new page's photos.
+        if (this._hoverVid.getAttribute('src')) {
+          this._stopHoverVideo();
+          this._hoverVid.removeAttribute('src');
+          this._hoverVid.preload = 'none';
+          try { this._hoverVid.load(); } catch {}
+        }
         if (preloadObserver && this.isConnected && this.hasAttribute('hover-video')) preloadObserver.observe(this);
       }
       this._render();
@@ -346,10 +414,13 @@
     _preloadHoverVideo() {
       if (!this.hasAttribute('hover-video')) return;
       const v = firstVideo(this._media);
-      if (!v) return;
-      const src = this._previewFailed ? v.url : hoverSrc(v);
-      if (this._hoverVid.getAttribute('src') !== src) this._hoverVid.setAttribute('src', src);
+      // Only ever the light preview clip. Without one, the full video is
+      // left for an actual hover: some originals are 150–200 MB, and
+      // fetching those in the background starved the page's photos.
+      if (!v || !v.previewUrl || this._previewFailed || missingPreviews.has(v.previewUrl)) return false;
+      if (this._hoverVid.getAttribute('src') !== v.previewUrl) this._hoverVid.setAttribute('src', v.previewUrl);
       this._hoverVid.preload = 'auto';
+      return true;
     }
 
     _startHoverVideo() {
@@ -364,7 +435,7 @@
       // Compare the attribute, not the .src property: the property is
       // always absolute while stored URLs are usually relative, so comparing
       // the property re-assigned (and re-downloaded) the video on every hover.
-      const src = this._previewFailed ? v.url : hoverSrc(v);
+      const src = this._previewFailed || missingPreviews.has(v.previewUrl) ? v.url : hoverSrc(v);
       if (this._hoverVid.getAttribute('src') !== src) this._hoverVid.setAttribute('src', src);
       this._hoverVid.preload = 'auto';
       if (this._hoverCropCleanup) this._hoverCropCleanup();
@@ -514,6 +585,47 @@
       Lightbox.open(this._media, this._activeIndex(), onChange, this);
     }
 
+    // Product listings reuse the same cards from page to page, and a browser
+    // keeps painting an <img>'s OLD picture until the new one has arrived —
+    // so the next page's cards showed the previous products' photos for up
+    // to a second. When the card now shows a different product (or shows
+    // its first photo), the old photo goes at once — a soft shimmer holds
+    // the space — and the new one fades in once it's decoded. Photos already
+    // in the cache appear straight away, with no fade. Moving between photos
+    // of the SAME product (gallery arrows, thumbnails) keeps the current one
+    // up until the next is ready, as before.
+    // Shows/hides the loading shimmer, and keeps the page-wide count of
+    // photos still loading (hover clips wait for it to reach 0).
+    _setWait(on) {
+      if (on === this.hasAttribute('data-img-wait')) return;
+      this.toggleAttribute('data-img-wait', on);
+      coversPending += on ? 1 : -1;
+      if (!on) flushClips();
+    }
+
+    _setCover(url, media) {
+      if (this._coverSrc === url) return;
+      const img = this._img;
+      const key = media.map((m) => (m && (m.id != null ? m.id : m.url)) || '').join(',');
+      const newProduct = !this._coverSrc || key !== this._coverKey;
+      this._coverSrc = url;
+      this._coverKey = key;
+      img.src = url;
+      if (img.complete && img.naturalWidth > 0) { this._setWait(false); return; }
+      if (newProduct) this._setWait(true);
+      const t0 = performance.now();
+      const done = () => {
+        if (this._coverSrc !== url || !this.hasAttribute('data-img-wait')) return;
+        // Ready within a blink (disk cache): appear at once, no fade.
+        const quick = performance.now() - t0 < 120;
+        if (quick) img.style.transition = 'none';
+        this._setWait(false);
+        if (quick) { void getComputedStyle(img).opacity; img.style.transition = ''; }
+      };
+      if (img.decode) img.decode().then(done, done);
+      else { img.addEventListener('load', done, { once: true }); img.addEventListener('error', done, { once: true }); }
+    }
+
     _render() {
       const shape = (this.getAttribute('shape') || 'rounded').toLowerCase();
       let radius = '';
@@ -562,7 +674,8 @@
       }
 
       this._img.style.display = showImage ? 'block' : 'none';
-      if (showImage) this._img.src = active.url;
+      if (showImage) this._setCover(active.url, media);
+      else { this._coverSrc = ''; this._setWait(false); }
 
       // The active item being a video (explicitly selected via a thumbnail) shows
       // its own paused first frame with a big play affordance — it must NOT

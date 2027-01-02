@@ -37,6 +37,8 @@ a:hover{color:var(--color-accent-700)}
 .sort-select{width:auto;padding:7px 30px 7px 12px;font-size:12.5px;cursor:pointer;}
 .pager{display:flex;align-items:center;justify-content:center;gap:6px;padding:28px 0 8px;flex-wrap:wrap;}
 .pager-btn{padding:7px 14px;font-size:12.5px;}
+.results-count:focus{outline:none;}
+.results-count:focus-visible{outline:2px solid var(--color-accent);outline-offset:4px;border-radius:4px;}
 .clear-all-link{background:none;border:none;color:var(--color-accent-700);font-size:13px;cursor:pointer;padding:0 2px;text-decoration:underline;}
 
 .pc-hero{position:relative;overflow:hidden;isolation:isolate;background:#15120e;color:#efe7da;padding:34px clamp(20px,6vw,56px) clamp(44px,6vw,72px);}
@@ -149,7 +151,7 @@ a:hover{color:var(--color-accent-700)}
   </section>
 
   <section style="padding:30px clamp(20px,6vw,56px) 96px;">
-    <div class="pc-toolbar">
+    <div class="pc-toolbar catalog-results">
       <div class="pill-row" role="tablist" aria-label="Product type">
         <sc-for list="{{ typeTabs }}" as="t" hint-placeholder-count="4">
           <button type="button" role="tab" aria-selected="{{ t.selected }}" class="pill {{ t.activeClass }}" onClick="{{ t.select }}">{{ t.label }}<span class="pill-count">{{ t.count }}</span></button>
@@ -174,7 +176,7 @@ a:hover{color:var(--color-accent-700)}
       </div>
     </div>
 
-    <div style="font-size:13px;opacity:.7;margin:18px 0 20px;"><strong style="color:var(--color-text);">{{ resultCount }}</strong> {{ resultWord }}</div>
+    <div style="font-size:13px;opacity:.7;margin:18px 0 20px;"><span class="results-count"><strong style="color:var(--color-text);">{{ resultCount }}</strong> {{ resultWord }}<sc-if value="{{ hasMultiplePages }}" hint-placeholder-val="{{ false }}"> · Page {{ currentPage }} of {{ totalPages }}</sc-if></span></div>
 
     <sc-if value="{{ showLoader }}" hint-placeholder-val="{{ false }}">
       <oncd-loader label="Loading the collection" style="min-height:40vh;"></oncd-loader>
@@ -229,10 +231,10 @@ a:hover{color:var(--color-accent-700)}
       </sc-for>
     </div>
     <sc-if value="{{ hasMultiplePages }}" hint-placeholder-val="{{ false }}">
-      <div class="pager">
-        <button class="btn btn-secondary pager-btn" onClick="{{ prevPage }}" disabled="{{ !canPrevPage }}">‹ Prev</button>
+      <div class="pager" role="navigation" aria-label="Pagination">
+        <button class="btn btn-secondary pager-btn" onClick="{{ prevPage }}" onPointerEnter="{{ warmPrev }}" onFocus="{{ warmPrev }}" disabled="{{ !canPrevPage }}" aria-label="Previous page">‹ Prev</button>
         <span style="font-size:13px;opacity:.7;padding:0 8px;">Page {{ currentPage }} of {{ totalPages }}</span>
-        <button class="btn btn-secondary pager-btn" onClick="{{ nextPage }}" disabled="{{ !canNextPage }}">Next ›</button>
+        <button class="btn btn-secondary pager-btn" onClick="{{ nextPage }}" onPointerEnter="{{ warmNext }}" onFocus="{{ warmNext }}" disabled="{{ !canNextPage }}" aria-label="Next page">Next ›</button>
       </div>
     </sc-if>
   </section>
@@ -399,6 +401,28 @@ class Component extends DCLogic {
   };
   pageSize = 24;
 
+  // Pager clicks: once the new page is on screen, bring its first products
+  // into view and move focus there (see revealResults in utils/filters.js).
+  goToPage(p) { this._revealResults = true; this.setState({ currentPage: p }); }
+  warmPage(n) {
+    const list = this._list || [];
+    if (!this.filters || n < 1 || (n - 1) * this.pageSize >= list.length) return;
+    this.filters.warmCardImages(list.slice((n - 1) * this.pageSize, n * this.pageSize));
+  }
+  componentDidUpdate() {
+    // Near the pager → fetch the next page's photos so "Next" shows them at once.
+    const pager = document.querySelector('.pager');
+    if (pager !== this._pagerEl && this.filters) {
+      if (this._unwatchPager) this._unwatchPager();
+      this._pagerEl = pager;
+      this._unwatchPager = pager ? this.filters.watchPager(pager, () => this.warmPage(this._page + 1)) : null;
+    }
+    if (!this._revealResults) return;
+    this._revealResults = false;
+    const anchor = document.querySelector('.catalog-results');
+    if (this.filters && anchor) this.filters.revealResults(anchor, document.querySelector('.results-count'));
+  }
+
   async componentDidMount() {
     this.loadInfo();
     this.loadProducts();
@@ -424,6 +448,7 @@ class Component extends DCLogic {
     });
   }
   componentWillUnmount() {
+    if (this._unwatchPager) this._unwatchPager();
     window.removeEventListener('aurum-cart-change', this._onChange);
     window.removeEventListener('storage', this._onChange);
   }
@@ -528,6 +553,7 @@ class Component extends DCLogic {
     });
     const totalPages = Math.max(1, Math.ceil(items.length / this.pageSize));
     const currentPage = Math.min(st.currentPage, totalPages);
+    this._list = items; this._page = currentPage; // for warmPage()
     const counts = info.counts || { diamond: countOf('diamond'), jewelry: countOf('jewelry'), gemstone: countOf('gemstone') };
     const heroCounts = ['diamond', 'jewelry', 'gemstone'].filter((t) => typeOn[t] !== false && counts[t] > 0).map((t) => ({
       n: counts[t], label: t === 'jewelry' ? (counts[t] === 1 ? 'jewelry piece' : 'jewelry pieces') : `${t}${counts[t] === 1 ? '' : 's'}`,
@@ -552,8 +578,9 @@ class Component extends DCLogic {
       pageItems: items.slice((currentPage - 1) * this.pageSize, currentPage * this.pageSize),
       hasMultiplePages: totalPages > 1, currentPage, totalPages,
       canPrevPage: currentPage > 1, canNextPage: currentPage < totalPages,
-      prevPage: () => { this.setState({ currentPage: Math.max(1, currentPage - 1) }); window.scrollTo({ top: 0, behavior: 'smooth' }); },
-      nextPage: () => { this.setState({ currentPage: Math.min(totalPages, currentPage + 1) }); window.scrollTo({ top: 0, behavior: 'smooth' }); },
+      prevPage: () => { if (currentPage > 1) this.goToPage(currentPage - 1); },
+      warmPrev: () => this.warmPage(currentPage - 1), warmNext: () => this.warmPage(currentPage + 1),
+      nextPage: () => { if (currentPage < totalPages) this.goToPage(currentPage + 1); },
 
       showDiamonds: st.showDiamonds, showJewelry: st.showJewelry, showGemstones: st.showGemstones,
       footerTagline: footerTaglineFor(st.showDiamonds, st.showJewelry, st.showGemstones),

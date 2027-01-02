@@ -95,3 +95,65 @@ export function clarityRank(v) {
   const i = CLARITY_ORDER.indexOf(String(v || '').toUpperCase().replace(/\s+/g, ''));
   return i < 0 ? 99 : i;
 }
+
+// Fetch a page of cards' cover photos ahead of time, at low priority, so
+// moving to that page shows its photos at once instead of after a download.
+// The cover is the first media item (what <product-media> shows) when it's
+// a photo. Skipped for visitors saving data or on very slow connections.
+const warmed = new Map();
+const canWarm = (() => {
+  try { const c = navigator.connection || {}; return !c.saveData && !/(^|-)2g$/.test(c.effectiveType || ''); } catch { return true; }
+})();
+export function warmCardImages(items) {
+  if (!canWarm) return;
+  for (const it of items || []) {
+    let media = it && it.media;
+    if (typeof media === 'string') { try { media = JSON.parse(media); } catch { media = null; } }
+    const m = Array.isArray(media) ? media[0] : null;
+    const url = m && m.kind === 'image' && m.url;
+    if (!url || warmed.has(url)) continue;
+    const img = new Image();
+    img.decoding = 'async';
+    try { img.fetchPriority = 'low'; } catch {}
+    img.src = url;
+    warmed.set(url, img); // kept so the decoded photo stays in memory
+    if (warmed.size > 240) warmed.delete(warmed.keys().next().value);
+  }
+}
+
+// Calls onNear() each time the pager comes within about a screen of view —
+// the visitor has reached the end of the page and is likely to go on.
+// Returns a function that stops watching.
+export function watchPager(el, onNear) {
+  if (!el || !('IntersectionObserver' in window)) return () => {};
+  let root = null; // these pages scroll on <body>, not the window
+  try { if (/(auto|scroll)/.test(getComputedStyle(document.body).overflowY)) root = document.body; } catch {}
+  const io = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) onNear();
+  }, { root, rootMargin: '900px 0px' });
+  io.observe(el);
+  return () => io.disconnect();
+}
+
+// After a pager click, do what a real page load would: bring the top of the
+// results back into view (just under the sticky header), then move keyboard /
+// screen-reader focus there so the next Tab lands on the first product.
+// - Instant jump, not smooth: the new items are already on screen, and a
+//   long animated scroll through them is slow and disorienting.
+// - No jump when the top of the list is already visible (short pages).
+// - Uses scrollIntoView, not window.scrollTo: these pages scroll on <body>,
+//   where window.scrollTo does nothing.
+export function revealResults(anchor, focusEl = anchor) {
+  if (!anchor || !anchor.isConnected) return;
+  const nav = document.querySelector('.nav');
+  const navPos = nav ? getComputedStyle(nav).position : '';
+  const offset = (navPos === 'sticky' || navPos === 'fixed' ? nav.getBoundingClientRect().height : 0) + 16;
+  if (anchor.getBoundingClientRect().top < offset) {
+    anchor.style.scrollMarginTop = offset + 'px';
+    anchor.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
+  if (focusEl && focusEl.isConnected) {
+    if (!focusEl.hasAttribute('tabindex')) focusEl.setAttribute('tabindex', '-1');
+    focusEl.focus({ preventScroll: true });
+  }
+}

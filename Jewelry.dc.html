@@ -45,6 +45,8 @@ a:hover{color:var(--color-accent-700)}
 .pager-num:hover{background:var(--color-surface);}
 .pager-num.active{background:var(--color-accent);color:#fff;font-weight:600;}
 .pager-ellipsis{padding:0 4px;opacity:.45;font-size:13px;}
+.results-count:focus{outline:none;}
+.results-count:focus-visible{outline:2px solid var(--color-accent);outline-offset:4px;border-radius:4px;}
 
 /* ── Filter sidebar, redesigned (same pattern as Diamonds.dc.html) ──── */
 .filters-aside-desktop-head{display:none;}
@@ -274,7 +276,7 @@ button.swatch:focus-visible{outline:2px solid var(--color-accent-700);outline-of
       </div>
     </aside>
 
-    <div>
+    <div class="catalog-results">
       <sc-for list="{{ saleBanners }}" as="sb" hint-placeholder-count="0">
         <div class="sale-banner">
           <div class="sale-banner-main">
@@ -299,7 +301,7 @@ button.swatch:focus-visible{outline:2px solid var(--color-accent-700);outline-of
         </div>
       </sc-if>
       <div class="cat-toolbar" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;font-size:13px;opacity:.7;flex-wrap:wrap;gap:12px;">
-        <span><strong style="color:var(--color-text);">{{ resultCount }}</strong> results</span>
+        <span class="results-count"><strong style="color:var(--color-text);">{{ resultCount }}</strong> results<sc-if value="{{ hasMultiplePages }}" hint-placeholder-val="{{ false }}"><span class="page-of"> · Page {{ pageNum }} of {{ totalPages }}</span></sc-if></span>
         <div class="cat-tools" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
           <div class="sort-select-wrap">
             <span>Sort by</span>
@@ -378,13 +380,13 @@ button.swatch:focus-visible{outline:2px solid var(--color-accent-700);outline-of
         </sc-for>
       </div>
       <sc-if value="{{ hasMultiplePages }}" hint-placeholder-val="{{ false }}">
-        <div class="pager">
-          <button class="btn btn-secondary pager-btn" onClick="{{ prevPage }}" disabled="{{ !canPrevPage }}">‹ Prev</button>
+        <div class="pager" role="navigation" aria-label="Pagination">
+          <button class="btn btn-secondary pager-btn" onClick="{{ prevPage }}" onPointerEnter="{{ warmPrev }}" onFocus="{{ warmPrev }}" disabled="{{ !canPrevPage }}" aria-label="Previous page">‹ Prev</button>
           <sc-for list="{{ pageList }}" as="pg" hint-placeholder-count="3">
             <sc-if value="{{ pg.isEllipsis }}" hint-placeholder-val="{{ false }}"><span class="pager-ellipsis">…</span></sc-if>
-            <sc-if value="{{ pg.isPage }}" hint-placeholder-val="{{ true }}"><button class="pager-num {{ pg.activeClass }}" onClick="{{ pg.go }}">{{ pg.page }}</button></sc-if>
+            <sc-if value="{{ pg.isPage }}" hint-placeholder-val="{{ true }}"><button class="pager-num {{ pg.activeClass }}" onClick="{{ pg.go }}" onPointerEnter="{{ pg.warm }}" onFocus="{{ pg.warm }}" aria-label="{{ pg.label }}" aria-current="{{ pg.current }}">{{ pg.page }}</button></sc-if>
           </sc-for>
-          <button class="btn btn-secondary pager-btn" onClick="{{ nextPage }}" disabled="{{ !canNextPage }}">Next ›</button>
+          <button class="btn btn-secondary pager-btn" onClick="{{ nextPage }}" onPointerEnter="{{ warmNext }}" onFocus="{{ warmNext }}" disabled="{{ !canNextPage }}" aria-label="Next page">Next ›</button>
         </div>
       </sc-if>
     </div>
@@ -639,6 +641,7 @@ class Component extends DCLogic {
 
   }
   componentWillUnmount() {
+    if (this._unwatchPager) this._unwatchPager();
     window.removeEventListener('aurum-cart-change', this._onChange);
     window.removeEventListener('storage', this._onChange);
   }
@@ -669,13 +672,33 @@ class Component extends DCLogic {
   openInquiry(p) { this.setState({ inquiryOpen: true, inquiryProduct: p, inquiryNote: '' }); }
   closeInquiry() { this.setState({ inquiryOpen: false }); }
 
-  goToPage(p) { this.setState({ currentPage: p }); }
-  prevPage() { this.setState((s) => ({ currentPage: Math.max(1, s.currentPage - 1) })); }
-  nextPage(totalPages) { this.setState((s) => ({ currentPage: Math.min(totalPages, s.currentPage + 1) })); }
+  // Pager clicks only (not filter changes, which also reset to page 1):
+  // flag it so componentDidUpdate can bring the new page's first products
+  // into view once they are on screen.
+  goToPage(p) { this._revealResults = true; this.setState({ currentPage: p }); }
+  warmPage(n) {
+    const list = this._list || [];
+    if (!this.filters || n < 1 || (n - 1) * this.pageSize >= list.length) return;
+    this.filters.warmCardImages(list.slice((n - 1) * this.pageSize, n * this.pageSize));
+  }
+  componentDidUpdate() {
+    // Once the visitor nears the pager, fetch the next page's photos so
+    // "Next" shows them at once (hovering a page button warms that page).
+    const pager = document.querySelector('.pager');
+    if (pager !== this._pagerEl && this.filters) {
+      if (this._unwatchPager) this._unwatchPager();
+      this._pagerEl = pager;
+      this._unwatchPager = pager ? this.filters.watchPager(pager, () => this.warmPage(this._page + 1)) : null;
+    }
+    if (!this._revealResults) return;
+    this._revealResults = false;
+    const anchor = document.querySelector('.catalog-results');
+    if (this.filters && anchor) this.filters.revealResults(anchor, anchor.querySelector('.results-count'));
+  }
 
   buildPageList(current, total) {
     const pages = [];
-    const addPage = (p) => pages.push({ isPage: true, isEllipsis: false, page: p, activeClass: p === current ? 'active' : '', go: () => this.goToPage(p) });
+    const addPage = (p) => pages.push({ isPage: true, isEllipsis: false, page: p, label: `Page ${p}`, current: p === current ? 'page' : 'false', activeClass: p === current ? 'active' : '', go: () => { if (p !== current) this.goToPage(p); }, warm: () => this.warmPage(p) });
     const addEllipsis = () => pages.push({ isPage: false, isEllipsis: true });
     if (total <= 7) {
       for (let p = 1; p <= total; p++) addPage(p);
@@ -872,6 +895,7 @@ class Component extends DCLogic {
 
     const totalPages = Math.max(1, Math.ceil(jewelryData.length / this.pageSize));
     const currentPage = Math.min(this.state.currentPage, totalPages);
+    this._list = jewelryData; this._page = currentPage; // for warmPage()
     const pageJewelry = jewelryData.slice((currentPage - 1) * this.pageSize, currentPage * this.pageSize);
     const showPriceSort = this.state.products.some((p) => p.priceVisible);
 
@@ -891,7 +915,12 @@ class Component extends DCLogic {
       hasMultiplePages: totalPages > 1,
       pageList: this.buildPageList(currentPage, totalPages),
       canPrevPage: currentPage > 1, canNextPage: currentPage < totalPages,
-      prevPage: () => this.prevPage(), nextPage: () => this.nextPage(totalPages),
+      pageNum: currentPage, totalPages,
+      // From the clamped page, so Prev/Next stay right after a filter change
+      // shrinks the list below the page the state still remembers.
+      prevPage: () => { if (currentPage > 1) this.goToPage(currentPage - 1); },
+      warmPrev: () => this.warmPage(currentPage - 1), warmNext: () => this.warmPage(currentPage + 1),
+      nextPage: () => { if (currentPage < totalPages) this.goToPage(currentPage + 1); },
       errorMessage: this.state.errorMessage,
       showDiamonds: this.state.showDiamonds, showJewelry: this.state.showJewelry, showGemstones: this.state.showGemstones,
       footerTagline: footerTaglineFor(this.state.showDiamonds, this.state.showJewelry, this.state.showGemstones),
